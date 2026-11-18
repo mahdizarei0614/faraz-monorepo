@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "paths": {
+      "@faraz/contracts": ["./libs/contracts/src/index.ts"],
+      "@faraz/api-client": ["./libs/api-client/src/index.ts"],
+      "@faraz/system": ["./libs/system/src/index.ts"]
+    }
+  }
+}

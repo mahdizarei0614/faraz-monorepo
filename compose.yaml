@@ -1,0 +1,71 @@
+name: faraz-monorepo
+
+x-health: &http-health
+  interval: 5s
+  timeout: 4s
+  start_period: 10s
+  retries: 12
+
+services:
+  immigration:
+    build:
+      context: .
+      target: immigration
+    init: true
+    environment:
+      API_BASE_URL: http://backend:3333
+    ports:
+      - '127.0.0.1:${IMMIGRATION_PORT:-3000}:3000'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *http-health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then(r => process.exitCode = r.ok ? 0 : 1)",
+        ]
+
+  immigration-admin:
+    build:
+      context: .
+      target: immigration-admin
+    init: true
+    environment:
+      API_BASE_URL: http://backend:3333
+    ports:
+      - '127.0.0.1:${IMMIGRATION_ADMIN_PORT:-3001}:3001'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      <<: *http-health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/').then(r => process.exitCode = r.ok ? 0 : 1)",
+        ]
+
+  backend:
+    build:
+      context: .
+      target: backend
+    init: true
+    environment:
+      API_DOCS_ENABLED: 'true'
+    ports:
+      - '127.0.0.1:${BACKEND_PORT:-3333}:3333'
+    healthcheck:
+      <<: *http-health
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3333/api/v1/system/health').then(r => process.exitCode = r.ok ? 0 : 1)",
+        ]

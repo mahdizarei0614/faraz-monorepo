@@ -1,0 +1,58 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "immigration-admin",
+  "projectType": "application",
+  "sourceRoot": "apps/immigration-admin/src",
+  "tags": ["type:app", "scope:admin"],
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run dev",
+        "cwd": "apps/immigration-admin"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run build",
+        "cwd": "apps/immigration-admin"
+      },
+      "outputs": ["{projectRoot}/.next", "!{projectRoot}/.next/cache"],
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "runtime": "node --version"
+        },
+        {
+          "env": "NODE_ENV"
+        },
+        {
+          "env": "FARAZ_STANDALONE"
+        }
+      ]
+    },
+    "start": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm run start",
+        "cwd": "apps/immigration-admin"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint apps/immigration-admin",
+        "cwd": "."
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "next typegen && tsc --noEmit -p tsconfig.json",
+        "cwd": "apps/immigration-admin"
+      }
+    }
+  }
+}
