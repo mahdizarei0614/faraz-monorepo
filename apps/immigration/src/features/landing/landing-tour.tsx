@@ -233,11 +233,21 @@ export function LandingTour({ children }: { children: ReactNode }) {
     }
 
     function nestedField(target: EventTarget | null) {
-      return target instanceof Element
-        ? (target.closest<HTMLElement>(
-            'textarea, .section-links, [data-tour-scroll]',
-          ) ?? undefined)
-        : undefined;
+      if (!(target instanceof Element)) return;
+      const field = target.closest<HTMLElement>(
+        'textarea, .section-links, [data-tour-scroll]',
+      );
+      if (!field) return;
+      if (field.matches('.section-links')) return field;
+
+      // A chapter moving under the pointer cannot claim the next page gesture.
+      // Card entrance transforms can also enlarge scrollHeight on a non-scroller.
+      if (
+        movement ||
+        !['auto', 'scroll'].includes(getComputedStyle(field).overflowY)
+      )
+        return;
+      return field;
     }
     function canRead(field: HTMLElement, delta: number) {
       return delta > 0
