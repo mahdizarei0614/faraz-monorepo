@@ -1,0 +1,74 @@
+import vertexSource from './shaders/dna.vert.glsl';
+import fragmentSource from './shaders/dna.frag.glsl';
+import { createProgram } from './webgl-program';
+
+type Pointer = { x: number; y: number };
+type Hover = Pointer & { strength: number };
+
+const visibleJoins = 18;
+const overhangJoins = 8;
+const strandDensity = 1480;
+const joinDensity = 18;
+const particleCount =
+  strandDensity * 2 + (visibleJoins + overhangJoins * 2) * joinDensity;
+
+export function createDna(gl: WebGL2RenderingContext) {
+  const program = createProgram(gl, vertexSource, fragmentSource);
+  const resolution = gl.getUniformLocation(program, 'uResolution');
+  const time = gl.getUniformLocation(program, 'uTime');
+  const localeTurn = gl.getUniformLocation(program, 'uLocaleTurn');
+  const camera = gl.getUniformLocation(program, 'uCamera');
+  const pointer = gl.getUniformLocation(program, 'uHover');
+  const composition = gl.getUniformLocation(program, 'uComposition[0]');
+  const dispersion = gl.getUniformLocation(program, 'uDispersion');
+  const faq = gl.getUniformLocation(program, 'uFaqSpheres[0]');
+  const lab = gl.getUniformLocation(program, 'uLabAreas[0]');
+  const particleTone = gl.getUniformLocation(program, 'uParticleTone');
+  const density = gl.getUniformLocation(program, 'uDensity');
+  gl.useProgram(program);
+  gl.uniform4i(
+    density,
+    visibleJoins,
+    overhangJoins,
+    strandDensity,
+    joinDensity,
+  );
+
+  return {
+    draw(
+      width: number,
+      height: number,
+      elapsed: number,
+      orbit: Pointer,
+      hover: Hover,
+      weights: number[],
+      scatter: number,
+      spheres: Float32Array,
+      labAreas: Float32Array,
+      tone: Float32Array,
+      turn: number,
+    ) {
+      gl.useProgram(program);
+      gl.uniform2f(resolution, width, height);
+      gl.uniform1f(time, elapsed);
+      gl.uniform1f(localeTurn, turn);
+      gl.uniform2f(camera, orbit.x, orbit.y);
+      gl.uniform3f(pointer, hover.x, hover.y, hover.strength);
+      gl.uniform1fv(composition, weights);
+      gl.uniform1f(dispersion, scatter);
+      gl.uniform4fv(faq, spheres);
+      gl.uniform4fv(lab, labAreas);
+      gl.uniform3fv(particleTone, tone);
+
+      // Each instance is a soft particle. Additive light accumulates along
+      // the dense strands and also lets bokeh overlap without depth sorting.
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, particleCount);
+      gl.disable(gl.BLEND);
+    },
+    dispose() {
+      gl.deleteProgram(program);
+    },
+  };
+}

@@ -1,0 +1,337 @@
+html[lang='en'] {
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+.hero h1:lang(fa) {
+  font-family: inherit;
+  font-size: clamp(2.7rem, 6.1vw, 5.8rem);
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+html[lang='en'] .section-heading h2 {
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.language-switch {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-sheen), var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  pointer-events: auto;
+}
+.language-switch button {
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted-ink);
+  font: inherit;
+  font-size: 0.72rem;
+  min-block-size: 34px;
+  padding: 7px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.language-switch button[aria-pressed='true'] {
+  color: #ffe0a1;
+  background: #d0b16c24;
+  box-shadow: inset 0 0 0 1px #e8ca8b27;
+}
+.language-switch button:hover {
+  color: #fff;
+}
+.site-bar {
+  gap: 10px;
+}
+.section-links a {
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.story-photo img {
+  object-position: center top;
+}
+html[data-tour-paging='true'] {
+  overscroll-behavior-block: none;
+}
+html[data-tour-paging='true'] .landing-tour {
+  touch-action: pan-x pinch-zoom;
+}
+html[data-tour-paging='true']
+  :is(.about-body, .contact-form textarea, .section-links) {
+  overscroll-behavior: contain;
+}
+html[lang='en'] .faq-answer p {
+  line-height: 1.5;
+}
+html[lang='en'] .faq-answer h3 {
+  line-height: 1.2;
+}
+@media (min-width: 1301px) {
+  .section-links a {
+    font-size: 0.78rem;
+    padding-inline: 11px;
+  }
+  .brand {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 760px) {
+  .site-bar {
+    gap: 7px;
+  }
+  .language-switch {
+    padding: 3px;
+    gap: 1px;
+    border-radius: 15px;
+  }
+  .language-switch button {
+    font-size: 0.66rem;
+    padding-inline: 7px;
+    min-block-size: 32px;
+  }
+  .brand-secondary {
+    display: none;
+  }
+  .brand {
+    font-size: 0.8rem;
+    padding-inline: 10px;
+  }
+  .section-nav-trigger {
+    font-size: 0.76rem;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .site-bar > .section-nav {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 640px) {
+  .services-section .service-tile p {
+    display: none;
+  }
+  .services-section .service-tile {
+    min-block-size: 76px;
+    align-content: center;
+  }
+  .services-section .service-tile h3 {
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+  .stories-section {
+    position: relative;
+  }
+  .stories-intro {
+    grid-template-columns: 1fr;
+  }
+  .stories-section .story-photo {
+    display: none;
+  }
+  .stories-section .story-scene {
+    position: absolute;
+    inset-block-start: 9%;
+    inset-inline-end: 0;
+    inline-size: 48%;
+    block-size: 75%;
+    pointer-events: none;
+  }
+  .contact-section .contact-channels {
+    display: flex;
+    gap: 6px;
+    margin-block: 12px;
+  }
+  .contact-section .contact-channels a {
+    padding: 8px;
+    gap: 7px;
+    font-size: 0.75rem;
+  }
+  .contact-section .section-heading p {
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  .contact-section .contact-card {
+    padding: 20px;
+  }
+  .contact-section .section-heading h2 {
+    font-size: 1.4rem;
+  }
+  .contact-section .section-heading > .pill-button {
+    margin-block-start: 14px;
+  }
+}
+@media (min-width: 951px) and (max-height: 850px) {
+  .services-section .eyebrow {
+    display: none;
+  }
+  .services-section .service-tile {
+    padding: 14px 18px;
+  }
+  .services-section .service-tile h3,
+  .services-section .service-tile p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 640px) and (max-height: 740px) {
+  .landing-section {
+    padding-block: 44px 26px;
+  }
+  .stories-section .section-heading h2 {
+    font-size: 1.6rem;
+  }
+  .stories-section .story-content {
+    min-block-size: 340px;
+    padding: 18px;
+    gap: 12px;
+  }
+  .stories-section .about-panels {
+    block-size: 190px;
+  }
+  .contact-section .section-heading > p {
+    display: none;
+  }
+  .contact-section .contact-card {
+    gap: 16px;
+  }
+  .contact-section .contact-form {
+    gap: 10px;
+  }
+  .contact-section textarea {
+    block-size: 75px;
+  }
+  .section-heading {
+    margin-block-end: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-switch button,
+  .section-links a {
+    transition: none;
+  }
+}
+
+.section-heading {
+  position: relative;
+}
+.section-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 0.75rem;
+  margin-block-start: 8px;
+}
+.pathway-preview-controls {
+  display: none;
+}
+@media (min-width: 951px) and (max-height: 850px) {
+  .services-section .section-all {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+  }
+  .pathways-section .section-all {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 0;
+  }
+}
+@media (max-width: 720px) {
+  .pathway-preview {
+    min-inline-size: 0;
+  }
+  .pathway-preview .pathway-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    touch-action: pan-x pinch-zoom;
+    padding-block: 2px 8px;
+  }
+  .pathway-preview .pathway-card {
+    flex: 0 0 calc(100% - 20px);
+    scroll-snap-align: start;
+    min-inline-size: 0;
+    min-block-size: 265px;
+    padding: 22px;
+  }
+  .pathway-preview .pathway-card h3 {
+    margin-block-start: 14px;
+  }
+  .pathway-preview .pathway-card .card-cta {
+    margin-block-start: 12px;
+  }
+  .pathway-preview-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-block-start: 8px;
+  }
+  .pathway-preview-controls button {
+    display: grid;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 34px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: var(--glass-sheen), var(--glass-fill);
+    color: var(--gold);
+    font: inherit;
+    cursor: pointer;
+  }
+  .pathway-preview-controls button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .pathway-preview-controls button span {
+    display: block;
+    transform: scaleX(var(--inline-direction));
+  }
+  .pathway-preview-controls > span {
+    font-size: 0.75rem;
+    direction: ltr;
+    color: var(--muted-ink);
+  }
+  .pathways-section .pathway-scene {
+    block-size: clamp(90px, 19svh, 160px);
+  }
+}
+
+/* Shrink-wrap copy so Flip follows the actual reading edge across directions. */
+.hero h1,
+.hero h1 > span,
+.section-heading h2,
+.page-heading h1 {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+html[data-locale-changing='true']
+  :is(.hero-copy, .section-heading, .page-heading) {
+  will-change: transform;
+}
+
+.locale-ghost-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow: clip;
+  pointer-events: none;
+  direction: ltr;
+}
+.locale-ghost {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}

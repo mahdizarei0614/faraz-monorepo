@@ -53,6 +53,13 @@
         "command": "next typegen && tsc --noEmit -p tsconfig.json",
         "cwd": "apps/immigration"
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run apps/immigration",
+        "cwd": "."
+      }
     }
   }
 }

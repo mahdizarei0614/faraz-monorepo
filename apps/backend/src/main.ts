@@ -14,6 +14,7 @@ async function bootstrap() {
   });
 
   app.disable('x-powered-by');
+  app.useBodyParser('json', { limit: '1mb' });
   app.enableShutdownHooks();
   app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({

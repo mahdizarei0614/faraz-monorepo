@@ -24,6 +24,47 @@ pnpm docker:logs
 pnpm docker:down
 ```
 
+## Deploy to Railway
+
+Deploy the repository root to three services in one Railway environment. Set
+`FARAZ_DOCKER_TARGET` on each service to `immigration`, `immigration-admin`, or
+`backend` to select its runtime image from the shared Dockerfile.
+
+| Service             | Port   | Health check            |
+| ------------------- | ------ | ----------------------- |
+| `immigration`       | `3000` | `/`                     |
+| `immigration-admin` | `3001` | `/healthz`              |
+| `backend`           | `3333` | `/api/v1/system/health` |
+
+Set `PORT` to the service's port. Set `API_HOST=::` and `API_PORT=3333` on the
+backend. Both Next.js services use `API_BASE_URL=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:3333`.
+Attach a persistent volume at `/app/data` with `BLOG_DATA_DIR=/app/data` and
+`RAILWAY_RUN_UID=0` on the backend so SQLite can write to the Railway volume.
+
+Set `BLOG_ADMIN_PASSWORD` on the backend and reference it as
+`${{backend.BLOG_ADMIN_PASSWORD}}` on `immigration-admin`. Both Next.js
+services reach the backend over the private network. The website and admin use
+public Railway domains. The admin requires the `editor` username and the
+configured password.
+
+To redeploy one service from this directory, use
+`railway up --project <project-id> --environment production --service <service>`.
+
+## Manage the blog
+
+Open [Blog posts in the admin](http://127.0.0.1:3001/posts) to create, preview,
+publish, edit, or delete a post. The [public archive](http://127.0.0.1:3000/blog)
+shows published posts. The home carousel shows the latest nine.
+
+The backend seeds nine example posts on the first startup. The Docker volume
+`blog-data` holds the SQLite database and uploaded images across container
+rebuilds. For local development the database is in `apps/backend/.data`, or in
+the directory specified by `BLOG_DATA_DIR`.
+
+Set `BLOG_ADMIN_PASSWORD` in the root `.env` to enable sign-in with the username
+`editor`. The same setting protects write endpoints on the backend. With the
+password unset, the loopback-bound Docker stack opens the editor directly.
+
 ## Develop locally
 
 ```sh

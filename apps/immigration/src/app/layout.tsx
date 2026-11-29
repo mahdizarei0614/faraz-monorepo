@@ -1,29 +1,34 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LocaleProvider } from '../features/i18n/locale-provider';
+import { getRequestLocale } from '../features/i18n/request-locale';
+import { catalogues, directionFor } from '../features/i18n/messages';
+import { SiteChrome } from '../components/site-chrome';
 import './globals.css';
-
-export const metadata: Metadata = {
-  title: { default: 'Faraz Immigration', template: '%s · Faraz Immigration' },
-  description: 'The Faraz Immigration website.',
-};
-
-export default function RootLayout({
+import '../features/landing/landing.css';
+import '../features/site/site.css';
+import '../features/i18n/locale.css';
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const c = catalogues[locale];
+  return {
+    title: {
+      default: c.hero.title,
+      template: `%s · ${locale === 'fa' ? 'فراز' : 'Faraz'}`,
+    },
+    description: c.servicesIntro,
+  };
+}
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const locale = await getRequestLocale();
   return (
-    <html lang="en">
+    <html lang={locale} dir={directionFor(locale)}>
       <body>
-        <header className="site-header">
-          <Link href="/" className="brand" aria-label="Faraz Immigration home">
-            <span className="brand-symbol" aria-hidden="true" />
-            Faraz <span className="brand-secondary">Immigration</span>
-          </Link>
-          <Link href="/status" className="status-link">
-            Service status <span aria-hidden="true">↗</span>
-          </Link>
-        </header>
-        {children}
+        <LocaleProvider initialLocale={locale}>
+          <SiteChrome>{children}</SiteChrome>
+        </LocaleProvider>
       </body>
     </html>
   );

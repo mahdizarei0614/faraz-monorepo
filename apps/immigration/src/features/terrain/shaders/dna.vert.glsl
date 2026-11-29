@@ -1,0 +1,371 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 uResolution;
+uniform float uTime;
+uniform float uLocaleTurn;
+uniform vec2 uCamera;
+uniform vec3 uHover;
+uniform ivec4 uDensity;
+uniform float uComposition[7];
+uniform float uDispersion;
+uniform vec4 uFaqSpheres[4];
+uniform vec4 uLabAreas[2];
+uniform vec3 uParticleTone;
+
+out vec2 vOffset;
+flat out vec4 vParticle;
+flat out float vGlow;
+flat out vec3 vTone;
+
+const float tau = 6.28318530718;
+const float nearDepth = 3.12;
+const float farDepth = 9.03;
+
+vec3 turnY(vec3 point, float angle) {
+  vec2 turned = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * point.xz;
+  return vec3(turned.x, point.y, turned.y);
+}
+
+uint hash(uint value) {
+  value = (value ^ (value >> 16u)) * 0x7feb352du;
+  value = (value ^ (value >> 15u)) * 0x846ca68bu;
+  return value ^ (value >> 16u);
+}
+
+float random(uint seed) {
+  return float(hash(seed) & 65535u) / 65535.0;
+}
+
+vec2 waypoint(uint seed, int step) {
+  uint value = hash(seed ^ (uint(step) * 0x9e3779b9u));
+  return vec2(float(value & 65535u), float(value >> 16u)) / 32767.5 - 1.0;
+}
+
+vec2 wander(uint seed, float rate) {
+  float clock = uTime * rate + random(seed ^ 0x2c97u) * 32.0;
+  int step = int(floor(clock));
+  float f = fract(clock);
+  float f2 = f * f;
+  float f3 = f2 * f;
+  float inverse = 1.0 - f;
+  // Cubic B-spline over seeded waypoints, like TorobTicket's living dots.
+  vec4 weights = vec4(inverse * inverse * inverse,
+    3.0 * f3 - 6.0 * f2 + 4.0, -3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0, f3) / 6.0;
+  return waypoint(seed, step - 1) * weights.x + waypoint(seed, step) * weights.y
+    + waypoint(seed, step + 1) * weights.z + waypoint(seed, step + 2) * weights.w;
+}
+
+float worldProgress(float screenPosition, float extension) {
+  float fraction = (screenPosition + extension) / (1.0 + extension * 2.0);
+  return nearDepth * fraction / mix(farDepth, nearDepth, fraction);
+}
+
+vec4 helix(uint seed, float variation, vec2 drift) {
+
+  int rails = uDensity.z;
+  bool strand = gl_InstanceID < rails * 2;
+  int rungIndex = max(0, gl_InstanceID - rails * 2);
+  float row = float(rungIndex / uDensity.w);
+  float count = float(uDensity.x);
+  float extra = float(uDensity.y);
+  float extension = extra / count;
+  float railProgress = (float(gl_InstanceID % rails) + mix(0.04, 0.96, variation)) / float(rails);
+  float screenPosition = strand
+    ? mix(-extension, 1.0 + extension, railProgress)
+    : (row + 0.5 - extra) / count;
+  float across = strand ? (gl_InstanceID < rails ? -1.0 : 1.0)
+    : 1.92 * ((float(rungIndex % uDensity.w) + mix(0.15, 0.85, variation)) / float(uDensity.w) - 0.5);
+
+  // Eye-space endpoints are beyond the hero. Interpolating through the
+  // inverse projection keeps 18 join centers evenly spaced in the viewport.
+  float lens = uResolution.y * 0.92;
+  float aspect = uResolution.x / uResolution.y;
+  vec2 axisBottom = vec2(0.96, 0.0);
+  vec2 axisTop = vec2(0.22, 1.0);
+  vec2 nearScreen = mix(axisBottom, axisTop, -extension);
+  vec2 farScreen = mix(axisBottom, axisTop, 1.0 + extension);
+  vec3 nearPoint = vec3((nearScreen - 0.5) * uResolution * nearDepth / lens, nearDepth);
+  vec3 farPoint = vec3((farScreen - 0.5) * uResolution * farDepth / lens, farDepth);
+  vec3 axis = farPoint - nearPoint;
+  vec3 direction = normalize(axis);
+  vec3 side = normalize(vec3(axis.y, -axis.x, 0.0));
+  vec3 perpendicular = cross(direction, side);
+
+  float start = worldProgress(0.0, extension);
+  float span = worldProgress(1.0, extension) - start;
+  float progress = worldProgress(screenPosition, extension);
+  float winding = tau * 2.48 / span;
+  float angle = 1.1 + (progress - start) * winding + uTime * 0.23;
+  float radius = 0.64 * min(1.0, 0.55 + aspect * 0.4);
+  vec3 radial = cos(angle) * side + sin(angle) * perpendicular;
+  vec3 around = cos(angle) * perpendicular - sin(angle) * side;
+  vec3 center = nearPoint + axis * progress + radial * (across * radius);
+
+  if (strand) {
+    vec3 tangent = normalize(axis + around * (across * radius * winding));
+    vec3 tubeAcross = normalize(cross(tangent, radial));
+    float spin = random(seed ^ 0x6ac5u) * tau;
+    float spread = sqrt(random(seed ^ 0x26eau)) * 0.084;
+    center += radial * (cos(spin) * spread + drift.x * 0.046)
+      + tubeAcross * (sin(spin) * spread + drift.y * 0.046);
+  } else {
+    float bow = (1.0 - across * across) * 0.085;
+    center += direction * (bow + drift.x * 0.030) + around * drift.y * 0.027;
+  }
+
+  float focalProgress = worldProgress(0.51, extension);
+  vec3 focalPoint = nearPoint + axis * focalProgress;
+  // Turn the complete helix around its focal depth. At PI, the near end is
+  // on the opposite side; the camera and depth-of-field stay in model space.
+  mat2 languageTurn=mat2(cos(uLocaleTurn),-sin(uLocaleTurn),sin(uLocaleTurn),cos(uLocaleTurn));
+  vec2 turnedCenter=languageTurn*vec2(center.x,center.z-focalPoint.z);
+  center.x=turnedCenter.x;
+  center.z=focalPoint.z+turnedCenter.y;
+  vec2 turnedFocus=languageTurn*vec2(focalPoint.x,0.0);
+  focalPoint.x=turnedFocus.x;
+  focalPoint.z+=turnedFocus.y;
+  vec3 local = center - focalPoint;
+  float yaw = -uCamera.x * 0.082;
+  float pitch = uCamera.y * 0.068;
+  float yawDepth = local.z * cos(yaw) - local.x * sin(yaw);
+  float depth = focalPoint.z + local.y * sin(pitch) + yawDepth * cos(pitch);
+  vec2 position = focalPoint.xy + vec2(local.x * cos(yaw) + local.z * sin(yaw),
+    local.y * cos(pitch) - yawDepth * sin(pitch));
+  vec2 pixel = uResolution * 0.5 + position * lens / depth;
+
+  // An inverse-distance circle of confusion puts both ends out of focus.
+  float focusError = 1.0 / depth - 1.0 / focalPoint.z;
+  float defocus = max(0.0, abs(focusError) - 0.008);
+  float blur = uResolution.y * min(0.032, defocus * (focusError > 0.0 ? 0.63 : 0.60));
+  float dotSize = mix(0.009, 0.021, pow(random(seed ^ 0x98a1u), 2.0));
+  dotSize = strand ? dotSize : dotSize * 1.16;
+  dotSize = max(0.62, dotSize * lens / depth);
+  return vec4(pixel, dotSize, blur);
+}
+
+float bottleRadius(int bottle, float y) {
+  if (bottle == 0) {
+    float flank = mix(0.68, 0.16, clamp((y + 0.80) / 1.24, 0.0, 1.0));
+    return flank * mix(0.79, 1.0, smoothstep(-0.90, -0.80, y));
+  }
+  if (bottle == 1) {
+    float distance = y + 0.212;
+    float bowl = sqrt(max(0.0, 0.688 * 0.688 - distance * distance));
+    return y > -0.21 ? max(bowl, 0.16) : bowl;
+  }
+  float body = mix(0.27, 0.39, smoothstep(-0.90, -0.77, y));
+  return mix(body, 0.19, smoothstep(0.51, 0.68, y));
+}
+
+vec3 tiltBottle(vec3 point, vec2 roll, vec2 pitch) {
+  float rolledY = dot(point.xy, roll);
+  return vec3(point.x * roll.y - point.y * roll.x,
+    rolledY * pitch.y - point.z * pitch.x,
+    rolledY * pitch.x + point.z * pitch.y);
+}
+
+vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light) {
+  bool story = chapter == 3;
+  int bottle = story ? 0 : 1 + gl_InstanceID % 2;
+  float offset = float(bottle) * 2.13;
+  float wave = uTime * 0.62 + offset;
+  float lean = (bottle == 2 ? -0.33 : 0.30) + sin(wave) * 0.075;
+  float tip = -0.19 + sin(wave * 0.71 + 1.4) * 0.065;
+  vec2 roll = vec2(sin(lean), cos(lean));
+  vec2 pitch = vec2(sin(tip), cos(tip));
+  // Turn around the bottle's own upright axis before its existing tilt, so
+  // the left-leaning story flask keeps its composition in both languages.
+  // Express world-up in that rotating model space to keep the liquid level.
+  vec3 up = turnY(vec3(roll.x * pitch.y, roll.y * pitch.y, -pitch.x), -uLocaleTurn);
+
+  vec4 region = uLabAreas[story ? 1 : 0];
+  vec2 size = region.zw * uResolution;
+  float scale = max(1.0, min(size.x * (story ? 0.54 : 0.215), size.y * 0.45));
+  vec2 center = (region.xy + region.zw * 0.5) * uResolution;
+  center.x += (story ? 0.0 : (bottle == 1 ? -1.16 : 1.16)) * scale;
+  center += vec2(cos(wave * 0.8) * 0.075, sin(wave) * 0.10) * scale;
+
+  float t = random(seed ^ 0x4adu);
+  float layer = random(seed ^ 0x715bu);
+  float phase = random(seed ^ 0xc19u);
+  float angle = random(seed ^ 0xf18bu) * tau;
+  vec2 direction = vec2(cos(angle), sin(angle));
+  vec3 glass = vec3(0.56, 0.80, 1.0);
+  vec3 liquid = bottle == 0 ? vec3(0.82, 0.43, 1.0)
+    : bottle == 1 ? vec3(0.11, 0.97, 0.87) : vec3(1.0, 0.63, 0.28);
+  float level = (bottle == 2 ? -0.06 : -0.28) + sin(wave * 1.13) * 0.028;
+  float y;
+  float blur;
+  vec3 point;
+
+  if (layer < 0.46 || layer > 0.87) {
+    // Fresnel highlights make the sides legible through the transparent face.
+    bool rim = layer > 0.87;
+    y = mix(-0.90, 0.93, t);
+    if (rim) y = phase < 0.72 ? mix(0.86, 0.98, t) : mix(-0.90, -0.77, t);
+    float lip = smoothstep(0.85, 0.90, y) * (1.0 - smoothstep(0.96, 0.99, y));
+    float radius = bottleRadius(bottle, y) + lip * 0.047;
+    point = vec3(direction.x * radius, y, direction.y * radius);
+    vec3 normal = tiltBottle(turnY(vec3(direction.x, 0.0, direction.y), uLocaleTurn), roll, pitch);
+    float edge = pow(1.0 - abs(normal.z), 1.7);
+    float glint = pow(max(0.0, dot(normal, vec3(-0.66, 0.08, 0.74))), 8.0);
+    light = mix(0.21, 0.98, edge) + glint * 0.63 + float(rim) * 0.46;
+    tone = mix(glass, vec3(0.89, 0.97, 1.0), edge * 0.57 + glint * 0.27);
+    blur = mix(1.4, 0.30, edge) + max(0.0, -normal.z) * 1.4;
+  } else {
+    bool surface = layer > 0.74;
+    float swirl = sin(angle * 2.0 + uTime * 0.92 + t * 4.1) * 0.26;
+    vec2 flow = vec2(cos(angle + swirl), sin(angle + swirl));
+    float fraction = surface && phase > 0.62 ? mix(0.87, 0.99, t) : sqrt(phase) * 0.96;
+    y = surface ? level : mix(-0.88, level + 0.24, t);
+    vec2 inside = flow * fraction * bottleRadius(bottle, y);
+    if (surface) {
+      // Solve the liquid plane in glass space so it stays level while the glass tilts.
+      float slosh = sin(inside.x * 7.0 + wave * 2.4) * 0.027
+        + sin(inside.y * 8.0 - wave) * 0.017;
+      y = (level + slosh - dot(up.xz, inside)) / up.y;
+      inside = flow * min(length(inside), bottleRadius(bottle, y) * 0.97);
+      y = (level + slosh - dot(up.xz, inside)) / up.y + drift.y * 0.012;
+    }
+    point = vec3(inside.x, y, inside.y);
+    float underWater = 1.0 - smoothstep(level - 0.025, level + 0.018, dot(up, point));
+    float depth = smoothstep(-0.89, level + 0.10, y);
+    tone = mix(liquid * 0.65, mix(liquid, vec3(1.0), 0.37), surface ? 0.88 : depth * 0.71);
+    light = surface ? 1.12 : mix(0.57, 1.02, depth) * underWater;
+    blur = surface ? 0.55 : mix(1.05, 2.7, t);
+  }
+
+  vec3 turned = tiltBottle(turnY(point, uLocaleTurn), roll, pitch);
+  vec2 pixel = center + (turned.xy / (1.0 - turned.z * 0.10) + drift * 0.021) * scale;
+  vec2 cursor = (uHover.xy * 0.5 + 0.5) * uResolution;
+  float drag = random(seed ^ 0xb4d9u);
+  float reach = min(uResolution.y * 0.14, scale * 0.94) * mix(0.76, 1.19, t);
+  vec2 away = (pixel - cursor) / reach;
+  vec2 gust = vec2(sin(away.y * 3.0 + wave), cos(away.x * 3.0 - wave * 0.64));
+  vec2 field = (away + gust * 0.15 + drift * 0.23) * vec2(0.9, 1.16);
+  float pressure = exp(-1.9 * dot(field, field));
+  vec2 outward = away * inversesqrt(dot(away, away) + 0.18);
+  float flutter = 0.56 + 0.31 * sin(uTime * mix(1.1, 2.9, t) + phase * tau);
+  // Vary how far and in which direction each grain gets carried by the push.
+  float response = mix(0.035, 0.96, drag * drag);
+  vec2 tumble = direction * flutter + drift * 0.65;
+  pixel += (outward * 0.78 + tumble) * (pressure * uHover.z * scale * 0.39 * response);
+  light *= story ? 0.78 : 1.0;
+  float dotSize = max(0.65, scale * mix(0.006, 0.016, phase * phase));
+  return vec4(pixel, dotSize, blur * max(0.75, scale / 100.0));
+}
+
+vec4 formation(int chapter, uint seed, vec2 drift) {
+  float t = random(seed ^ 0x4adu);
+  float lane = random(seed ^ 0x715bu);
+  float phase = random(seed ^ 0xc19u);
+  float width = uResolution.x;
+  float height = uResolution.y;
+  float aspect = width / height;
+  vec2 point;
+  float blur;
+
+  if (chapter == 2) {
+    // Both ends are drawn beyond the viewport so the streams have no visible tips.
+    float stream = floor(lane * 6.0) / 5.0;
+    float x = mix(-0.18, 1.18, t);
+    float y = 0.06 + 0.83 * x
+      + sin(x * 7.5 + stream * 1.3 - uTime * 0.24) * 0.105
+      + (stream - 0.5) * 0.24;
+    point = vec2(x, y) + drift * vec2(0.030 / aspect, 0.033);
+    blur = abs(stream - 0.46) * 0.024 * height;
+  } else if (chapter == 4) {
+    int index = gl_InstanceID % 4;
+    vec4 sphere = uFaqSpheres[index];
+    float latitude = t * 2.0 - 1.0;
+    float longitude = lane * tau + uTime * (index % 2 == 0 ? 0.16 : -0.13);
+    float crossSection = sqrt(max(0.0, 1.0 - latitude * latitude));
+    vec3 shell = turnY(vec3(crossSection * cos(longitude), latitude, crossSection * sin(longitude)), uLocaleTurn);
+    vec2 closed = shell.xy * (0.90 + phase * 0.10) * (1.0 + shell.z * 0.10);
+    // Pull the front and back of the sphere outward into a ring that frames the answer.
+    float rimAngle = atan(shell.y + 0.0001, shell.x);
+    vec2 open = vec2(cos(rimAngle), sin(rimAngle)) * (1.17 + phase * 0.17);
+    vec2 local = mix(closed, open, sphere.w);
+    local += drift * mix(0.033, 0.11, sphere.w);
+    point = sphere.xy + local * vec2(sphere.z / aspect, sphere.z);
+    blur = (0.0005 + max(0.0, -shell.z) * 0.0031) * height;
+  } else if (chapter == 5) {
+    float band = floor(lane * 5.0) / 4.0;
+    float x = mix(-0.14, 1.14, t);
+    float y = 0.24 + band * 0.55 + sin(x * 4.5 - uTime * 0.14 + band * 2.5) * 0.09;
+    point = vec2(x, y) + drift * vec2(0.027 / aspect, 0.026);
+    blur = (0.004 + abs(band - 0.5) * 0.017) * height;
+  } else {
+    // A stiller field at Contact, without bursts or full fade-outs.
+    point = vec2(t, lane) + wander(seed, 0.070) * vec2(0.015 / aspect, 0.009);
+    blur = (0.001 + phase * 0.006) * height;
+  }
+
+  if (chapter != 4) {
+    // A seeded depth for every particle keeps the field volumetric while it
+    // turns, rather than collapsing a mirrored 2D field into a vertical line.
+    float depth = (random(seed ^ 0x91a3u) - 0.5) * aspect * 0.90;
+    vec3 field = turnY(vec3((point.x - 0.5) * aspect, point.y - 0.5, depth), uLocaleTurn);
+    point = vec2(0.5) + field.xy / vec2(aspect, 1.0);
+    blur += abs(sin(uLocaleTurn)) * abs(field.z) * height * 0.006;
+    point += uCamera * (chapter == 6 ? 0.003 : 0.017) * mix(0.6, 1.2, phase);
+  }
+  float size = max(0.60, height * mix(0.0011, 0.0031, phase * phase));
+  return vec4(point * uResolution, size, blur);
+}
+
+void main() {
+  uint seed = hash(uint(gl_InstanceID) + 7u);
+  float variation = random(seed ^ 0xa671u);
+  float phase = random(seed ^ 0x5b71u);
+  float age = fract(uTime / mix(6.5, 10.0, variation) + phase);
+  float presence = smoothstep(0.0, 0.22, age) * (1.0 - smoothstep(0.62, 0.94, age));
+  vec2 drift = wander(seed, mix(0.68, 1.18, variation));
+
+  const float strengths[7] = float[7](1.0, 0.78, 0.65, 0.66, 0.69, 0.47, 0.29);
+
+  vec4 shape = vec4(0.0);
+  vec3 glassTone = vec3(0.0);
+  float opacity = 0.0;
+  for (int chapter = 0; chapter < 7; chapter++) {
+    float weight = uComposition[chapter];
+    if (weight < 0.0001) continue;
+    bool flask = chapter == 1 || chapter == 3;
+    vec4 pose;
+    float flaskLight = 1.0;
+    if (flask) {
+      vec3 flaskTone;
+      pose = labFlask(chapter, seed, drift, flaskTone, flaskLight);
+      glassTone += flaskTone * weight;
+    } else {
+      pose = chapter == 0 ? helix(seed, variation, drift) : formation(chapter, seed, drift);
+    }
+    shape += pose * weight;
+    float calmVisibility = smoothstep(0.25, 0.85, random(seed ^ 0xe2b7u));
+    float shimmer = chapter == 6 ? (0.78 + 0.22 * sin(phase * tau + uTime * 0.17)) * calmVisibility
+      : presence;
+    if (flask) shimmer = mix(0.53, 1.0, presence) * flaskLight;
+    opacity += shimmer * strengths[chapter] * weight;
+  }
+
+  float releaseAngle = random(seed ^ 0x61f3u) * tau;
+  vec2 releaseDirection = vec2(cos(releaseAngle), sin(releaseAngle));
+  shape.xy += releaseDirection * uDispersion * uResolution.y * mix(0.034, 0.24, variation);
+  opacity *= mix(0.34, 0.97, random(seed ^ 0x4413u)) * (1.0 - uDispersion * 0.24);
+
+  vec2 cursor = (uHover.xy * 0.5 + 0.5) * uResolution;
+  vec2 distanceToCursor = (shape.xy - cursor) / (uResolution.y * 0.083);
+  float glow = exp(-dot(distanceToCursor, distanceToCursor) * 1.8) * uHover.z
+    * (1.0 - uComposition[6] * 0.85 - (uComposition[1] + uComposition[3]) * 0.92);
+  float extent = shape.z * 2.0 + shape.w * 1.24 + 2.0 + glow * 10.0;
+  vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  vOffset = corner * extent;
+  vParticle = vec4(shape.zw, opacity, random(seed ^ 0x73acu));
+  vGlow = glow;
+  float flaskWeight = uComposition[1] + uComposition[3];
+  vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), variation * 0.33 * (1.0 - uComposition[0]));
+  vTone = sceneTone * (1.0 - flaskWeight) + glassTone;
+  gl_Position = vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
+}

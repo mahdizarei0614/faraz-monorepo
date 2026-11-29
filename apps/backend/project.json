@@ -40,6 +40,14 @@
         "command": "tsc --noEmit -p tsconfig.json",
         "cwd": "apps/backend"
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node scripts/verify-site-api.mjs",
+        "cwd": "."
+      }
     }
   }
 }

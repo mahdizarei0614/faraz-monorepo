@@ -12,6 +12,7 @@ services:
       context: .
       target: immigration
     init: true
+    restart: unless-stopped
     environment:
       API_BASE_URL: http://backend:3333
     ports:
@@ -34,8 +35,10 @@ services:
       context: .
       target: immigration-admin
     init: true
+    restart: unless-stopped
     environment:
       API_BASE_URL: http://backend:3333
+      BLOG_ADMIN_PASSWORD: ${BLOG_ADMIN_PASSWORD:-}
     ports:
       - '127.0.0.1:${IMMIGRATION_ADMIN_PORT:-3001}:3001'
     depends_on:
@@ -48,7 +51,7 @@ services:
           'CMD',
           'node',
           '-e',
-          "fetch('http://127.0.0.1:3001/').then(r => process.exitCode = r.ok ? 0 : 1)",
+          "fetch('http://127.0.0.1:3001/healthz').then(r => process.exitCode = r.ok ? 0 : 1)",
         ]
 
   backend:
@@ -56,8 +59,13 @@ services:
       context: .
       target: backend
     init: true
+    restart: unless-stopped
     environment:
       API_DOCS_ENABLED: 'true'
+      SITE_DEMO_OPPORTUNITIES: 'true'
+      BLOG_ADMIN_PASSWORD: ${BLOG_ADMIN_PASSWORD:-}
+    volumes:
+      - blog-data:/app/data
     ports:
       - '127.0.0.1:${BACKEND_PORT:-3333}:3333'
     healthcheck:
@@ -69,3 +77,6 @@ services:
           '-e',
           "fetch('http://127.0.0.1:3333/api/v1/system/health').then(r => process.exitCode = r.ok ? 0 : 1)",
         ]
+
+volumes:
+  blog-data:

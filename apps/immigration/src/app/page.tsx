@@ -1,16 +1,11 @@
-import { Terrain } from '../features/terrain/terrain';
-
-export default function Home() {
-  return (
-    <main className="hero">
-      <Terrain />
-      <div className="hero-copy">
-        <h1>
-          Faraz
-          <br />
-          Immigration
-        </h1>
-      </div>
-    </main>
+import { getOpportunities } from '@faraz/api-client';
+import { connection } from 'next/server';
+import { publicBlogApi } from '../features/blog/blog-api';
+import { HomeContent } from './home-content';
+export default async function Home() {
+  await connection();
+  const opportunities = await getOpportunities(publicBlogApi()).catch(
+    () => null,
   );
+  return <HomeContent opportunities={opportunities} />;
 }

@@ -1,42 +1,56 @@
+import { gsap } from 'gsap';
+import {
+  faqSphereChangeEvent,
+  sceneTransitionDuration,
+} from '../landing/sections';
+import { createDna } from './dna';
+import {
+  localeTransitionDuration,
+  localeTransitionEase,
+} from '../i18n/messages';
 import vertexSource from './shaders/terrain.vert.glsl';
 import fragmentSource from './shaders/terrain.frag.glsl';
+import { createProgram } from './webgl-program';
 
-function compile(gl: WebGL2RenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type);
-  if (!shader) throw new Error('Could not allocate a shader.');
-
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-
-  const message = gl.getShaderInfoLog(shader);
-  gl.deleteShader(shader);
-  throw new Error(message ?? 'Shader compilation failed.');
-}
-
-function createProgram(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram();
-  if (!program) throw new Error('Could not allocate a WebGL program.');
-
-  const shaders: WebGLShader[] = [];
-  try {
-    shaders.push(compile(gl, gl.VERTEX_SHADER, vertexSource));
-    shaders.push(compile(gl, gl.FRAGMENT_SHADER, fragmentSource));
-    for (const shader of shaders) gl.attachShader(program, shader);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(
-        gl.getProgramInfoLog(program) ?? 'Shader linking failed.',
-      );
-    }
-    return program;
-  } catch (error) {
-    gl.deleteProgram(program);
-    throw error;
-  } finally {
-    for (const shader of shaders) gl.deleteShader(shader);
-  }
-}
+const atmosphere = [
+  { energy: 1, speed: 1, color: [0.018, 0.032, 0.068], tone: [1, 0.72, 0.29] },
+  {
+    energy: 0.51,
+    speed: 0.75,
+    color: [0.019, 0.062, 0.115],
+    tone: [0.47, 0.73, 1],
+  },
+  {
+    energy: 0.43,
+    speed: 0.65,
+    color: [0.028, 0.045, 0.105],
+    tone: [0.48, 0.65, 1],
+  },
+  {
+    energy: 0.34,
+    speed: 0.52,
+    color: [0.057, 0.039, 0.107],
+    tone: [0.75, 0.6, 1],
+  },
+  {
+    energy: 0.28,
+    speed: 0.33,
+    color: [0.014, 0.048, 0.096],
+    tone: [0.47, 0.78, 1],
+  },
+  {
+    energy: 0.24,
+    speed: 0.29,
+    color: [0.023, 0.053, 0.091],
+    tone: [0.49, 0.8, 0.91],
+  },
+  {
+    energy: 0.18,
+    speed: 0.12,
+    color: [0.02, 0.038, 0.074],
+    tone: [0.62, 0.76, 1],
+  },
+] as const;
 
 export function createTerrainRenderer(
   canvas: HTMLCanvasElement,
@@ -45,28 +59,116 @@ export function createTerrainRenderer(
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
   if (!gl) return;
 
-  const program = createProgram(gl);
-  gl.useProgram(program);
+  const program = createProgram(gl, vertexSource, fragmentSource);
+  let dna: ReturnType<typeof createDna>;
+  try {
+    dna = createDna(gl);
+  } catch (error) {
+    gl.deleteProgram(program);
+    throw error;
+  }
+
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
-  const pointer = gl.getUniformLocation(program, 'uPointer');
-  let x = 0;
-  let y = 0;
+  const localeTurn = gl.getUniformLocation(program, 'uLocaleTurn');
+  const pointerUniform = gl.getUniformLocation(program, 'uPointer');
+  const lightUniform = gl.getUniformLocation(program, 'uAtmosphere');
+  const energyUniform = gl.getUniformLocation(program, 'uWaveEnergy');
+  const toneUniform = gl.getUniformLocation(program, 'uWaveTone');
+  const tone = new Float32Array(3);
+  const weights = atmosphere.map((_, index) => Number(index === 0));
+  const release = { amount: 0 };
+  const pointer = { x: 0, y: 0 };
+  const target = { x: 0, y: 0 };
+  const hover = { x: 0, y: 0, strength: 0 };
+  const tour = canvas.closest('.landing-tour');
+  const labRegions = [
+    tour?.querySelector('.pathway-scene'),
+    tour?.querySelector('.story-scene'),
+  ];
+  const labAreas = new Float32Array(8);
+  const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
+  const faqExpansion = [0, 0, 0, 0];
+  const faqSpheres = new Float32Array(16);
+  const orientation = {
+    angle: document.documentElement.dir === 'rtl' ? Math.PI : 0,
+  };
+  let orientationTween: gsap.core.Tween | undefined;
+  let orientationTarget = orientation.angle;
+  let hoverTarget = 0;
+  let scene = 0;
+  let morph: gsap.core.Timeline | undefined;
+  let faqTween: gsap.core.Tween | undefined;
   let frame = 0;
   let elapsed = 0;
+  let waveTime = 0;
   let previous: number | undefined;
   let playing = false;
+  let firstFrame = true;
+
+  function sceneWeights() {
+    return atmosphere.map((_, index) => Number(index === scene));
+  }
 
   function requestFrame() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+
+  function updateFaqExpansion() {
+    faqTween?.kill();
+    const destination = faqExpansion.map((_, index) =>
+      Number(faqButtons[index]?.getAttribute('aria-expanded') === 'true'),
+    );
+    if (playing) {
+      faqTween = gsap.to(faqExpansion, {
+        endArray: destination,
+        duration: 0.68,
+        ease: 'power3.inOut',
+        paused: document.hidden,
+      });
+    } else {
+      faqExpansion.splice(0, faqExpansion.length, ...destination);
+    }
+    requestFrame();
+  }
+
+  function trackAnchoredScenes() {
+    if (scene === 1 || scene === 3 || scene === 4) requestFrame();
+  }
+
+  function measureLabArea(index: number) {
+    const labRegion = labRegions[index];
+    if (!labRegion) return;
+    const bounds = canvas.getBoundingClientRect();
+    const rect = labRegion.getBoundingClientRect();
+    const offset = index * 4;
+    labAreas[offset] = (rect.left - bounds.left) / bounds.width;
+    labAreas[offset + 1] = 1 - (rect.bottom - bounds.top) / bounds.height;
+    labAreas[offset + 2] = rect.width / bounds.width;
+    labAreas[offset + 3] = rect.height / bounds.height;
+  }
+
+  function measureFaqSpheres() {
+    const bounds = canvas.getBoundingClientRect();
+    faqButtons.forEach((button, index) => {
+      const rect = button.getBoundingClientRect();
+      const offset = index * 4;
+      faqSpheres[offset] =
+        (rect.left + rect.width * 0.5 - bounds.left) / bounds.width;
+      faqSpheres[offset + 1] =
+        1 - (rect.top + rect.height * 0.5 - bounds.top) / bounds.height;
+      faqSpheres[offset + 2] =
+        (Math.min(rect.width, rect.height) * 0.405) / bounds.height;
+      faqSpheres[offset + 3] = faqExpansion[index] ?? 0;
+    });
   }
 
   function draw(now: number) {
     frame = 0;
     if (!gl || gl.isContextLost()) return;
-
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
+
     const scale = Math.min(
       window.devicePixelRatio,
       1.75,
@@ -79,41 +181,211 @@ export function createTerrainRenderer(
       canvas.height = pixelHeight;
     }
 
-    if (playing && previous !== undefined)
-      elapsed += Math.min(now - previous, 50) / 1000;
+    let energy = 0;
+    let speed = 0;
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+    let toneRed = 0;
+    let toneGreen = 0;
+    let toneBlue = 0;
+    atmosphere.forEach((level, index) => {
+      const weight = weights[index] ?? 0;
+      energy += level.energy * weight;
+      speed += level.speed * weight;
+      red += level.color[0] * weight;
+      green += level.color[1] * weight;
+      blue += level.color[2] * weight;
+      toneRed += level.tone[0] * weight;
+      toneGreen += level.tone[1] * weight;
+      toneBlue += level.tone[2] * weight;
+    });
+    tone[0] = toneRed;
+    tone[1] = toneGreen;
+    tone[2] = toneBlue;
+
+    if (playing && previous !== undefined) {
+      const delta = Math.min(now - previous, 50) / 1000;
+      elapsed += delta;
+      waveTime += delta * speed;
+      const ease = 1 - Math.exp(-delta * 5);
+      pointer.x += (target.x - pointer.x) * ease;
+      pointer.y += (target.y - pointer.y) * ease;
+      if (hoverTarget) {
+        const labWeight = (weights[1] ?? 0) + (weights[3] ?? 0);
+        const follow = 1 - Math.exp(-delta * (18 - 11 * labWeight));
+        hover.x += (target.x - hover.x) * follow;
+        hover.y += (target.y - hover.y) * follow;
+      }
+      hover.strength += (hoverTarget - hover.strength) * ease;
+    }
     previous = playing ? now : undefined;
 
+    gl.useProgram(program);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(resolution, canvas.width, canvas.height);
-    gl.uniform2f(pointer, x, y);
-    gl.uniform1f(time, elapsed);
+    gl.uniform2f(pointerUniform, pointer.x * energy, pointer.y * energy);
+    gl.uniform1f(time, waveTime);
+    gl.uniform1f(localeTurn, orientation.angle);
+    gl.uniform3f(lightUniform, red, green, blue);
+    gl.uniform1f(energyUniform, energy);
+    gl.uniform3fv(toneUniform, tone);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    onRender();
+    if ((weights[1] ?? 0) > 0.0001) measureLabArea(0);
+    if ((weights[3] ?? 0) > 0.0001) measureLabArea(1);
+    if ((weights[4] ?? 0) > 0.0001) measureFaqSpheres();
+    dna.draw(
+      canvas.width,
+      canvas.height,
+      elapsed,
+      pointer,
+      hover,
+      weights,
+      release.amount,
+      faqSpheres,
+      labAreas,
+      tone,
+      orientation.angle,
+    );
+    canvas.dataset.dnaTurn = orientation.angle.toFixed(4);
+    if (firstFrame) {
+      firstFrame = false;
+      onRender();
+    }
     if (playing) requestFrame();
   }
 
   function movePointer(event: PointerEvent) {
-    if (!playing) return;
+    if (!playing || event.pointerType === 'touch') return;
     const bounds = canvas.getBoundingClientRect();
-    x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
-    y = 1 - ((event.clientY - bounds.top) / bounds.height) * 2;
+    if (!bounds.width || !bounds.height || event.clientY < bounds.top) {
+      resetPointer();
+      return;
+    }
+    target.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+    target.y = 1 - ((event.clientY - bounds.top) / bounds.height) * 2;
+    if (!hoverTarget) {
+      hover.x = target.x;
+      hover.y = target.y;
+    }
+    hoverTarget = 1;
+  }
+
+  function resetPointer() {
+    target.x = 0;
+    target.y = 0;
+    hoverTarget = 0;
+  }
+
+  function visibilityChanged() {
+    previous = undefined;
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      morph?.pause();
+      faqTween?.pause();
+      return;
+    }
+    if (playing) {
+      morph?.resume();
+      faqTween?.resume();
+    }
+    requestFrame();
   }
 
   const resize = new ResizeObserver(requestFrame);
   resize.observe(canvas);
-  canvas.addEventListener('pointermove', movePointer);
+  labRegions.forEach((region) => {
+    if (region) resize.observe(region);
+  });
+  window.addEventListener('pointermove', movePointer, { passive: true });
+  window.addEventListener('scroll', trackAnchoredScenes, { passive: true });
+  window.addEventListener(faqSphereChangeEvent, updateFaqExpansion);
+  document.documentElement.addEventListener('pointerleave', resetPointer);
+  document.addEventListener('visibilitychange', visibilityChanged);
   requestFrame();
 
   return {
+    setDirection(rtl: boolean, animate = true) {
+      const next = rtl ? Math.PI : 0;
+      if (next === orientationTarget) return;
+      orientationTarget = next;
+      orientationTween?.kill();
+      if (!animate) {
+        orientation.angle = next;
+        requestFrame();
+        return;
+      }
+      orientationTween = gsap.to(orientation, {
+        angle: next,
+        duration: localeTransitionDuration,
+        ease: localeTransitionEase,
+        onUpdate: requestFrame,
+        onComplete: requestFrame,
+      });
+    },
+    setScene(next: number) {
+      if (next === scene || !atmosphere[next]) return;
+      scene = next;
+      morph?.kill();
+      const destination = sceneWeights();
+      if (!playing) {
+        weights.splice(0, weights.length, ...destination);
+        release.amount = 0;
+      } else {
+        morph = gsap
+          .timeline({ paused: document.hidden })
+          .to(
+            weights,
+            {
+              endArray: destination,
+              duration: sceneTransitionDuration,
+              ease: 'power2.inOut',
+            },
+            0,
+          )
+          .to(
+            release,
+            {
+              amount: next === 6 ? 0.52 : 0.83,
+              duration: 0.52,
+              ease: 'sine.out',
+            },
+            0,
+          )
+          .to(release, { amount: 0, duration: 1.24, ease: 'sine.inOut' }, 0.52);
+      }
+      requestFrame();
+    },
     setPlaying(value: boolean) {
       playing = value;
       previous = undefined;
+      if (!value) {
+        morph?.kill();
+        morph = undefined;
+        weights.splice(0, weights.length, ...sceneWeights());
+        release.amount = 0;
+        resetPointer();
+        hover.strength = 0;
+        updateFaqExpansion();
+      }
       requestFrame();
     },
     dispose() {
       resize.disconnect();
-      canvas.removeEventListener('pointermove', movePointer);
+      window.removeEventListener('pointermove', movePointer);
+      window.removeEventListener('scroll', trackAnchoredScenes);
+      window.removeEventListener(faqSphereChangeEvent, updateFaqExpansion);
+      document.documentElement.removeEventListener(
+        'pointerleave',
+        resetPointer,
+      );
+      document.removeEventListener('visibilitychange', visibilityChanged);
+      morph?.kill();
+      faqTween?.kill();
+      orientationTween?.kill();
       cancelAnimationFrame(frame);
+      dna.dispose();
       gl.deleteProgram(program);
     },
   };

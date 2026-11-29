@@ -4,6 +4,10 @@ precision highp float;
 uniform vec2 uResolution;
 uniform vec2 uPointer;
 uniform float uTime;
+uniform float uLocaleTurn;
+uniform vec3 uAtmosphere;
+uniform float uWaveEnergy;
+uniform vec3 uWaveTone;
 out vec4 fragColor;
 
 float ridges(vec2 point, float time) {
@@ -16,9 +20,11 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
   vec2 p = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
   float t = 0.25 * uTime;
+  float facing = cos(uLocaleTurn);
+  float mirrored = 0.5 - 0.5 * facing;
   float horizon = 0.74;
   float slope = max(horizon - uv.y, 0.032);
-  vec2 terrain = vec2((p.x - 0.23) * 2.2 / (slope + 0.42), 0.8 / (slope + 0.12));
+  vec2 terrain = vec2((p.x - 0.23 * facing) * 2.2 / (slope + 0.42), 0.8 / (slope + 0.12));
   terrain.x += 1.2 + uPointer.x * 0.20;
   terrain.y += t * 0.32 + uPointer.y * 0.15;
 
@@ -30,13 +36,15 @@ void main() {
   float line = 1.0 - smoothstep(0.015, 0.028 + contourWidth, contour);
   line *= 1.0 - smoothstep(0.10, 0.42, contourWidth);
 
-  vec3 shadow = vec3(0.023, 0.075, 0.067);
-  vec3 jade = vec3(0.110, 0.405, 0.280);
-  vec3 ink = vec3(0.032, 0.059, 0.054);
-  vec3 color = mix(shadow, jade, pow(light, 2.4));
-  color += vec3(0.20, 0.49, 0.33) * line * (0.15 + light * 0.65);
-  color = mix(color, ink, smoothstep(0.32, horizon, uv.y));
-  color = mix(color, ink * 0.73, 1.0 - smoothstep(-0.13, 0.62, uv.x));
-  color *= 1.0 - 0.34 * smoothstep(0.50, 1.0, length(p * vec2(0.70, 0.85)));
+  vec3 navy = vec3(0.025, 0.049, 0.104);
+  float atmosphere = 1.0 - smoothstep(0.1, 1.06, length((uv - vec2(mix(0.64, 0.36, mirrored), 0.61)) * vec2(1.06, 1.17)));
+  vec3 color = navy + uAtmosphere * atmosphere;
+  float sideLight = mix(smoothstep(-0.22, 0.86, uv.x),
+    smoothstep(-0.22, 0.86, 1.0 - uv.x), mirrored);
+  float terrainVisibility = (1.0 - smoothstep(0.28, horizon, uv.y)) * sideLight;
+  vec3 waveTone = pow(uWaveTone, vec3(1.27));
+  float waveLight = 0.086 * pow(light, 2.6) + 0.48 * line * (0.13 + light * 0.58);
+  color += waveTone * waveLight * terrainVisibility * uWaveEnergy;
+  color *= 1.0 - 0.29 * smoothstep(0.49, 1.02, length(p * vec2(0.70, 0.85)));
   fragColor = vec4(color, 1.0);
 }
