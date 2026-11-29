@@ -336,20 +336,22 @@ html[data-tour-paging='true']
   line-height: 1.5;
 }
 
-.stories-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(12px, 3vw, 40px);
-  margin-block-end: clamp(14px, 2.2svh, 26px);
+.opportunities-section {
+  position: relative;
 }
-
-.stories-intro .section-heading {
-  margin-block-end: 0;
+.opportunity-scene {
+  --flask-height: calc(100svh - var(--nav-height) - 48px);
+  position: absolute;
+  inset-block-start: 24px;
+  inset-inline-end: calc((100% - 100vw) / 2 + 16px);
+  inline-size: min(90%, calc(var(--flask-height) * 0.9));
+  block-size: var(--flask-height);
+  pointer-events: none;
 }
-
-.story-scene {
-  block-size: clamp(146px, 24svh, 240px);
+.site-page > .opportunity-scene {
+  position: fixed;
+  inset-block-start: calc(var(--nav-height) + 24px);
+  inset-inline-end: 16px;
 }
 
 .story-card {
@@ -709,20 +711,6 @@ html[data-tour-paging='true']
     padding-block-end: clamp(70px, 12svh, 130px);
   }
 
-  .stories-intro {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .story-scene {
-    --scene-height: calc(100svh - var(--nav-height));
-    position: absolute;
-    inset-block-start: 32px;
-    inset-inline-end: calc((100% - 100vw) / 2 + 16px);
-    inline-size: min(100%, calc(var(--scene-height) * 0.86));
-    block-size: calc(var(--scene-height) - 48px);
-    pointer-events: none;
-  }
-
   .story-content {
     gap: clamp(14px, 2.2svh, 22px);
     padding: clamp(20px, 2.5vw, 34px);
@@ -745,12 +733,10 @@ html[data-tour-paging='true']
     block-size: clamp(128px, 37vw, 220px);
   }
 
-  .stories-intro {
-    grid-template-columns: minmax(0, 1fr) minmax(106px, 35%);
-  }
-
-  .story-scene {
-    block-size: clamp(136px, 42vw, 180px);
+  .opportunity-scene {
+    inline-size: 82vw;
+    block-size: min(74svh, 600px);
+    inset-inline-end: 0;
   }
 
   .story-photo {

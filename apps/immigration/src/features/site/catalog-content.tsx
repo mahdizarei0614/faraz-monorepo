@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import type { EnquiryInput, Opportunity } from '@faraz/contracts';
+import { sectionScenes } from '../landing/sections';
 import { useLocale } from '../i18n/locale-provider';
 import { HomepageReturnLink } from '../../components/homepage-return-link';
 import {
@@ -47,7 +48,7 @@ export function CatalogContent({
       <SitePage
         title={titles[catalog] ?? c.hero.title}
         intro={c.servicesIntro}
-        scene={2}
+        scene={sectionScenes.services}
       >
         <div className="reading-copy service-details">
           {c.services.map((service) => (
@@ -68,7 +69,10 @@ export function CatalogContent({
     );
   if (catalog === 'pathways')
     return (
-      <SitePage title={titles[catalog] ?? c.hero.title} scene={1}>
+      <SitePage
+        title={titles[catalog] ?? c.hero.title}
+        scene={sectionScenes.pathways}
+      >
         <PathwayGrid />
       </SitePage>
     );
@@ -77,7 +81,7 @@ export function CatalogContent({
       <SitePage
         title={titles[catalog] ?? c.hero.title}
         intro={catalog === 'countries' ? c.countriesIntro : c.disciplinesIntro}
-        scene={2}
+        scene={sectionScenes[catalog]}
       >
         <CatalogSearch
           items={catalog === 'countries' ? c.countries : c.disciplines}
@@ -88,7 +92,11 @@ export function CatalogContent({
     );
   if (catalog === 'about')
     return (
-      <SitePage title={c.about.title} intro={c.about.subtitle} scene={3}>
+      <SitePage
+        title={c.about.title}
+        intro={c.about.subtitle}
+        scene={sectionScenes.about}
+      >
         <div className="reading-copy">
           {c.about.tabs.map((tab, index) => (
             <section key={index} className="glass-panel reading-panel">
@@ -113,7 +121,11 @@ export function CatalogContent({
     );
   if (catalog === 'contact')
     return (
-      <SitePage title={c.contact.title} intro={c.contact.intro}>
+      <SitePage
+        title={c.contact.title}
+        intro={c.contact.intro}
+        scene={sectionScenes.contact}
+      >
         <div className="contact-card">
           <div>
             <h2>{c.contact.follow}</h2>
@@ -127,7 +139,11 @@ export function CatalogContent({
     );
   if (catalog === 'roadmap')
     return (
-      <SitePage title={c.roadmap.title} intro={c.roadmap.imageIntro} scene={4}>
+      <SitePage
+        title={c.roadmap.title}
+        intro={c.roadmap.imageIntro}
+        scene={sectionScenes.faq}
+      >
         <p className="page-intro">{c.roadmap.intro}</p>
         <div className="roadmap-grid">
           {c.roadmap.spheres.map((s, i) => (
@@ -147,7 +163,11 @@ export function CatalogContent({
       </SitePage>
     );
   return (
-    <SitePage title={c.contact.consultation} intro={c.hero.primary}>
+    <SitePage
+      title={c.contact.consultation}
+      intro={c.hero.primary}
+      scene={sectionScenes.services}
+    >
       {unavailableOpportunity && (
         <p role="status">
           {t(
@@ -184,14 +204,13 @@ export function CatalogDetail({
     imageTags?: string[];
     aliases?: string[];
   };
-  const item: DetailItem | undefined =
-    catalog === 'services'
-      ? c.services.find((s) => s.slug === slug)
-      : catalog === 'pathways'
-        ? c.pathways.find((s) => s.slug === slug)
-        : catalog === 'countries'
-          ? c.countries.find((s) => s.slug === slug)
-          : c.disciplines.find((s) => s.slug === slug);
+  const section =
+    catalog === 'services' || catalog === 'pathways' || catalog === 'countries'
+      ? catalog
+      : 'disciplines';
+  const item: DetailItem | undefined = c[section].find(
+    (entry) => entry.slug === slug,
+  );
   if (!item) return null;
   const contextKey =
     catalog === 'services'
@@ -211,7 +230,7 @@ export function CatalogDetail({
             ? c.disciplinesIntro
             : c.countriesIntro
       }
-      scene={catalog === 'pathways' ? 1 : 2}
+      scene={sectionScenes[section]}
     >
       <div className="reading-copy">
         <div className="glass-panel reading-panel">

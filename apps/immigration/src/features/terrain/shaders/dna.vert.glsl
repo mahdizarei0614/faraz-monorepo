@@ -8,7 +8,7 @@ uniform float uLocaleTurn;
 uniform vec2 uCamera;
 uniform vec3 uHover;
 uniform ivec4 uDensity;
-uniform float uComposition[7];
+uniform float uComposition[8];
 uniform float uDispersion;
 uniform vec4 uFaqSpheres[4];
 uniform vec4 uLabAreas[2];
@@ -167,8 +167,8 @@ vec3 tiltBottle(vec3 point, vec2 roll, vec2 pitch) {
 }
 
 vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light) {
-  bool story = chapter == 3;
-  int bottle = story ? 0 : 1 + gl_InstanceID % 2;
+  bool triangular = chapter == 3;
+  int bottle = triangular ? 0 : 1 + gl_InstanceID % 2;
   float offset = float(bottle) * 2.13;
   float wave = uTime * 0.62 + offset;
   float lean = (bottle == 2 ? -0.33 : 0.30) + sin(wave) * 0.075;
@@ -176,15 +176,15 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   vec2 roll = vec2(sin(lean), cos(lean));
   vec2 pitch = vec2(sin(tip), cos(tip));
   // Turn around the bottle's own upright axis before its existing tilt, so
-  // the left-leaning story flask keeps its composition in both languages.
+  // the left-leaning triangular flask keeps its composition in both languages.
   // Express world-up in that rotating model space to keep the liquid level.
   vec3 up = turnY(vec3(roll.x * pitch.y, roll.y * pitch.y, -pitch.x), -uLocaleTurn);
 
-  vec4 region = uLabAreas[story ? 1 : 0];
+  vec4 region = uLabAreas[triangular ? 1 : 0];
   vec2 size = region.zw * uResolution;
-  float scale = max(1.0, min(size.x * (story ? 0.54 : 0.215), size.y * 0.45));
+  float scale = max(1.0, min(size.x * (triangular ? 0.54 : 0.215), size.y * 0.45));
   vec2 center = (region.xy + region.zw * 0.5) * uResolution;
-  center.x += (story ? 0.0 : (bottle == 1 ? -1.16 : 1.16)) * scale;
+  center.x += (triangular ? 0.0 : (bottle == 1 ? -1.16 : 1.16)) * scale;
   center += vec2(cos(wave * 0.8) * 0.075, sin(wave) * 0.10) * scale;
 
   float t = random(seed ^ 0x4adu);
@@ -252,7 +252,7 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   float response = mix(0.035, 0.96, drag * drag);
   vec2 tumble = direction * flutter + drift * 0.65;
   pixel += (outward * 0.78 + tumble) * (pressure * uHover.z * scale * 0.39 * response);
-  light *= story ? 0.78 : 1.0;
+  light *= triangular ? 0.78 : 1.0;
   float dotSize = max(0.65, scale * mix(0.006, 0.016, phase * phase));
   return vec4(pixel, dotSize, blur * max(0.75, scale / 100.0));
 }
@@ -297,10 +297,20 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
     float y = 0.24 + band * 0.55 + sin(x * 4.5 - uTime * 0.14 + band * 2.5) * 0.09;
     point = vec2(x, y) + drift * vec2(0.027 / aspect, 0.026);
     blur = (0.004 + abs(band - 0.5) * 0.017) * height;
-  } else {
+  } else if (chapter == 6) {
     // A stiller field at Contact, without bursts or full fade-outs.
     point = vec2(t, lane) + wander(seed, 0.070) * vec2(0.015 / aspect, 0.009);
     blur = (0.001 + phase * 0.006) * height;
+  } else {
+    // Inclined orbital paths sweep around the Journey illustration.
+    float ring = floor(lane * 3.0);
+    float radius = 0.36 + ring * 0.085;
+    float angle = tau * t + uTime * (0.11 + ring * 0.024);
+    float tilt = -0.50 + ring * 0.46;
+    vec2 arc = vec2(cos(angle), 0.50 * sin(angle)) * radius;
+    arc = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * arc;
+    point = vec2(0.58, 0.53) + (arc + drift * 0.018) / vec2(aspect, 1.0);
+    blur = (0.001 + 0.007 * (0.5 + 0.5 * sin(angle))) * height;
   }
 
   if (chapter != 4) {
@@ -324,12 +334,12 @@ void main() {
   float presence = smoothstep(0.0, 0.22, age) * (1.0 - smoothstep(0.62, 0.94, age));
   vec2 drift = wander(seed, mix(0.68, 1.18, variation));
 
-  const float strengths[7] = float[7](1.0, 0.78, 0.65, 0.66, 0.69, 0.47, 0.29);
+  const float strengths[8] = float[8](1.0, 0.78, 0.65, 0.66, 0.69, 0.47, 0.29, 0.62);
 
   vec4 shape = vec4(0.0);
   vec3 glassTone = vec3(0.0);
   float opacity = 0.0;
-  for (int chapter = 0; chapter < 7; chapter++) {
+  for (int chapter = 0; chapter < 8; chapter++) {
     float weight = uComposition[chapter];
     if (weight < 0.0001) continue;
     bool flask = chapter == 1 || chapter == 3;

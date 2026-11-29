@@ -1,6 +1,4 @@
-import { sections } from './sections';
-
-type SectionId = (typeof sections)[number]['id'];
+import type { SectionId } from './sections';
 const sectionByRoute: Readonly<Record<string, SectionId>> = {
   services: 'services',
   disciplines: 'disciplines',

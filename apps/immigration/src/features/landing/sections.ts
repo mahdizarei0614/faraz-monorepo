@@ -1,15 +1,27 @@
-export const sections = [
-  { id: 'overview', label: 'فراز', visualScene: 0 },
-  { id: 'services', label: 'خدمات', visualScene: 2 },
-  { id: 'disciplines', label: 'رشته‌ها', visualScene: 5 },
-  { id: 'about', label: 'درباره فراز', visualScene: 3 },
-  { id: 'pathways', label: 'مسیرها', visualScene: 1 },
-  { id: 'countries', label: 'کشورها', visualScene: 2 },
-  { id: 'opportunities', label: 'فرصت‌ها', visualScene: 5 },
-  { id: 'faq', label: 'نقشه راه', visualScene: 4 },
-  { id: 'blog', label: 'بانک دانش', visualScene: 5 },
-  { id: 'contact', label: 'ارتباط', visualScene: 6 },
-] as const;
+import { navigation } from '../i18n/messages';
+
+export type SectionId = 'overview' | (typeof navigation)[number]['id'];
+
+export const sectionScenes = {
+  overview: 0,
+  services: 2,
+  disciplines: 5,
+  countries: 2,
+  pathways: 1,
+  faq: 4,
+  opportunities: 3,
+  blog: 5,
+  about: 7,
+  contact: 6,
+} as const satisfies Record<SectionId, number>;
+
+export const sections = [{ id: 'overview' as const }, ...navigation].map(
+  ({ id }) => ({
+    id,
+    visualScene: sectionScenes[id],
+  }),
+);
+
 export const sectionChangeEvent = 'faraz-section-change';
 export const faqSphereChangeEvent = 'faraz-faq-sphere-change';
 export const sceneTransitionDuration = 1.76;

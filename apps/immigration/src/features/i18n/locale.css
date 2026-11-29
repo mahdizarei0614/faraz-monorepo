@@ -122,17 +122,6 @@ html[lang='en'] .faq-answer h3 {
   .stories-section {
     position: relative;
   }
-  .stories-intro {
-    grid-template-columns: 1fr;
-  }
-  .stories-section .story-scene {
-    position: absolute;
-    inset-block-start: 9%;
-    inset-inline-end: 0;
-    inline-size: 48%;
-    block-size: 75%;
-    pointer-events: none;
-  }
   .contact-section .contact-channels {
     display: flex;
     gap: 6px;

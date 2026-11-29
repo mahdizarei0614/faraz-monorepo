@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { homepageReturnHref } from './homepage-navigation';
-import { sections } from './sections';
+import { sections, sectionScenes } from './sections';
+
+it('gives neighboring chapters different scenes and reserves the calm field for Contact', () => {
+  for (const [index, current] of sections.entries()) {
+    expect(current.visualScene).not.toBe(sections[index - 1]?.visualScene);
+    expect(current.visualScene === sectionScenes.contact).toBe(
+      current.id === 'contact',
+    );
+  }
+  expect(sectionScenes.opportunities).toBe(3);
+});
 
 describe('inner-page returns land on the full homepage', () => {
   it.each([

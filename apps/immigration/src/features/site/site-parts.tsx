@@ -4,6 +4,7 @@ import { ContactIcon } from './contact-icon';
 import { consultationHref } from '@faraz/contracts';
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { sectionScenes } from '../landing/sections';
 import { Terrain } from '../terrain/terrain';
 import { HomepageReturnLink } from '../../components/homepage-return-link';
 import '../landing/landing.css';
@@ -12,17 +13,24 @@ export function SitePage({
   title,
   intro,
   children,
-  scene = 6,
+  scene,
 }: {
   title: string;
   intro?: string;
   children: ReactNode;
-  scene?: number;
+  scene: number;
 }) {
   const { t, content: c } = useLocale();
   return (
     <main id="main-content" className="site-page">
       <Terrain scene={scene} />
+      {scene === sectionScenes.opportunities && (
+        <div
+          className="opportunity-scene"
+          data-webgl-anchor
+          aria-hidden="true"
+        />
+      )}
       <HomepageReturnLink />
       <header className="page-heading">
         <p className="eyebrow">{c.hero.title}</p>

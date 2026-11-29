@@ -1321,7 +1321,7 @@ export const navigation = [
   { id: 'blog', fa: 'بانک دانش', en: 'Knowledge bank' },
   { id: 'about', fa: 'درباره ی ما', en: 'About us' },
   { id: 'contact', fa: 'ارتباط با ما', en: 'Contact us' },
-];
+] as const;
 const pairs: [string, string, string][] = [
   ['تماس مستقیم', 'تماس مستقیم', 'Call directly'],
   [

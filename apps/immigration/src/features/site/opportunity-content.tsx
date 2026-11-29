@@ -4,6 +4,7 @@ import {
   opportunityIsCurrent,
   type Opportunity,
 } from '@faraz/contracts';
+import { sectionScenes } from '../landing/sections';
 import { useLocale } from '../i18n/locale-provider';
 import { dateFor } from '../i18n/messages';
 import { SitePage, ConsultationLink } from './site-parts';
@@ -18,7 +19,7 @@ export function OpportunitiesContent({
     <SitePage
       title={c.opportunities.title}
       intro={c.opportunities.intro}
-      scene={5}
+      scene={sectionScenes.opportunities}
     >
       <p className="page-intro">
         {t(
@@ -59,7 +60,7 @@ export function OpportunityContent({ entry: e }: { entry: Opportunity }) {
     <SitePage
       title={t(text('title'))}
       intro={t(text('organization'))}
-      scene={5}
+      scene={sectionScenes.opportunities}
     >
       <article className="glass-panel reading-panel">
         {e.demo && (

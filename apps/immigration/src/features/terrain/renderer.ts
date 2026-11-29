@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import {
   faqSphereChangeEvent,
   sceneTransitionDuration,
+  sectionScenes,
 } from '../landing/sections';
 import { createDna } from './dna';
 import {
@@ -50,6 +51,12 @@ const atmosphere = [
     color: [0.02, 0.038, 0.074],
     tone: [0.62, 0.76, 1],
   },
+  {
+    energy: 0.39,
+    speed: 0.57,
+    color: [0.047, 0.035, 0.07],
+    tone: [0.95, 0.65, 0.43],
+  },
 ] as const;
 
 export function createTerrainRenderer(
@@ -84,7 +91,7 @@ export function createTerrainRenderer(
   const tour = canvas.closest('.landing-tour');
   const labRegions = [
     tour?.querySelector('.pathway-scene'),
-    tour?.querySelector('.story-scene'),
+    canvas.closest('main')?.querySelector('.opportunity-scene'),
   ];
   const labAreas = new Float32Array(8);
   const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
@@ -347,7 +354,7 @@ export function createTerrainRenderer(
           .to(
             release,
             {
-              amount: next === 6 ? 0.52 : 0.83,
+              amount: next === sectionScenes.contact ? 0.52 : 0.83,
               duration: 0.52,
               ease: 'sine.out',
             },

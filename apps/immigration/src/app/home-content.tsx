@@ -1,4 +1,6 @@
 'use client';
+import type { ReactNode } from 'react';
+import { sections, type SectionId } from '../features/landing/sections';
 import type { Opportunity } from '@faraz/contracts';
 import { useLocale } from '../features/i18n/locale-provider';
 import Image from 'next/image';
@@ -24,14 +26,10 @@ export function HomeContent({
   opportunities: Opportunity[] | null;
 }) {
   const { content: c, locale, t } = useLocale();
-  return (
-    <LandingTour>
-      <section
-        id="overview"
-        className="hero"
-        aria-labelledby="overview-heading"
-        tabIndex={-1}
-      >
+  const chapters = {
+    overview: {
+      className: 'hero',
+      content: (
         <div className="hero-copy">
           <h1 id="overview-heading" lang={locale}>
             {c.hero.title}
@@ -44,154 +42,154 @@ export function HomeContent({
             </Link>
           </div>
         </div>
-      </section>
-      <section
-        id="services"
-        className="landing-section services-section"
-        aria-labelledby="services-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <p className="eyebrow">{t('تخصص، در هر قدم')}</p>
-          <h2 id="services-heading">{t('خدمات')}</h2>
-          <p>{c.servicesIntro}</p>
-        </div>
-        <ServiceGrid />
-      </section>
-      <section
-        id="disciplines"
-        className="landing-section catalog-section"
-        aria-labelledby="disciplines-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="disciplines-heading">{t('رشته‌های تحت پوشش')}</h2>
-          <p>{c.disciplinesIntro}</p>
-        </div>
-        <CatalogSearch
-          items={c.disciplines}
-          preview={c.disciplines.slice(0, 24).map((item) => item.slug)}
-          base="disciplines"
-          label={c.disciplineSearch}
-        />
-        <Link
-          href="/disciplines"
-          className="pill-button pill-secondary section-more"
-        >
-          {t('مشاهده همه رشته‌ها')} <span aria-hidden="true">↗</span>
-        </Link>
-      </section>
-      <section
-        id="about"
-        className="landing-section stories-section"
-        aria-labelledby="about-heading"
-        tabIndex={-1}
-      >
-        <div className="stories-intro">
+      ),
+    },
+    services: {
+      className: 'landing-section services-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <p className="eyebrow">{t('تخصص، در هر قدم')}</p>
+            <h2 id="services-heading">{t('خدمات')}</h2>
+            <p>{c.servicesIntro}</p>
+          </div>
+          <ServiceGrid />
+        </>
+      ),
+    },
+    disciplines: {
+      className: 'landing-section catalog-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="disciplines-heading">{t('رشته‌های تحت پوشش')}</h2>
+            <p>{c.disciplinesIntro}</p>
+          </div>
+          <CatalogSearch
+            items={c.disciplines}
+            preview={c.disciplines.slice(0, 24).map((item) => item.slug)}
+            base="disciplines"
+            label={c.disciplineSearch}
+          />
+          <Link
+            href="/disciplines"
+            className="pill-button pill-secondary section-more"
+          >
+            {t('مشاهده همه رشته‌ها')} <span aria-hidden="true">↗</span>
+          </Link>
+        </>
+      ),
+    },
+    countries: {
+      className: 'landing-section catalog-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="countries-heading">{t('کشورهای تحت پوشش')}</h2>
+            <p>{c.countriesIntro}</p>
+          </div>
+          <CatalogSearch
+            items={c.countries}
+            preview={c.countries.slice(0, 24).map((item) => item.slug)}
+            base="countries"
+            label={c.countrySearch}
+          />
+          <Link
+            href="/countries"
+            className="pill-button pill-secondary section-more"
+          >
+            {t('مشاهده همه کشورها')} <span aria-hidden="true">↗</span>
+          </Link>
+        </>
+      ),
+    },
+    pathways: {
+      className: 'landing-section pathways-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="pathways-heading">{t('مسیرهای تحت پوشش')}</h2>
+          </div>
+          <div className="pathway-scene" data-webgl-anchor aria-hidden="true" />
+          <PathwayGrid preview />
+        </>
+      ),
+    },
+    faq: {
+      className: 'landing-section faq-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="faq-heading">{c.roadmap.title}</h2>
+            <p>{c.roadmap.intro}</p>
+          </div>
+          <FaqSpheres />
+        </>
+      ),
+    },
+    opportunities: {
+      className: 'landing-section opportunities-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="opportunities-heading">{c.opportunities.title}</h2>
+            <p className="formatted-copy">{c.opportunities.intro}</p>
+          </div>
+          <div
+            className="opportunity-scene"
+            data-webgl-anchor
+            aria-hidden="true"
+          />
+          <OpportunityList entries={opportunities} preview />
+          <Link
+            className="pill-button pill-secondary section-more"
+            href="/opportunities"
+          >
+            {c.opportunities.action} ↗
+          </Link>
+        </>
+      ),
+    },
+    blog: {
+      className: 'landing-section blog-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <h2 id="blog-heading">{c.knowledge.title}</h2>
+            <p>{c.knowledge.intro}</p>
+          </div>
+          <RegionCards />
+          <Link className="pill-button pill-secondary blog-more" href="/blog">
+            {t('مشاهده بیشتر')} ↗
+          </Link>
+        </>
+      ),
+    },
+    about: {
+      className: 'landing-section stories-section',
+      content: (
+        <>
           <div className="section-heading">
             <h2 id="about-heading">{c.about.title}</h2>
             <p>{c.about.subtitle}</p>
           </div>
-          <div className="story-scene" data-webgl-anchor aria-hidden="true" />
-        </div>
-        <div className="story-card">
-          <div className="story-photo">
-            <Image
-              src="/images/faraz-journey.webp"
-              alt={c.about.journeyAlt}
-              fill
-              sizes="(max-width:720px) 100vw, 48vw"
-            />
+          <div className="story-card">
+            <div className="story-photo">
+              <Image
+                src="/images/faraz-journey.webp"
+                alt={c.about.journeyAlt}
+                fill
+                sizes="(max-width:720px) 100vw, 48vw"
+              />
+            </div>
+            <StoryPicker />
           </div>
-          <StoryPicker />
-        </div>
-      </section>
-      <section
-        id="pathways"
-        className="landing-section pathways-section"
-        aria-labelledby="pathways-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="pathways-heading">{t('مسیرهای تحت پوشش')}</h2>
-        </div>
-        <div className="pathway-scene" data-webgl-anchor aria-hidden="true" />
-        <PathwayGrid preview />
-      </section>
-      <section
-        id="countries"
-        className="landing-section catalog-section"
-        aria-labelledby="countries-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="countries-heading">{t('کشورهای تحت پوشش')}</h2>
-          <p>{c.countriesIntro}</p>
-        </div>
-        <CatalogSearch
-          items={c.countries}
-          preview={c.countries.slice(0, 24).map((item) => item.slug)}
-          base="countries"
-          label={c.countrySearch}
-        />
-        <Link
-          href="/countries"
-          className="pill-button pill-secondary section-more"
-        >
-          {t('مشاهده همه کشورها')} <span aria-hidden="true">↗</span>
-        </Link>
-      </section>
-      <section
-        id="opportunities"
-        className="landing-section"
-        aria-labelledby="opportunities-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="opportunities-heading">{c.opportunities.title}</h2>
-          <p className="formatted-copy">{c.opportunities.intro}</p>
-        </div>
-        <OpportunityList entries={opportunities} preview />
-        <Link
-          className="pill-button pill-secondary section-more"
-          href="/opportunities"
-        >
-          {c.opportunities.action} ↗
-        </Link>
-      </section>
-      <section
-        id="faq"
-        className="landing-section faq-section"
-        aria-labelledby="faq-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="faq-heading">{c.roadmap.title}</h2>
-          <p>{c.roadmap.intro}</p>
-        </div>
-        <FaqSpheres />
-      </section>
-      <section
-        id="blog"
-        className="landing-section blog-section"
-        aria-labelledby="blog-heading"
-        tabIndex={-1}
-      >
-        <div className="section-heading">
-          <h2 id="blog-heading">{c.knowledge.title}</h2>
-          <p>{c.knowledge.intro}</p>
-        </div>
-        <RegionCards />
-        <Link className="pill-button pill-secondary blog-more" href="/blog">
-          {t('مشاهده بیشتر')} ↗
-        </Link>
-      </section>
-      <section
-        id="contact"
-        className="landing-section contact-section"
-        aria-labelledby="contact-heading"
-        tabIndex={-1}
-      >
+        </>
+      ),
+    },
+    contact: {
+      className: 'landing-section contact-section',
+      content: (
         <div className="contact-card" data-tour-scroll>
           <div className="section-heading">
             <h2 id="contact-heading">{c.contact.imageTitle}</h2>
@@ -201,7 +199,23 @@ export function HomeContent({
           </div>
           <ContactForm />
         </div>
-      </section>
+      ),
+    },
+  } satisfies Record<SectionId, { className: string; content: ReactNode }>;
+
+  return (
+    <LandingTour>
+      {sections.map(({ id }) => (
+        <section
+          key={id}
+          id={id}
+          className={chapters[id].className}
+          aria-labelledby={id + '-heading'}
+          tabIndex={-1}
+        >
+          {chapters[id].content}
+        </section>
+      ))}
     </LandingTour>
   );
 }
