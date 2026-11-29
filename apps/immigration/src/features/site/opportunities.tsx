@@ -90,7 +90,10 @@ export function OpportunityList({
         </div>
       )}
       {visible?.length ? (
-        <div className="opportunity-grid">
+        <div
+          className="opportunity-grid"
+          data-tour-scroll={preview || undefined}
+        >
           {visible.map((e) => (
             <Link
               className="opportunity-card glass-panel"

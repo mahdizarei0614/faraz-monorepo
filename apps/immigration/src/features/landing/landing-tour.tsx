@@ -6,7 +6,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Terrain } from '../terrain/terrain';
 import { sectionChangeEvent, sections } from './sections';
 import { WheelGesture } from './wheel-gesture';
-import { useLocale } from '../i18n/locale-provider';
 import {
   localeWillChange,
   localeDidChange,
@@ -31,12 +30,9 @@ const touchSlop = 5;
 const swipeDistance = 24;
 
 export function LandingTour({ children }: { children: ReactNode }) {
-  const { locale, t } = useLocale();
   const pathname = usePathname();
   const tour = useRef<HTMLElement>(null);
   const [scene, setScene] = useState(0);
-  const previous = sections[scene - 1];
-  const next = sections[scene + 1];
 
   useEffect(() => {
     if (pathname !== '/') return;
@@ -509,40 +505,6 @@ export function LandingTour({ children }: { children: ReactNode }) {
     <main ref={tour} id="main-content" className="landing-tour" tabIndex={-1}>
       <Terrain scene={sections[scene]?.visualScene ?? 0} />
       {children}
-      <nav className="tour-controls" aria-label={t('کنترل بخش‌ها')}>
-        <span
-          className="tour-progress"
-          aria-label={`${t('بخش')} ${(scene + 1).toLocaleString(locale)} ${t('از')} ${sections.length.toLocaleString(locale)}`}
-        >
-          {(scene + 1).toLocaleString(locale, { minimumIntegerDigits: 2 })}{' '}
-          <span>
-            /{' '}
-            {sections.length.toLocaleString(locale, {
-              minimumIntegerDigits: 2,
-            })}
-          </span>
-        </span>
-        {previous ? (
-          <a
-            href={`#${previous.id}`}
-            aria-label={`${t('بخش قبلی')}: ${t(previous.label)}`}
-          >
-            ↑
-          </a>
-        ) : (
-          <span aria-hidden="true">↑</span>
-        )}
-        {next ? (
-          <a
-            href={`#${next.id}`}
-            aria-label={`${t('بخش بعدی')}: ${t(next.label)}`}
-          >
-            ↓
-          </a>
-        ) : (
-          <span aria-hidden="true">↓</span>
-        )}
-      </nav>
     </main>
   );
 }

@@ -8,9 +8,9 @@ export const localeTransitionEnd = 'faraz-locale-transition-end';
 export const catalogues = {
   fa: {
     hero: {
-      title: 'دپارتمان بین‌المللی فراز',
+      title: 'دپارتمان بین الملل فراز',
       description:
-        'اولین و تنها مؤسسه مهاجرتی تخصصی ویژه آزمایشگاهیان و فعالان زیست‌علوم پایه',
+        'اولین و تنها مؤسسه مهاجرتی تخصصی ویژه\nآزمایشگاهیان و فعالان زیست‌علوم پایه',
       primary: 'مسیر من را بررسی کنید',
       secondary: 'نقشه راه چطور ساخته می‌شود؟',
       sourceRefs: ['B017', 'B018', 'B019'],
@@ -20,7 +20,7 @@ export const catalogues = {
         slug: 'consultation',
         title: 'مشاوره تخصصی',
         description:
-          'بررسی رشته، سوابق، هدف و محدودیت‌های شما برای شناخت مسیرهای مناسب مهاجرت.',
+          'بررسی رشته، سوابق، هدف و محدودیت‌های شما\nبرای شناخت مسیرهای مناسب مهاجرت.',
         imageTitle: 'مشاوره تخصصی',
         sourceRef: 'B028.r2.c2',
         imageRef: 'I02.001',
@@ -29,7 +29,7 @@ export const catalogues = {
         slug: 'roadmap',
         title: 'مسیر ساز',
         description:
-          'نقشه اختصاصی مقصد، رشته، فرصت‌ها و زمان‌بندی؛ همراه با مقاله متناسب با مسیر شما.',
+          'نقشه اختصاصی مقصد، رشته، فرصت‌ها و زمان‌بندی؛\nهمراه با مقاله متناسب با مسیر شما.',
         imageTitle: 'مسیرساز',
         sourceRef: 'B028.r3.c2',
         imageRef: 'I02.002',
@@ -38,7 +38,7 @@ export const catalogues = {
         slug: 'full-process',
         title: 'اجرای صفر تا صد پروسه',
         description:
-          'همراهی در آماده‌سازی مدارک، اپلای، مصاحبه و مراحل اقدام تا پیش از سفر.',
+          'همراهی در آماده‌سازی مدارک، اپلای،\nمصاحبه و مراحل اقدام تا پیش از سفر.',
         imageTitle: 'اجرای صفر تا صد پروسه',
         sourceRef: 'B028.r4.c2',
         imageRef: 'I02.003',
@@ -47,7 +47,7 @@ export const catalogues = {
         slug: 'qualification-preparation',
         title: 'پکیج معادل سازی مدرک',
         description:
-          'آموزش تخصصی، منابع طبقه‌بندی‌شده و تمرین متناسب با آزمون کشور مقصد.',
+          'آموزش تخصصی، منابع طبقه‌بندی‌شده\nو تمرین متناسب با آزمون کشور مقصد.',
         imageTitle: 'آمادگی آزمون‌های معادل‌سازی',
         sourceRef: 'B028.r5.c2',
         imageRef: 'I02.004',
@@ -56,7 +56,7 @@ export const catalogues = {
         slug: 'registration',
         title: 'رجیستری مدارک ثبت نام آزمون',
         description:
-          'بررسی و ثبت مدارک در نهاد رسمی مقصد و انجام مراحل ثبت‌نام آزمون، در صورت نیاز.',
+          'بررسی و ثبت مدارک در نهاد رسمی مقصد\nو انجام مراحل ثبت‌نام آزمون، در صورت نیاز.',
         imageTitle: 'رجیستری مدارک و ثبت‌نام آزمون',
         sourceRef: 'B028.r6.c2',
         imageRef: 'I02.005',
@@ -65,7 +65,7 @@ export const catalogues = {
         slug: 'scientific-preparation',
         title: 'پکیج رفع نواقص علمی',
         description:
-          'شناسایی ضعف‌های رزومه و تقویت مهارت‌های علمی و عملی متناسب با مسیر شما.',
+          'شناسایی ضعف‌های رزومه و تقویت مهارت‌های\nعلمی و عملی متناسب با مسیر شما.',
         imageTitle: 'پکیج رفع نواقص علمی',
         sourceRef: 'B028.r7.c2',
         imageRef: 'I02.006',
@@ -74,16 +74,16 @@ export const catalogues = {
         slug: 'language',
         title: 'کلاس‌های زبان',
         description:
-          'آموزش زبان و آمادگی آزمون متناسب با هدف تحصیلی، کاری یا کشور مقصد.',
+          'آموزش زبان و آمادگی آزمون متناسب با\nهدف تحصیلی، کاری یا کشور مقصد.',
         imageTitle: 'کلاس‌های زبان',
         sourceRef: 'B028.r8.c2',
         imageRef: 'I02.007',
       },
       {
         slug: 'portugal-residency',
-        title: 'اخذ اقامت در کمتر از ۶ ماه',
+        title: 'اخذ اقامت در کم تر از ۶ ماه',
         description:
-          'طراحی و راه‌اندازی کسب‌وکار در پرتغال و همراهی در مسیر ویزای کارآفرینی.',
+          'طراحی و راه‌اندازی کسب‌وکار در پرتغال\nو همراهی در مسیر ویزای کارآفرینی.',
         imageTitle: 'اخذ اقامت در کمتر از ۶ ماه',
         sourceRef: 'B028.r9.c2',
         imageRef: 'I02.008',
@@ -92,7 +92,7 @@ export const catalogues = {
         slug: 'portugal-laboratory',
         title: 'تاسیس آزمایشگاه بالینی در پرتغال',
         description:
-          'همراهی در طراحی پروژه، مراحل مجوز، تجهیز و راه‌اندازی آزمایشگاه بالینی.',
+          'همراهی در طراحی پروژه، مراحل مجوز،\nتجهیز و راه‌اندازی آزمایشگاه بالینی.',
         imageTitle: 'تأسیس آزمایشگاه بالینی در پرتغال',
         sourceRef: 'B028.r10.c2',
         imageRef: 'I02.009',
@@ -225,7 +225,9 @@ export const catalogues = {
       'فراز برای فارغ‌التحصیلان آن رشته چه می‌کند؟',
     ],
     about: {
-      title: 'درباره دپارتمان بین‌المللی فراز',
+      journeyAlt:
+        'مسیر فراز از آغاز فعالیت در ۱۳۷۴ با تمرکز بر علوم آزمایشگاهی، برگزاری دوره\u200cهای آمادگی آزمون\u200cهای تحصیلات تکمیلی و گسترش خدمات به همه رشته\u200cهای علوم آزمایشگاهی و زیست\u200cعلوم پایه. دپارتمان بین الملل فراز در ۱۳۹۸ تأسیس شد. امروز فراز پنج دپارتمان تخصصی و بیش از ۹۲ خدمت دارد.',
+      title: 'درباره دپارتمان بین الملل فراز',
       subtitle: 'بیش از سه دهه همراه علوم آزمایشگاهی و زیست‌علوم پایه',
       tabs: [
         {
@@ -236,11 +238,11 @@ export const catalogues = {
           sourceRef: 'B048.r2',
         },
         {
-          title: 'دپارتمان بین‌المللی',
+          title: 'دپارتمان بین الملل',
           paragraphs: [
-            'در سال ۱۳۹۸، دپارتمان بین‌المللی فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
+            'در سال ۱۳۹۸، دپارتمان بین الملل فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
             '',
-            'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین‌المللی فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
+            'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین الملل فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
           ],
           sourceRef: 'B048.r3',
         },
@@ -550,7 +552,7 @@ export const catalogues = {
     opportunities: {
       title: 'فرصت‌های تحصیلی و کاری',
       intro:
-        'فرصت‌های منتخب تحصیل، پژوهش و کار در علوم آزمایشگاهی، زیست‌علوم پایه و رشته‌های مرتبط را بررسی کنید.',
+        'فرصت‌های منتخب تحصیل، پژوهش و کار\nدر علوم آزمایشگاهی، زیست‌علوم پایه و رشته‌های مرتبط را بررسی کنید.',
       empty:
         'در حال حاضر پوزیشن فعالی در این بخش نمایش داده نمی‌شود. می‌توانید بررسی فرصت‌های متناسب با رزومه خود را درخواست کنید.',
       emptyAction: 'بررسی پوزیشن‌های متناسب با رزومه من',
@@ -599,12 +601,10 @@ export const catalogues = {
       action: 'ورود به کشورگردی',
     },
     contact: {
-      title: 'تماس با دپارتمان بین‌المللی فراز',
-      imageTitle: 'ارتباط با دپارتمان بین‌المللی فراز',
+      title: 'تماس با دپارتمان بین الملل فراز',
+      imageTitle: 'ارتباط با دپارتمان بین الملل فراز',
       intro:
-        'برای دریافت اطلاعات درباره خدمات دپارتمان، پیگیری پرونده‌های جاری یا راهنمایی درباره بخش‌های مختلف، از راه‌های ارتباطی زیر با فراز در تماس باشید.',
-      homeIntro:
-        'برای دریافت راهنمایی یا پیگیری پرونده، از راه‌های ارتباطی فراز استفاده کنید. برای بررسی تخصصی شرایط خود، درخواست مشاوره ثبت کنید.',
+        'برای دریافت راهنمایی یا پیگیری پرونده، از راه‌های ارتباطی فراز استفاده کنید.\nبرای بررسی تخصصی شرایط خود، درخواست مشاوره ثبت کنید.',
       consultation: 'رزرو مشاوره تخصصی',
       channels: [
         {
@@ -644,14 +644,14 @@ export const catalogues = {
           sourceRef: 'B117.r7',
         },
       ],
-      follow: 'همراه فراز باشید',
+      follow: 'با فراز، بر فراز...',
     },
   },
   en: {
     hero: {
       title: 'Faraz International Department',
       description:
-        'The first and only specialist immigration institute for laboratory professionals and the basic life sciences community',
+        'The first and only specialist immigration institute\nfor laboratory professionals and the basic life sciences community',
       primary: 'Explore my pathway',
       secondary: 'How is a roadmap built?',
       sourceRefs: ['B017', 'B018', 'B019'],
@@ -867,6 +867,8 @@ export const catalogues = {
       'How Faraz supports graduates in this discipline',
     ],
     about: {
+      journeyAlt:
+        'Faraz began in 1374 in the Iranian calendar, focusing on laboratory sciences. It offered postgraduate entrance exam courses and expanded to all laboratory and basic life sciences disciplines. The International Department opened in 1398. Today Faraz has five specialist departments and offers more than 92 services.',
       title: 'About Faraz International Department',
       subtitle:
         'More than three decades alongside laboratory and basic life sciences professionals',
@@ -878,7 +880,7 @@ export const catalogues = {
           ],
         },
         {
-          title: 'International department',
+          title: 'International Department',
           paragraphs: [
             'Faraz International Department was established in 1398 in the Iranian calendar (2019–20) in response to a significant challenge facing laboratory and basic life sciences professionals seeking to move abroad. The breadth of these disciplines, together with differences in education systems, qualification equivalency, professional registration and access to employment in different countries, makes their pathways substantially different even from those of other medical sciences graduates. Without a thorough understanding of each discipline and destination, this complexity can lead to unsuitable choices, substantial expense and rejected applications.',
             'Faraz’s internal review of applications made before the department was established found that nearly eight out of every ten applications in the reviewed cases had been rejected. Recognizing this challenge and the need for change led to a department focused on specialist understanding of disciplines, careful assessment of applicants and individually designed academic and professional pathways. Drawing on the institute’s scientific experience, the department began its work to reduce mistakes along the immigration journey and improve applicants’ chances of success.',
@@ -1209,7 +1211,7 @@ export const catalogues = {
     opportunities: {
       title: 'Study and work opportunities',
       intro:
-        'Explore selected study, research and employment opportunities in laboratory sciences, basic life sciences and related disciplines.',
+        'Explore selected study, research and employment opportunities\nin laboratory sciences, basic life sciences and related disciplines.',
       empty:
         'There are currently no active opportunities in this category. You can request an assessment of opportunities suited to your background.',
       emptyAction: 'Find opportunities suited to my background',
@@ -1261,9 +1263,7 @@ export const catalogues = {
       title: 'Contact Faraz International Department',
       imageTitle: 'Connect with Faraz International Department',
       intro:
-        'Contact Faraz through the channels below for information about department services, updates on an existing case or guidance on different areas of our work.',
-      homeIntro:
-        'Contact Faraz for guidance or updates on an existing case. For a specialist assessment of your circumstances, submit a consultation request.',
+        'Contact Faraz for guidance or updates on an existing case.\nFor a specialist assessment of your circumstances, submit a consultation request.',
       consultation: 'Book a specialist consultation',
       channels: [
         {
@@ -1303,58 +1303,27 @@ export const catalogues = {
           sourceRef: 'B117.r7',
         },
       ],
-      follow: 'Stay connected with Faraz',
+      follow: 'Rise higher with Faraz...',
     },
   },
 };
 export const navigation = [
-  {
-    id: 'services',
-    fa: 'خدمات',
-    en: 'Services',
-  },
-  {
-    id: 'disciplines',
-    fa: 'رشته‌ها',
-    en: 'Disciplines',
-  },
-  {
-    id: 'about',
-    fa: 'درباره فراز',
-    en: 'About',
-  },
-  {
-    id: 'pathways',
-    fa: 'مسیرها',
-    en: 'Pathways',
-  },
-  {
-    id: 'countries',
-    fa: 'کشورها',
-    en: 'Countries',
-  },
+  { id: 'services', fa: 'خدمات', en: 'Services' },
+  { id: 'disciplines', fa: 'رشته های تحت پوشش', en: 'Covered disciplines' },
+  { id: 'countries', fa: 'کشورهای تحت پوشش', en: 'Covered countries' },
+  { id: 'pathways', fa: 'مسیر های تحت پوشش', en: 'Covered pathways' },
+  { id: 'faq', fa: 'نقشه ی راه', en: 'Roadmap' },
   {
     id: 'opportunities',
-    fa: 'فرصت‌ها',
-    en: 'Opportunities',
+    fa: 'فرصت های تحصیلی و کاری',
+    en: 'Study and work opportunities',
   },
-  {
-    id: 'faq',
-    fa: 'نقشه راه',
-    en: 'Roadmap',
-  },
-  {
-    id: 'blog',
-    fa: 'بانک دانش',
-    en: 'Knowledge',
-  },
-  {
-    id: 'contact',
-    fa: 'تماس',
-    en: 'Contact',
-  },
+  { id: 'blog', fa: 'بانک دانش', en: 'Knowledge bank' },
+  { id: 'about', fa: 'درباره ی ما', en: 'About us' },
+  { id: 'contact', fa: 'ارتباط با ما', en: 'Contact us' },
 ];
 const pairs: [string, string, string][] = [
+  ['تماس مستقیم', 'تماس مستقیم', 'Call directly'],
   [
     'رشته شما در فهرست نیست؟',
     'رشته شما در فهرست نیست؟',
@@ -1380,7 +1349,7 @@ const pairs: [string, string, string][] = [
   ],
   [
     'Faraz International Department',
-    'دپارتمان بین‌المللی فراز',
+    'دپارتمان بین الملل فراز',
     'Faraz International Department',
   ],
   [
@@ -1555,8 +1524,8 @@ const pairs: [string, string, string][] = [
     'How Faraz supports graduates in this discipline',
   ],
   [
-    'درباره دپارتمان بین‌المللی فراز',
-    'درباره دپارتمان بین‌المللی فراز',
+    'درباره دپارتمان بین الملل فراز',
+    'درباره دپارتمان بین الملل فراز',
     'About Faraz International Department',
   ],
   [
@@ -1570,15 +1539,15 @@ const pairs: [string, string, string][] = [
     'مؤسسه فراز در سال ۱۳۷۴ به بنیان‌گذاری دکتر بابک بلبلی و با هدف ارائه خدمات تخصصی به فعالان حوزه علوم آزمایشگاهی آغاز به کار کرد. فعالیت این مجموعه ابتدا با برگزاری دوره‌های آمادگی آزمون‌های تحصیلات تکمیلی شکل گرفت و در سال‌های بعد، با توسعه دامنه فعالیت‌ها، به ارائه خدمات تخصصی متنوع در تمامی رشته‌ها و گرایش‌های علوم آزمایشگاهی و زیست‌علوم پایه گسترش یافت. امروزه مؤسسه فراز با پنج دپارتمان تخصصی و بیش از ۹۲ خدمت متنوع، به‌صورت اختصاصی در مسیر توسعه علمی، آموزشی و حرفه‌ای فعالان این حوزه‌ها فعالیت می‌کند.',
     'Faraz Institute was founded in 1374 in the Iranian calendar (1995–96) by Dr. Babak Bolboli to provide specialist services to the laboratory sciences community. It began with postgraduate entrance examination courses and later expanded into a wide range of specialist services across laboratory and basic life sciences disciplines. Today, Faraz operates through five specialist departments and more than 92 services dedicated to the academic, educational and professional development of this community.',
   ],
-  ['دپارتمان بین‌المللی', 'دپارتمان بین‌المللی', 'International department'],
+  ['دپارتمان بین‌المللی', 'دپارتمان بین الملل', 'International Department'],
   [
-    'در سال ۱۳۹۸، دپارتمان بین‌المللی فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
-    'در سال ۱۳۹۸، دپارتمان بین‌المللی فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
+    'در سال ۱۳۹۸، دپارتمان بین الملل فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
+    'در سال ۱۳۹۸، دپارتمان بین الملل فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
     'Faraz International Department was established in 1398 in the Iranian calendar (2019–20) in response to a significant challenge facing laboratory and basic life sciences professionals seeking to move abroad. The breadth of these disciplines, together with differences in education systems, qualification equivalency, professional registration and access to employment in different countries, makes their pathways substantially different even from those of other medical sciences graduates. Without a thorough understanding of each discipline and destination, this complexity can lead to unsuitable choices, substantial expense and rejected applications.',
   ],
   [
-    'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین‌المللی فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
-    'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین‌المللی فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
+    'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین الملل فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
+    'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین الملل فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
     'Faraz’s internal review of applications made before the department was established found that nearly eight out of every ten applications in the reviewed cases had been rejected. Recognizing this challenge and the need for change led to a department focused on specialist understanding of disciplines, careful assessment of applicants and individually designed academic and professional pathways. Drawing on the institute’s scientific experience, the department began its work to reduce mistakes along the immigration journey and improve applicants’ chances of success.',
   ],
   ['فلسفه فراز', 'فلسفه فراز', 'Our philosophy'],
@@ -1756,13 +1725,13 @@ const pairs: [string, string, string][] = [
   ],
   ['ورود به کشورگردی', 'ورود به کشورگردی', 'Explore destinations'],
   [
-    'تماس با دپارتمان بین‌المللی فراز',
-    'تماس با دپارتمان بین‌المللی فراز',
+    'تماس با دپارتمان بین الملل فراز',
+    'تماس با دپارتمان بین الملل فراز',
     'Contact Faraz International Department',
   ],
   [
-    'ارتباط با دپارتمان بین‌المللی فراز',
-    'ارتباط با دپارتمان بین‌المللی فراز',
+    'ارتباط با دپارتمان بین الملل فراز',
+    'ارتباط با دپارتمان بین الملل فراز',
     'Connect with Faraz International Department',
   ],
   [
@@ -1782,7 +1751,7 @@ const pairs: [string, string, string][] = [
   ['بله', 'بله', 'Bale'],
   ['تلفن', 'تلفن', 'Telephone'],
   ['ایمیل', 'ایمیل', 'Email'],
-  ['همراه فراز باشید', 'همراه فراز باشید', 'Stay connected with Faraz'],
+  ['با فراز، بر فراز...', 'با فراز، بر فراز...', 'Rise higher with Faraz...'],
   ['فراز', 'فراز', 'Faraz'],
   ['بین‌الملل', 'بین‌الملل', 'International'],
   ['صفحه اصلی فراز', 'صفحه اصلی فراز', 'Faraz home'],

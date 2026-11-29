@@ -44,69 +44,6 @@ html[data-tour-paging='true']
     radial-gradient(ellipse at 70% 35%, #152a4d, transparent 72%), #080f24;
 }
 
-.landing-tour .motion-control {
-  position: fixed;
-  z-index: 2;
-  inset-inline-end: auto;
-  inset-inline-start: var(--page-gutter);
-  inset-block-end: 22px;
-}
-
-.tour-controls {
-  position: fixed;
-  z-index: 2;
-  inset-inline-end: var(--page-gutter);
-  inset-block-end: 20px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-  border: 1px solid #abbeff32;
-  border-radius: 21px;
-  background: var(--glass-sheen), var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-}
-
-.tour-controls > :is(a, span:not(.tour-progress)) {
-  display: grid;
-  inline-size: 40px;
-  block-size: 40px;
-  place-items: center;
-  border-radius: 16px;
-  color: #f3d693;
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.tour-controls > a {
-  background: #adc2ff16;
-}
-
-.tour-controls > a:hover {
-  background: #adc2ff36;
-}
-
-.tour-controls > span:not(.tour-progress) {
-  color: #657795;
-}
-
-.tour-progress {
-  padding-inline: 11px 7px;
-  color: #f2f6ff;
-  font-size: 0.78rem;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-
-.tour-progress > span {
-  color: var(--muted-ink);
-}
-
-.landing-tour[data-active-section='contact']
-  :is(.tour-controls, .motion-control) {
-  inset-block-end: 75px;
-}
-
 .pill-button {
   display: inline-flex;
   min-block-size: 45px;
@@ -793,20 +730,6 @@ html[data-tour-paging='true']
 }
 
 @media (max-width: 720px) {
-  .tour-controls {
-    display: none;
-  }
-
-  .landing-tour .motion-control,
-  .landing-tour[data-active-section='contact'] .motion-control {
-    inset-block-start: calc(var(--nav-height) + 12px);
-    inset-inline-end: var(--page-gutter);
-    inset-block-end: auto;
-    inset-inline-start: auto;
-    padding: 7px 11px;
-    font-size: 0.72rem;
-  }
-
   .pathway-grid,
   .split-section,
   .story-card,

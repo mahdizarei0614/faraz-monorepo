@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createTerrainRenderer } from './renderer';
-import { useLocale } from '../i18n/locale-provider';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
 
@@ -13,7 +12,6 @@ function subscribeToMotion(callback: () => void) {
 }
 
 export function Terrain({ scene }: { scene: number }) {
-  const { t } = useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof createTerrainRenderer>>(undefined);
   const reducedMotion = useSyncExternalStore(
@@ -21,9 +19,8 @@ export function Terrain({ scene }: { scene: number }) {
     () => window.matchMedia(motionQuery).matches,
     () => true,
   );
-  const [preference, setPreference] = useState<boolean>();
   const [ready, setReady] = useState(false);
-  const playing = preference ?? !reducedMotion;
+  const playing = !reducedMotion;
   const playingRef = useRef(false);
   const sceneRef = useRef(scene);
 
@@ -90,19 +87,8 @@ export function Terrain({ scene }: { scene: number }) {
   }, [reducedMotion]);
 
   return (
-    <>
-      <div className="terrain-backdrop" data-scene={scene} aria-hidden="true">
-        <canvas ref={canvasRef} className="terrain-canvas" data-ready={ready} />
-      </div>
-      {ready && (
-        <button
-          className="motion-control"
-          type="button"
-          onClick={() => setPreference(!playing)}
-        >
-          {t(playing ? 'توقف حرکت' : 'پخش حرکت')}
-        </button>
-      )}
-    </>
+    <div className="terrain-backdrop" data-scene={scene} aria-hidden="true">
+      <canvas ref={canvasRef} className="terrain-canvas" data-ready={ready} />
+    </div>
   );
 }

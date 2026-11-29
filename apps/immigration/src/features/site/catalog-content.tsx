@@ -49,7 +49,21 @@ export function CatalogContent({
         intro={c.servicesIntro}
         scene={2}
       >
-        <ServiceGrid />
+        <div className="reading-copy service-details">
+          {c.services.map((service) => (
+            <section
+              key={service.slug}
+              id={service.slug}
+              tabIndex={-1}
+              aria-labelledby={`service-${service.slug}`}
+              className="glass-panel reading-panel"
+            >
+              <h2 id={`service-${service.slug}`}>{service.title}</h2>
+              <p>{service.description}</p>
+              <ConsultationLink context={{ service: service.slug }} />
+            </section>
+          ))}
+        </div>
       </SitePage>
     );
   if (catalog === 'pathways')

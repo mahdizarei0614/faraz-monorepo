@@ -32,8 +32,6 @@
   .section-links,
   .section-nav-trigger,
   .site-footer,
-  .motion-control,
-  .tour-controls,
   .pill-button,
   .pathway-card,
   .inset-list,
@@ -118,7 +116,8 @@ a {
   letter-spacing: -0.025em;
   white-space: nowrap;
   min-block-size: 46px;
-  padding: 10px 15px;
+  padding-block: 4px;
+  padding-inline: 5px 12px;
   border: 1px solid var(--glass-border);
   border-radius: 19px;
   background: var(--glass-sheen), var(--glass-fill);
@@ -127,25 +126,14 @@ a {
 }
 
 .brand-symbol {
-  display: inline-block;
-  inline-size: 20px;
-  block-size: 14px;
-  background: var(--gold);
-  clip-path: polygon(
-    0 100%,
-    43% 0,
-    65% 51%,
-    76% 27%,
-    100% 100%,
-    73% 100%,
-    43% 42%,
-    17% 100%
-  );
-}
-
-.brand-secondary {
-  color: var(--muted-ink);
-  font-weight: 400;
+  display: block;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  object-fit: contain;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1f4f7;
 }
 
 .section-nav {
@@ -254,11 +242,6 @@ a {
   white-space: nowrap;
 }
 
-.footer-brand .brand-symbol {
-  inline-size: 15px;
-  block-size: 10px;
-}
-
 .footer-links {
   display: flex;
   align-items: center;
@@ -332,7 +315,7 @@ a {
 }
 
 .hero h1 {
-  font-size: clamp(3rem, 8.6vw, 8.25rem);
+  font-size: clamp(1.25rem, 3vw, 2.7rem);
 }
 
 .hero-copy > p {
@@ -380,7 +363,7 @@ a {
   }
 }
 
-@media (max-width: 1300px) {
+@media (max-width: 1399px) {
   .section-nav {
     position: static;
     transform: none;
@@ -431,25 +414,6 @@ a {
   html {
     scroll-behavior: auto;
   }
-}
-
-.motion-control {
-  position: absolute;
-  inset-inline-end: clamp(20px, 5vw, 72px);
-  inset-block-end: clamp(20px, 5vw, 58px);
-  padding: 10px 16px;
-  border: 1px solid #6f7f9e;
-  border-radius: 17px;
-  background: var(--glass-sheen), var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-  font: inherit;
-  font-size: 0.8125rem;
-  color: inherit;
-  cursor: pointer;
-}
-
-.motion-control:hover {
-  background: var(--glass-sheen), #243c605c;
 }
 
 .status-page {

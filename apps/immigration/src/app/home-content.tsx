@@ -34,17 +34,9 @@ export function HomeContent({
       >
         <div className="hero-copy">
           <h1 id="overview-heading" lang={locale}>
-            {(locale === 'fa'
-              ? ['دپارتمان', 'بین‌المللی', 'فراز']
-              : ['Faraz', 'International', 'Department']
-            ).map((word, index) => (
-              <span key={index}>
-                {word}
-                {index < 2 ? ' ' : ''}
-              </span>
-            ))}
+            {c.hero.title}
           </h1>
-          <p>{c.hero.description}</p>
+          <p className="formatted-copy">{c.hero.description}</p>
           <div className="hero-actions">
             <ConsultationLink>{c.hero.primary}</ConsultationLink>
             <Link className="pill-button pill-secondary" href="/roadmap">
@@ -62,9 +54,6 @@ export function HomeContent({
         <div className="section-heading">
           <p className="eyebrow">{t('تخصص، در هر قدم')}</p>
           <h2 id="services-heading">{t('خدمات')}</h2>
-          <Link className="section-all" href="/services">
-            {t('همه خدمات')} ↗
-          </Link>
           <p>{c.servicesIntro}</p>
         </div>
         <ServiceGrid />
@@ -108,14 +97,11 @@ export function HomeContent({
         <div className="story-card">
           <div className="story-photo">
             <Image
-              src="/images/laboratory-reference.webp"
-              alt={t('تصویر مفهومی فضای آموزش علوم آزمایشگاهی')}
+              src="/images/faraz-journey.webp"
+              alt={c.about.journeyAlt}
               fill
               sizes="(max-width:720px) 100vw, 48vw"
             />
-            <span className="photo-caption">
-              {t('علوم آزمایشگاهی و زیست‌علوم پایه')}
-            </span>
           </div>
           <StoryPicker />
         </div>
@@ -128,9 +114,6 @@ export function HomeContent({
       >
         <div className="section-heading">
           <h2 id="pathways-heading">{t('مسیرهای تحت پوشش')}</h2>
-          <Link className="section-all" href="/pathways">
-            {t('همه مسیرها')} ↗
-          </Link>
         </div>
         <div className="pathway-scene" data-webgl-anchor aria-hidden="true" />
         <PathwayGrid preview />
@@ -166,7 +149,7 @@ export function HomeContent({
       >
         <div className="section-heading">
           <h2 id="opportunities-heading">{c.opportunities.title}</h2>
-          <p>{c.opportunities.intro}</p>
+          <p className="formatted-copy">{c.opportunities.intro}</p>
         </div>
         <OpportunityList entries={opportunities} preview />
         <Link
@@ -209,10 +192,10 @@ export function HomeContent({
         aria-labelledby="contact-heading"
         tabIndex={-1}
       >
-        <div className="contact-card">
+        <div className="contact-card" data-tour-scroll>
           <div className="section-heading">
             <h2 id="contact-heading">{c.contact.imageTitle}</h2>
-            <p>{c.contact.homeIntro}</p>
+            <p className="formatted-copy">{c.contact.intro}</p>
             <ContactChannels />
             <ConsultationLink />
           </div>

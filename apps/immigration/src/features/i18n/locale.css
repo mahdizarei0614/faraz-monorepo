@@ -3,7 +3,6 @@ html[lang='en'] {
 }
 .hero h1:lang(fa) {
   font-family: inherit;
-  font-size: clamp(2.7rem, 6.1vw, 5.8rem);
   line-height: 1.2;
   letter-spacing: normal;
 }
@@ -51,9 +50,6 @@ html[lang='en'] .section-heading h2 {
     background 0.18s,
     color 0.18s;
 }
-.story-photo img {
-  object-position: center top;
-}
 html[data-tour-paging='true'] {
   overscroll-behavior-block: none;
 }
@@ -70,10 +66,18 @@ html[lang='en'] .faq-answer p {
 html[lang='en'] .faq-answer h3 {
   line-height: 1.2;
 }
-@media (min-width: 1301px) {
+@media (min-width: 1400px) {
   .section-links a {
     font-size: 0.78rem;
-    padding-inline: 11px;
+    padding-inline: 8px;
+  }
+  .section-links a:lang(en) {
+    white-space: normal;
+    inline-size: max-content;
+    max-inline-size: 13.4ch;
+    text-align: center;
+    line-height: 1.18;
+    padding-inline: 6px;
   }
   .brand {
     font-size: 0.95rem;
@@ -93,9 +97,6 @@ html[lang='en'] .faq-answer h3 {
     padding-inline: 7px;
     min-block-size: 32px;
   }
-  .brand-secondary {
-    display: none;
-  }
   .brand {
     font-size: 0.8rem;
     padding-inline: 10px;
@@ -110,9 +111,6 @@ html[lang='en'] .faq-answer h3 {
   }
 }
 @media (max-width: 640px) {
-  .services-section .service-tile p {
-    display: none;
-  }
   .services-section .service-tile {
     min-block-size: 76px;
     align-content: center;
@@ -126,9 +124,6 @@ html[lang='en'] .faq-answer h3 {
   }
   .stories-intro {
     grid-template-columns: 1fr;
-  }
-  .stories-section .story-photo {
-    display: none;
   }
   .stories-section .story-scene {
     position: absolute;
@@ -169,14 +164,6 @@ html[lang='en'] .faq-answer h3 {
   .services-section .service-tile {
     padding: 14px 18px;
   }
-  .services-section .service-tile h3,
-  .services-section .service-tile p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    line-height: 1.6;
-  }
 }
 @media (max-width: 640px) and (max-height: 740px) {
   .landing-section {
@@ -192,9 +179,6 @@ html[lang='en'] .faq-answer h3 {
   }
   .stories-section .about-panels {
     block-size: 190px;
-  }
-  .contact-section .section-heading > p {
-    display: none;
   }
   .contact-section .contact-card {
     gap: 16px;
@@ -219,28 +203,8 @@ html[lang='en'] .faq-answer h3 {
 .section-heading {
   position: relative;
 }
-.section-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--gold);
-  font-size: 0.75rem;
-  margin-block-start: 8px;
-}
 .pathway-preview-controls {
   display: none;
-}
-@media (min-width: 951px) and (max-height: 850px) {
-  .services-section .section-all {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-start: 0;
-  }
-  .pathways-section .section-all {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-start: 0;
-  }
 }
 @media (max-width: 720px) {
   .pathway-preview {
@@ -334,4 +298,17 @@ html[data-locale-changing='true']
   transform-origin: 0 0;
   pointer-events: none;
   will-change: transform, opacity, filter;
+}
+
+@media (max-width: 400px) {
+  .site-bar .brand {
+    min-inline-size: 0;
+  }
+  .site-bar .brand > span {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .site-bar .language-switch button {
+    padding-inline: 5px;
+  }
 }

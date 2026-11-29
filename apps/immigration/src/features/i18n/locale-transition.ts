@@ -31,8 +31,6 @@ const copySelector = [
   '.footer-links a',
   '.region-art',
   '.segmented-control label',
-  '.tour-counter',
-  '.tour-controls a',
 ].join(',');
 const layoutSelector = [
   '[data-webgl-anchor]',

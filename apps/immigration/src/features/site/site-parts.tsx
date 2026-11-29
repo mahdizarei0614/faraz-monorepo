@@ -27,7 +27,11 @@ export function SitePage({
       <header className="page-heading">
         <p className="eyebrow">{c.hero.title}</p>
         <h1>{t(title)}</h1>
-        {intro && <p>{t(intro)}</p>}
+        {intro && (
+          <p className={intro.includes('\n') ? 'formatted-copy' : undefined}>
+            {t(intro)}
+          </p>
+        )}
       </header>
       {children}
     </main>
@@ -36,18 +40,18 @@ export function SitePage({
 export function ServiceGrid() {
   const { content: c, locale } = useLocale();
   return (
-    <div className="service-grid">
+    <div className="service-grid" data-tour-scroll>
       {c.services.map((s, i) => (
         <Link
           key={s.slug}
           className="service-tile glass-panel"
-          href={`/services/${s.slug}`}
+          href={`/services#${s.slug}`}
         >
           <span className="tile-index" aria-hidden="true">
             {(i + 1).toLocaleString(locale, { minimumIntegerDigits: 2 })}
           </span>
           <h3>{s.title}</h3>
-          <p>{s.description}</p>
+          <p className="formatted-copy">{s.description}</p>
           <span className="tile-arrow" aria-hidden="true">
             ↗
           </span>

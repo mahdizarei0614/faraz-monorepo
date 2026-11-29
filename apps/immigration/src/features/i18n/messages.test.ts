@@ -23,7 +23,7 @@ it('has a translated counterpart for every supplied catalog record with stable i
 });
 it('translates known server props in both directions without altering identifiers', () => {
   expect(translate('Faraz International Department', 'fa')).toBe(
-    'دپارتمان بین‌المللی فراز',
+    'دپارتمان بین الملل فراز',
   );
   expect(translate('رشته‌های تحت پوشش', 'en')).toBe('Covered disciplines');
   expect(translate('Canada', 'fa')).toBe('کانادا');
@@ -33,10 +33,25 @@ it('translates known server props in both directions without altering identifier
   expect(directionFor('en')).toBe('ltr');
   expect(directionFor('fa')).toBe('rtl');
 });
-it('has nine distinct homepage anchors including the previously missing roadmap', () => {
-  expect(navigation).toHaveLength(9);
-  expect(new Set(navigation.map((item) => item.id)).size).toBe(9);
-  expect(navigation.some((item) => item.id === 'faq')).toBe(true);
+it('lists the nine homepage destinations in editorial navigation order', () => {
+  expect(navigation.map(({ id }) => id)).toEqual([
+    'services',
+    'disciplines',
+    'countries',
+    'pathways',
+    'faq',
+    'opportunities',
+    'blog',
+    'about',
+    'contact',
+  ]);
+});
+
+it('keeps both editorial lines for every Persian service and both contact introductions', () => {
+  for (const item of catalogues.fa.services)
+    expect(item.description.split('\n')).toHaveLength(2);
+  for (const catalogue of Object.values(catalogues))
+    expect(catalogue.contact.intro.split('\n')).toHaveLength(2);
 });
 
 it('keeps empty form fields empty when switching language', () => {
