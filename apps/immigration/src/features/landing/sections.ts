@@ -4,14 +4,14 @@ export type SectionId = 'overview' | (typeof navigation)[number]['id'];
 
 export const sectionScenes = {
   overview: 0,
-  services: 2,
-  disciplines: 5,
-  countries: 2,
+  services: 8,
+  disciplines: 9,
+  countries: 7,
   pathways: 1,
   faq: 4,
   opportunities: 3,
   blog: 5,
-  about: 7,
+  about: 2,
   contact: 6,
 } as const satisfies Record<SectionId, number>;
 

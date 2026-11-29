@@ -8,16 +8,20 @@ uniform float uLocaleTurn;
 uniform vec2 uCamera;
 uniform vec3 uHover;
 uniform ivec4 uDensity;
-uniform float uComposition[8];
+const int sceneCount = 10;
+uniform float uComposition[sceneCount];
 uniform float uDispersion;
 uniform vec4 uFaqSpheres[4];
 uniform vec4 uLabAreas[2];
 uniform vec3 uParticleTone;
+uniform vec3 uGreenLiquid;
+uniform vec3 uPurpleLiquid;
 
 out vec2 vOffset;
 flat out vec4 vParticle;
 flat out float vGlow;
 flat out vec3 vTone;
+flat out float vLiquidPalette;
 
 const float tau = 6.28318530718;
 const float nearDepth = 3.12;
@@ -193,8 +197,8 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   float angle = random(seed ^ 0xf18bu) * tau;
   vec2 direction = vec2(cos(angle), sin(angle));
   vec3 glass = vec3(0.56, 0.80, 1.0);
-  vec3 liquid = bottle == 0 ? vec3(0.82, 0.43, 1.0)
-    : bottle == 1 ? vec3(0.11, 0.97, 0.87) : vec3(1.0, 0.63, 0.28);
+  vec3 liquid = bottle == 0 ? uPurpleLiquid
+    : bottle == 1 ? uGreenLiquid : vec3(1.0, 0.63, 0.28);
   float level = (bottle == 2 ? -0.06 : -0.28) + sin(wave * 1.13) * 0.028;
   float y;
   float blur;
@@ -257,6 +261,57 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   return vec4(pixel, dotSize, blur * max(0.75, scale / 100.0));
 }
 
+// A bowed fern with paired, tapered leaflets. The rim, midrib and scattered
+// interior grains follow the same growing tip as the individual leaves sway.
+vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect) {
+  float fit = min(1.0, aspect * 1.35);
+  int leaflet = gl_InstanceID % 25;
+  bool stem = leaflet == 0;
+  float side = leaflet % 2 == 0 ? -1.0 : 1.0;
+  float joint = stem ? t : (floor(float(leaflet - 1) * 0.5) + 1.0) / 14.0;
+  float sway = sin(uTime * 0.29 + joint * 2.2);
+  vec3 p = vec3(0.22 - joint * 0.08 - joint * joint * 0.36 + sway * joint * 0.026,
+    -0.15 + joint * 1.19, 0.045 * sin(joint * 4.2));
+  if (!stem) {
+    float length = (0.17 + 0.26 * sin(joint * 3.35)) * (1.0 - 0.65 * joint);
+    float curl = sin(t * 3.14159);
+    float rib = phase < 0.4 ? -1.0 : (phase < 0.8 ? 1.0 : (phase < 0.9 ? 0.0 : lane * 2.0 - 1.0));
+    p.x += side * length * t;
+    p.y += length * (t * t * 0.78 + t * 0.16 + curl * rib * 0.14);
+    p.z += length * t * (side * 0.25 + sway * 0.13) + curl * 0.026;
+  }
+  p.xy += drift * vec2(0.007, 0.006);
+  p.x = mix(0.62, 0.77, smoothstep(0.65, 1.6, aspect)) + p.x * fit / aspect;
+  return p;
+}
+
+// Three six-sided crystals grow from one base. Grains trace the facet seams
+// and shoulder edges, with a lighter dusting across the transparent faces.
+vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect) {
+  int crystal = gl_InstanceID % 3;
+  float shard = float(crystal);
+  float height = crystal == 0 ? 0.95 : (crystal == 1 ? 0.67 : 0.54);
+  float tilt = crystal == 0 ? -0.10 : (crystal == 1 ? 0.36 : -0.51);
+  float radius = height * 0.134;
+  float yaw = uTime * 0.09 + shard * 0.72;
+  float angle = tau * floor(lane * 6.0) / 6.0 + yaw;
+  vec2 corner = vec2(cos(angle), sin(angle));
+  vec2 next = vec2(cos(angle + tau / 6.0), sin(angle + tau / 6.0));
+  bool shoulder = phase > 0.91;
+  float level = shoulder ? 0.76 : t;
+  float across = shoulder ? t : (phase < 0.60 ? 0.0 : fract(lane * 6.0));
+  float taper = min(1.0 - level, 0.24) / 0.24;
+  vec2 facet = mix(corner, next, across) * radius * taper * (0.82 + 0.24 * level);
+  float pitch = 0.37 + 0.07 * sin(shard + uTime * 0.13);
+  vec2 sideView = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * vec2(level * height, facet.y);
+  vec2 profile = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * vec2(facet.x, sideView.x);
+  profile.x += crystal == 0 ? 0.0 : (crystal == 1 ? -0.077 : 0.065);
+  profile += drift * 0.005;
+  float fit = min(1.0, aspect * 1.45);
+  float center = mix(0.60, 0.73, smoothstep(0.65, 1.6, aspect));
+  return vec3(center + profile.x * fit / aspect, 0.026 + profile.y, sideView.y + shard * 0.021);
+}
+
 vec4 formation(int chapter, uint seed, vec2 drift) {
   float t = random(seed ^ 0x4adu);
   float lane = random(seed ^ 0x715bu);
@@ -264,6 +319,7 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
   float width = uResolution.x;
   float height = uResolution.y;
   float aspect = width / height;
+  float depth = (random(seed ^ 0x91a3u) - 0.5) * aspect * 0.90;
   vec2 point;
   float blur;
 
@@ -301,8 +357,8 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
     // A stiller field at Contact, without bursts or full fade-outs.
     point = vec2(t, lane) + wander(seed, 0.070) * vec2(0.015 / aspect, 0.009);
     blur = (0.001 + phase * 0.006) * height;
-  } else {
-    // Inclined orbital paths sweep around the Journey illustration.
+  } else if (chapter == 7) {
+    // Three inclined orbital paths for Covered Countries.
     float ring = floor(lane * 3.0);
     float radius = 0.36 + ring * 0.085;
     float angle = tau * t + uTime * (0.11 + ring * 0.024);
@@ -311,12 +367,17 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
     arc = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * arc;
     point = vec2(0.58, 0.53) + (arc + drift * 0.018) / vec2(aspect, 1.0);
     blur = (0.001 + 0.007 * (0.5 + 0.5 * sin(angle))) * height;
+  } else {
+    vec3 model = chapter == 8 ? serviceFrond(t, lane, phase, drift, aspect)
+      : disciplineCrystals(t, lane, phase, drift, aspect);
+    point = model.xy;
+    depth = model.z;
+    blur = (0.00055 + abs(depth - 0.04) * 0.014) * height;
   }
 
   if (chapter != 4) {
     // A seeded depth for every particle keeps the field volumetric while it
     // turns, rather than collapsing a mirrored 2D field into a vertical line.
-    float depth = (random(seed ^ 0x91a3u) - 0.5) * aspect * 0.90;
     vec3 field = turnY(vec3((point.x - 0.5) * aspect, point.y - 0.5, depth), uLocaleTurn);
     point = vec2(0.5) + field.xy / vec2(aspect, 1.0);
     blur += abs(sin(uLocaleTurn)) * abs(field.z) * height * 0.006;
@@ -334,12 +395,12 @@ void main() {
   float presence = smoothstep(0.0, 0.22, age) * (1.0 - smoothstep(0.62, 0.94, age));
   vec2 drift = wander(seed, mix(0.68, 1.18, variation));
 
-  const float strengths[8] = float[8](1.0, 0.78, 0.65, 0.66, 0.69, 0.47, 0.29, 0.62);
+  const float strengths[sceneCount] = float[sceneCount](1.0, 0.78, 0.65, 0.66, 0.69, 0.47, 0.29, 0.62, 0.89, 0.83);
 
   vec4 shape = vec4(0.0);
   vec3 glassTone = vec3(0.0);
   float opacity = 0.0;
-  for (int chapter = 0; chapter < 8; chapter++) {
+  for (int chapter = 0; chapter < sceneCount; chapter++) {
     float weight = uComposition[chapter];
     if (weight < 0.0001) continue;
     bool flask = chapter == 1 || chapter == 3;
@@ -375,7 +436,9 @@ void main() {
   vParticle = vec4(shape.zw, opacity, random(seed ^ 0x73acu));
   vGlow = glow;
   float flaskWeight = uComposition[1] + uComposition[3];
-  vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), variation * 0.33 * (1.0 - uComposition[0]));
+  vLiquidPalette = uComposition[8] + uComposition[9];
+  float warmth = variation * 0.33 * (1.0 - uComposition[0] - vLiquidPalette);
+  vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), warmth);
   vTone = sceneTone * (1.0 - flaskWeight) + glassTone;
   gl_Position = vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
 }

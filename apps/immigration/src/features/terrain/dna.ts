@@ -12,6 +12,11 @@ const joinDensity = 18;
 const particleCount =
   strandDensity * 2 + (visibleJoins + overhangJoins * 2) * joinDensity;
 
+export const flaskLiquids = {
+  green: [0.11, 0.97, 0.87],
+  purple: [0.82, 0.43, 1],
+} as const;
+
 export function createDna(gl: WebGL2RenderingContext) {
   const program = createProgram(gl, vertexSource, fragmentSource);
   const resolution = gl.getUniformLocation(program, 'uResolution');
@@ -26,6 +31,14 @@ export function createDna(gl: WebGL2RenderingContext) {
   const particleTone = gl.getUniformLocation(program, 'uParticleTone');
   const density = gl.getUniformLocation(program, 'uDensity');
   gl.useProgram(program);
+  gl.uniform3f(
+    gl.getUniformLocation(program, 'uGreenLiquid'),
+    ...flaskLiquids.green,
+  );
+  gl.uniform3f(
+    gl.getUniformLocation(program, 'uPurpleLiquid'),
+    ...flaskLiquids.purple,
+  );
   gl.uniform4i(
     density,
     visibleJoins,

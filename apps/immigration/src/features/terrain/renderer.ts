@@ -4,7 +4,7 @@ import {
   sceneTransitionDuration,
   sectionScenes,
 } from '../landing/sections';
-import { createDna } from './dna';
+import { createDna, flaskLiquids } from './dna';
 import {
   localeTransitionDuration,
   localeTransitionEase,
@@ -56,6 +56,18 @@ const atmosphere = [
     speed: 0.57,
     color: [0.047, 0.035, 0.07],
     tone: [0.95, 0.65, 0.43],
+  },
+  {
+    energy: 0.56,
+    speed: 0.49,
+    color: [0.007, 0.068, 0.068],
+    tone: flaskLiquids.green,
+  },
+  {
+    energy: 0.48,
+    speed: 0.37,
+    color: [0.055, 0.023, 0.092],
+    tone: flaskLiquids.purple,
   },
 ] as const;
 

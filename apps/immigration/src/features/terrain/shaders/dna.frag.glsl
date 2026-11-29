@@ -5,6 +5,7 @@ in vec2 vOffset;
 flat in vec4 vParticle;
 flat in float vGlow;
 flat in vec3 vTone;
+flat in float vLiquidPalette;
 out vec4 fragColor;
 
 void main() {
@@ -22,8 +23,8 @@ void main() {
   float energy = mix(bokeh + rim * 0.12, core, focused) + halo * (0.23 + vGlow * 0.62);
   energy *= exposure * vParticle.z * (1.0 + vGlow * 1.35);
 
-  vec3 baseTone = vTone * vec3(1.0, 0.79, 0.58);
-  vec3 highlight = mix(vTone, vec3(1.0, 0.96, 0.83), 0.29);
+  vec3 baseTone = vTone * mix(vec3(1.0, 0.79, 0.58), vec3(0.87, 0.92, 1.0), vLiquidPalette);
+  vec3 highlight = mix(vTone, mix(vec3(1.0, 0.96, 0.83), vec3(0.93, 1.0, 1.0), vLiquidPalette), 0.29);
   vec3 color = mix(baseTone, highlight, mix(vParticle.w * 0.72, 1.0, vGlow * 0.76));
   fragColor = vec4(color * energy, 0.0);
 }
