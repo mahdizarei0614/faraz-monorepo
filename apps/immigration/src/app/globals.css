@@ -3,8 +3,6 @@
   --muted-ink: #afbed9;
   --gold: #f0c879;
   --nav-height: 72px;
-  --footer-emblem-size: clamp(54px, 8svh, 76px);
-  --footer-height: calc(var(--footer-emblem-size) + 80px);
   --page-gutter: clamp(20px, 5vw, 72px);
   --glass-fill: #0b152d66;
   --glass-sheen: linear-gradient(135deg, #d6e5ff14, #a6c8ff03 55%);
@@ -221,68 +219,34 @@ a {
 
 .footer-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  align-content: center;
-  row-gap: 2px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0 16px;
   max-inline-size: 1344px;
-  min-block-size: calc(var(--footer-height) - 1px);
+  min-block-size: 58px;
   margin-inline: auto;
-  padding-inline: var(--page-gutter);
-  padding-block: 4px 8px;
+  padding: 6px var(--page-gutter);
 }
 
 .footer-note {
   margin: 0;
-  text-align: center;
-  line-height: 18px;
 }
 
 .footer-brand {
-  display: block;
-  border-radius: 12px;
-}
-.footer-emblem {
-  position: relative;
-  display: block;
-  inline-size: var(--footer-emblem-size);
-  block-size: var(--footer-emblem-size);
-}
-.footer-emblem > :is(img, canvas) {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-.footer-emblem canvas,
-.footer-emblem[data-rendered] img {
-  opacity: 0;
-}
-.footer-emblem[data-rendered] canvas {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .footer-emblem {
-    transform: perspective(260px) rotateY(4deg);
-    transition: transform 1.05s ease-in-out;
-  }
-  :root:dir(rtl) .footer-emblem {
-    transform: perspective(260px) rotateY(-4deg);
-  }
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  color: #eef3ff;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .footer-links {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 12px;
-}
-.footer-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 44px;
 }
 
 .footer-top {
@@ -382,12 +346,20 @@ a {
     font-size: 0.875rem;
   }
 
+  .footer-bar {
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    gap: 3px 12px;
+    padding-block: 11px;
+  }
+
   .footer-note {
+    grid-row: 2;
     font-size: 0.7rem;
   }
 
   .footer-links {
-    gap: 10px;
+    grid-area: 1 / 2 / 3 / 3;
+    gap: 4px;
   }
 }
 

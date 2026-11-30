@@ -14,6 +14,7 @@ import {
   PathwayGrid,
   ContactPanel,
   ContactIntro,
+  ContactEmblemAnchor,
   ConsultationLink,
 } from '../features/site/site-parts';
 import { RegionCards } from '../features/site/knowledge';
@@ -191,7 +192,8 @@ export function HomeContent({
       className: 'landing-section contact-section',
       content: (
         <>
-          <header className="section-heading">
+          <header className="section-heading contact-heading">
+            <ContactEmblemAnchor />
             <h2 id="contact-heading">{c.contact.title}</h2>
             <ContactIntro />
           </header>

@@ -23,6 +23,7 @@ export function SitePage({
   scene,
   centerHeading = false,
   showEyebrow = true,
+  headingArt,
 }: {
   title: string;
   intro?: string | ReactElement;
@@ -30,6 +31,7 @@ export function SitePage({
   scene: number;
   centerHeading?: boolean;
   showEyebrow?: boolean;
+  headingArt?: ReactElement;
 }) {
   const { t, content: c } = useLocale();
   return (
@@ -44,10 +46,15 @@ export function SitePage({
       )}
       <HomepageReturnLink />
       <header
-        className={
-          centerHeading ? 'page-heading page-heading-centered' : 'page-heading'
-        }
+        className={[
+          'page-heading',
+          centerHeading && 'page-heading-centered',
+          headingArt && 'contact-heading',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
+        {headingArt}
         {showEyebrow && <p className="eyebrow">{c.hero.title}</p>}
         <h1>{t(title)}</h1>
         {typeof intro === 'string' ? (
@@ -188,6 +195,12 @@ export function PathwayGrid({ preview = false }: { preview?: boolean }) {
     </div>
   );
 }
+export function ContactEmblemAnchor() {
+  return (
+    <span className="contact-emblem" data-webgl-anchor aria-hidden="true" />
+  );
+}
+
 export function ContactIntro() {
   const { content: c } = useLocale();
   const [guidance, consultation] = c.contact.intro.split('\n');

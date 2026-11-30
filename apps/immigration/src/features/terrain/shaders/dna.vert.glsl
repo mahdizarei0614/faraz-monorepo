@@ -13,6 +13,8 @@ uniform float uComposition[sceneCount];
 uniform float uDispersion;
 uniform vec4 uFaqSpheres[4];
 uniform vec4 uLabAreas[2];
+uniform highp sampler2D uContactAtlas;
+uniform vec3 uContactArea;
 uniform vec3 uParticleTone;
 uniform vec3 uGreenLiquid;
 uniform vec3 uPurpleLiquid;
@@ -312,6 +314,36 @@ vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspe
   return vec3(center + profile.x * fit / aspect, 0.026 + profile.y, sideView.y + shard * 0.021);
 }
 
+// The figures and crescents stay in the logo's original frame. Only the
+// geography turns about its polar axis. The anchor follows the heading's FLIP.
+vec4 contactEmblem(vec4 samplePoint, float variation, vec2 drift, out vec3 tone, out float light) {
+  vec2 p = samplePoint.xy;
+  float kind = samplePoint.w;
+  float depth = variation;
+  float span = uContactArea.z * uResolution.y;
+  float scale = span * 0.5;
+  light = 1.0;
+  if (kind < 1.5) {
+    vec3 earth = turnY(samplePoint.xyz, -0.40 + uTime * 0.21 + sin(uLocaleTurn) * 0.35);
+    earth.yz = mat2(0.966, 0.259, -0.259, 0.966) * earth.yz;
+    p = 0.496 * mat2(0.985, -0.174, 0.174, 0.985) * earth.xy + vec2(0.160, -0.317);
+    depth = smoothstep(0.0, 0.8, earth.z);
+    light = smoothstep(0.0, 0.15, earth.z) * mix(0.18, 1.0, kind);
+    tone = mix(vec3(0.31,0.62,0.86), vec3(0.80,0.94,1.0), depth * kind);
+  } else {
+    tone = kind < 2.5 ? mix(vec3(0.15,0.42,0.85), vec3(0.38,0.66,1.0), variation)
+      : mix(vec3(0.89,0.50,0.10), vec3(1.0,0.76,0.30), variation);
+  }
+  float grain = min(uResolution.y * 0.0018, span * 0.0068);
+  vec2 pos = uContactArea.xy * uResolution + scale * (p + drift * (kind < 1.5 ? 0.012 : 0.030));
+  vec2 distanceToCursor = (pos - (uHover.xy * 0.5 + 0.5) * uResolution) / max(span * 0.19, 1.0);
+  float proximity = exp(-dot(distanceToCursor, distanceToCursor) * 1.8) * uHover.z;
+  pos += (distanceToCursor + drift * 0.6) * proximity * scale * mix(0.05, 0.085, variation);
+  float size = max(0.52, grain * mix(0.51, 1.28, variation * variation));
+  float blur = grain * (0.12 + (1.0 - depth) * 0.68);
+  return vec4(pos, size, blur);
+}
+
 vec4 formation(int chapter, uint seed, vec2 drift) {
   float t = random(seed ^ 0x4adu);
   float lane = random(seed ^ 0x715bu);
@@ -400,16 +432,27 @@ void main() {
   vec4 shape = vec4(0.0);
   vec3 glassTone = vec3(0.0);
   float opacity = 0.0;
+  vec3 markTone = vec3(0.0);
+  float markWeight = 0.0;
   for (int chapter = 0; chapter < sceneCount; chapter++) {
     float weight = uComposition[chapter];
     if (weight < 0.0001) continue;
     bool flask = chapter == 1 || chapter == 3;
     vec4 pose;
     float flaskLight = 1.0;
+    float markLight = 1.0;
+    vec4 mark = vec4(-1.0);
+    if (chapter == 6 && uContactArea.z > 0.0) {
+      int width = textureSize(uContactAtlas, 0).x;
+      mark = texelFetch(uContactAtlas, ivec2(gl_InstanceID % width, gl_InstanceID / width), 0);
+    }
     if (flask) {
       vec3 flaskTone;
       pose = labFlask(chapter, seed, drift, flaskTone, flaskLight);
       glassTone += flaskTone * weight;
+    } else if (mark.w >= 0.0) {
+      pose = contactEmblem(mark, variation, drift, markTone, markLight);
+      markWeight = weight;
     } else {
       pose = chapter == 0 ? helix(seed, variation, drift) : formation(chapter, seed, drift);
     }
@@ -418,7 +461,8 @@ void main() {
     float shimmer = chapter == 6 ? (0.78 + 0.22 * sin(phase * tau + uTime * 0.17)) * calmVisibility
       : presence;
     if (flask) shimmer = mix(0.53, 1.0, presence) * flaskLight;
-    opacity += shimmer * strengths[chapter] * weight;
+    float light = mark.w >= 0.0 ? markLight * mix(0.35, 1.0, presence) : shimmer * strengths[chapter];
+    opacity += light * weight;
   }
 
   float releaseAngle = random(seed ^ 0x61f3u) * tau;
@@ -429,16 +473,16 @@ void main() {
   vec2 cursor = (uHover.xy * 0.5 + 0.5) * uResolution;
   vec2 distanceToCursor = (shape.xy - cursor) / (uResolution.y * 0.083);
   float glow = exp(-dot(distanceToCursor, distanceToCursor) * 1.8) * uHover.z
-    * (1.0 - uComposition[6] * 0.85 - (uComposition[1] + uComposition[3]) * 0.92);
+    * (1.0 - (uComposition[6] - 0.55 * markWeight) * 0.85 - (uComposition[1] + uComposition[3]) * 0.92);
   float extent = shape.z * 2.0 + shape.w * 1.24 + 2.0 + glow * 10.0;
   vec2 corner = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
   vOffset = corner * extent;
   vParticle = vec4(shape.zw, opacity, random(seed ^ 0x73acu));
   vGlow = glow;
   float flaskWeight = uComposition[1] + uComposition[3];
-  vLiquidPalette = uComposition[8] + uComposition[9];
+  vLiquidPalette = uComposition[8] + uComposition[9] + markWeight;
   float warmth = variation * 0.33 * (1.0 - uComposition[0] - vLiquidPalette);
   vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), warmth);
-  vTone = sceneTone * (1.0 - flaskWeight) + glassTone;
+  vTone = mix(sceneTone * (1.0 - flaskWeight) + glassTone, markTone, markWeight);
   gl_Position = vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
 }

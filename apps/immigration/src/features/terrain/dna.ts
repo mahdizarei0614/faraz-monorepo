@@ -1,5 +1,6 @@
 import vertexSource from './shaders/dna.vert.glsl';
 import fragmentSource from './shaders/dna.frag.glsl';
+import { contactAtlasWidth, createContactAtlas } from './contact-particles';
 import { createProgram } from './webgl-program';
 
 type Pointer = { x: number; y: number };
@@ -28,6 +29,28 @@ export function createDna(gl: WebGL2RenderingContext) {
   const dispersion = gl.getUniformLocation(program, 'uDispersion');
   const faq = gl.getUniformLocation(program, 'uFaqSpheres[0]');
   const lab = gl.getUniformLocation(program, 'uLabAreas[0]');
+  const contact = gl.getUniformLocation(program, 'uContactArea');
+  const atlas = gl.createTexture();
+  if (!atlas) {
+    gl.deleteProgram(program);
+    throw new Error('Could not allocate the contact particle atlas.');
+  }
+  gl.bindTexture(gl.TEXTURE_2D, atlas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA32F,
+    contactAtlasWidth,
+    Math.ceil(particleCount / contactAtlasWidth),
+    0,
+    gl.RGBA,
+    gl.FLOAT,
+    createContactAtlas(particleCount),
+  );
   const particleTone = gl.getUniformLocation(program, 'uParticleTone');
   const density = gl.getUniformLocation(program, 'uDensity');
   gl.useProgram(program);
@@ -58,6 +81,7 @@ export function createDna(gl: WebGL2RenderingContext) {
       scatter: number,
       spheres: Float32Array,
       labAreas: Float32Array,
+      contactArea: Float32Array,
       tone: Float32Array,
       turn: number,
     ) {
@@ -71,6 +95,7 @@ export function createDna(gl: WebGL2RenderingContext) {
       gl.uniform1f(dispersion, scatter);
       gl.uniform4fv(faq, spheres);
       gl.uniform4fv(lab, labAreas);
+      gl.uniform3fv(contact, contactArea);
       gl.uniform3fv(particleTone, tone);
 
       // Each instance is a soft particle. Additive light accumulates along
@@ -81,6 +106,7 @@ export function createDna(gl: WebGL2RenderingContext) {
       gl.disable(gl.BLEND);
     },
     dispose() {
+      gl.deleteTexture(atlas);
       gl.deleteProgram(program);
     },
   };

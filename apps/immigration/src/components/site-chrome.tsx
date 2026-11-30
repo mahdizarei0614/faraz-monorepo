@@ -3,7 +3,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteNavigation } from './site-navigation';
-import { FooterEmblem } from '../features/terrain/footer-emblem';
 import { LanguageSwitch, useLocale } from '../features/i18n/locale-provider';
 export function SiteChrome({ children }: { children: ReactNode }) {
   const { locale, t, content } = useLocale();
@@ -38,6 +37,17 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       {children}
       <footer className="site-footer">
         <div className="footer-bar">
+          <Link href="/#overview" className="footer-brand">
+            <Image
+              className="brand-symbol"
+              src="/images/faraz-emblem.webp"
+              alt=""
+              width={36}
+              height={36}
+            />{' '}
+            {t('فراز')}
+          </Link>
+          <p className="footer-note">{content.contact.follow}</p>
           <nav className="footer-links" aria-label={t('پابرگ')}>
             <Link href="/contact">{t('ارتباط با ما')}</Link>
             {phone && <a href={phone.href}>{t('تماس مستقیم')}</a>}
@@ -50,14 +60,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               <span aria-hidden="true">↑</span>
             </Link>
           </nav>
-          <Link
-            href="/#overview"
-            className="footer-brand"
-            aria-label={t('صفحه اصلی فراز')}
-          >
-            <FooterEmblem />
-          </Link>
-          <p className="footer-note">{content.contact.follow}</p>
         </div>
       </footer>
       <span className="visually-hidden" role="status" aria-live="polite">

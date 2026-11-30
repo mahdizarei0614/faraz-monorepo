@@ -10,6 +10,7 @@ import {
   PathwayGrid,
   ContactPanel,
   ContactIntro,
+  ContactEmblemAnchor,
   ConsultationLink,
 } from './site-parts';
 import { CatalogSearch } from './catalog-search';
@@ -125,6 +126,7 @@ export function CatalogContent({
       <SitePage
         title={c.contact.title}
         showEyebrow={false}
+        headingArt={<ContactEmblemAnchor />}
         intro={<ContactIntro />}
         scene={sectionScenes.contact}
       >

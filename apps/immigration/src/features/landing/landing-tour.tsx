@@ -456,7 +456,15 @@ export function LandingTour({ children }: { children: ReactNode }) {
         if (!reflowing && active >= 0) goTo(active, 'reflow', true);
       });
     }
-    const layoutObserver = new ResizeObserver(onLayoutChange);
+    const footer = document.querySelector<HTMLElement>('.site-footer');
+    const contact = chapters.find((chapter) => chapter.id === 'contact');
+    const layoutObserver = new ResizeObserver((entries) => {
+      if (footer && entries.some((entry) => entry.target === footer)) {
+        contact?.style.setProperty('--footer-space', `${footer.offsetHeight}px`);
+      }
+      onLayoutChange();
+    });
+    if (footer) layoutObserver.observe(footer);
     chapters.forEach((chapter) => layoutObserver.observe(chapter));
     window.addEventListener(localeWillChange, beforeLocale);
     window.addEventListener(localeDidChange, afterLocale);
@@ -502,6 +510,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
       window.removeEventListener(localeDidChange, afterLocale);
       window.removeEventListener(localeTransitionEnd, finishLocale);
       layoutObserver.disconnect();
+      contact?.style.removeProperty('--footer-space');
       cancelAnimationFrame(layoutFrame);
       window.removeEventListener('pageshow', followHistory);
       window.removeEventListener('popstate', followHistory);

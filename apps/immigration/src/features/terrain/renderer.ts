@@ -105,6 +105,10 @@ export function createTerrainRenderer(
     tour?.querySelector('.pathway-scene'),
     canvas.closest('main')?.querySelector('.opportunity-scene'),
   ];
+  const contactAnchor = canvas
+    .closest('main')
+    ?.querySelector('.contact-emblem');
+  const contactArea = new Float32Array(3);
   const labAreas = new Float32Array(8);
   const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
   const faqExpansion = [0, 0, 0, 0];
@@ -152,7 +156,13 @@ export function createTerrainRenderer(
   }
 
   function trackAnchoredScenes() {
-    if (scene === 1 || scene === 3 || scene === 4) requestFrame();
+    if (
+      scene === 1 ||
+      scene === 3 ||
+      scene === 4 ||
+      scene === sectionScenes.contact
+    )
+      requestFrame();
   }
 
   function measureLabArea(index: number) {
@@ -253,6 +263,15 @@ export function createTerrainRenderer(
     if ((weights[1] ?? 0) > 0.0001) measureLabArea(0);
     if ((weights[3] ?? 0) > 0.0001) measureLabArea(1);
     if ((weights[4] ?? 0) > 0.0001) measureFaqSpheres();
+    if (contactAnchor && (weights[sectionScenes.contact] ?? 0) > 0.0001) {
+      const rect = contactAnchor.getBoundingClientRect();
+      const bounds = canvas.getBoundingClientRect();
+      contactArea[0] =
+        (rect.left + rect.width / 2 - bounds.left) / bounds.width;
+      contactArea[1] =
+        1 - (rect.top + rect.height / 2 - bounds.top) / bounds.height;
+      contactArea[2] = Math.min(rect.width, rect.height) / bounds.height;
+    }
     dna.draw(
       canvas.width,
       canvas.height,
@@ -263,6 +282,7 @@ export function createTerrainRenderer(
       release.amount,
       faqSpheres,
       labAreas,
+      contactArea,
       tone,
       orientation.angle,
     );
@@ -314,6 +334,7 @@ export function createTerrainRenderer(
 
   const resize = new ResizeObserver(requestFrame);
   resize.observe(canvas);
+  if (contactAnchor) resize.observe(contactAnchor);
   labRegions.forEach((region) => {
     if (region) resize.observe(region);
   });
