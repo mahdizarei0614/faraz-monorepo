@@ -27,7 +27,6 @@ const copySelector = [
   '.catalog-link > span',
   '.card-cta',
   '.tile-index',
-  '.footer-brand',
   '.footer-links a',
   '.region-art',
   '.segmented-control label',
