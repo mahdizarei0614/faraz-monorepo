@@ -2,23 +2,17 @@
 
 import { gsap } from 'gsap';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Terrain } from '../terrain/terrain';
-import { sectionChangeEvent, sections } from './sections';
-import { WheelGesture } from './wheel-gesture';
 import {
-  localeWillChange,
-  localeDidChange,
-  localeTransitionEnd,
-} from '../i18n/messages';
+  sceneTransitionDuration,
+  sectionChangeEvent,
+  sections,
+} from './sections';
+import { WheelGesture } from './wheel-gesture';
+import { localeWillChange, localeDidChange } from '../i18n/messages';
 
-type NavigationSource = 'step' | 'link' | 'keyboard' | 'history' | 'reflow';
-type Movement = {
-  index: number;
-  source: NavigationSource;
-  tween?: gsap.core.Tween;
-  frame?: number;
-};
+type NavigationSource = 'step' | 'link' | 'keyboard' | 'history';
 type TouchGesture = {
   x: number;
   y: number;
@@ -28,13 +22,14 @@ type TouchGesture = {
 };
 const touchSlop = 5;
 const swipeDistance = 24;
+const touchPageGutter = 20;
 
 export function LandingTour({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const tour = useRef<HTMLElement>(null);
   const [scene, setScene] = useState(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (pathname !== '/') return;
     const root = tour.current;
     if (!root) return;
@@ -50,9 +45,8 @@ export function LandingTour({ children }: { children: ReactNode }) {
     const scrollRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
     let active = -1;
-    let movement: Movement | undefined;
+    let lastPageStep = -Infinity;
     let reveal: gsap.core.Timeline | undefined;
-    let scrollFrame = 0;
     let touch: TouchGesture | undefined;
     const wheel = new WheelGesture();
     let channel: 'pending' | 'page' | 'field' | 'horizontal' = 'pending';
@@ -60,31 +54,21 @@ export function LandingTour({ children }: { children: ReactNode }) {
     let gestureY = 0;
     let deferredStep = 0;
     let scrollField: HTMLElement | undefined;
-    let reflowing = false;
-    let layoutFrame = 0;
     let readingPositions: { element: HTMLElement; ratio: number }[] = [];
-    const headerHeight = () =>
-      document.querySelector('.site-header')?.getBoundingClientRect().height ??
-      0;
     const indexFor = (hash: string) =>
       chapters.findIndex(({ id }) => `#${id}` === hash);
-    const maximumScroll = () =>
-      Math.max(0, documentRoot.scrollHeight - window.innerHeight);
-    const topFor = (chapter: HTMLElement) =>
-      Math.min(
-        maximumScroll(),
-        Math.max(
-          0,
-          window.scrollY + chapter.getBoundingClientRect().top - headerHeight(),
-        ),
-      );
 
     function select(index: number) {
       const chapter = chapters[index];
       if (!chapter || active === index) return;
 
       const direction = active > index ? -1 : 1;
+      const previous = chapters[active];
       active = index;
+      for (const section of chapters) {
+        section.inert = section !== chapter;
+        section.toggleAttribute('data-leaving', section === previous);
+      }
       root!.dataset.activeSection = chapter.id;
       setScene(index);
       window.dispatchEvent(new Event(sectionChangeEvent));
@@ -96,7 +80,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
         '.hero-copy > p, .section-heading > p',
       );
       const panels = chapter.querySelectorAll(
-        '.hero-actions > a, .service-tile, .catalog-link, .opportunity-card, .pathway-card, .process-list > li, .story-card, .faq-item, .blog-card, .blog-more, .contact-form > :not(.form-status)',
+        '.hero-actions > a, .service-tile, .catalog-link, .opportunity-card, .pathway-card, .process-list > li, .story-card, .blog-card, .blog-more, .contact-form > :not(.form-status)',
       );
       reveal = gsap.timeline({
         defaults: { ease: 'power3.out', overwrite: 'auto' },
@@ -141,48 +125,16 @@ export function LandingTour({ children }: { children: ReactNode }) {
         );
     }
 
-    function updateFromScroll() {
-      scrollFrame = 0;
-      if (movement || reflowing) return;
-
-      const readingLine = Math.max(
-        headerHeight() + 9,
-        window.innerHeight * 0.32,
-      );
-      const atBottom =
-        window.scrollY > 0 && maximumScroll() - window.scrollY < 3;
-      const index = atBottom
-        ? chapters.length - 1
-        : Math.max(
-            0,
-            chapters.findLastIndex(
-              (chapter) => chapter.getBoundingClientRect().top <= readingLine,
-            ),
-          );
-      select(index);
-    }
-
-    function scheduleScrollUpdate() {
-      if (!scrollFrame)
-        scrollFrame = window.requestAnimationFrame(updateFromScroll);
-    }
-
-    function stopMovement() {
-      const previous = movement;
-      movement = undefined;
-      previous?.tween?.kill();
-      if (previous?.frame) window.cancelAnimationFrame(previous.frame);
-    }
-
-    function goTo(index: number, source: NavigationSource, instant = false) {
+    function goTo(index: number, source: NavigationSource) {
       const chapter = chapters[index];
       if (!chapter) return;
-
-      stopMovement();
-      const next: Movement = { index, source };
-      movement = next;
-      documentRoot.dataset.tourScrolling = 'true';
-      const top = topFor(chapter);
+      const moveFocus =
+        source === 'keyboard' ||
+        source === 'link' ||
+        (index !== active &&
+          chapters[active]?.contains(document.activeElement));
+      if (index !== active)
+        lastPageStep = source === 'step' ? performance.now() : -Infinity;
       select(index);
       const hash = `#${chapter.id}`;
       if (location.hash !== hash && source !== 'history') {
@@ -190,64 +142,34 @@ export function LandingTour({ children }: { children: ReactNode }) {
           history.pushState(null, '', hash);
         else history.replaceState(null, '', hash);
       }
-
-      function finish() {
-        if (movement !== next || !chapter) return;
-        window.scrollTo({ top: topFor(chapter), behavior: 'instant' });
-        next.frame = window.requestAnimationFrame(() => {
-          if (movement !== next) return;
-          window.scrollTo({ top: topFor(chapter), behavior: 'instant' });
-          next.frame = window.requestAnimationFrame(() => {
-            if (movement !== next) return;
-            movement = undefined;
-            delete documentRoot.dataset.tourScrolling;
-            if (source === 'link' || source === 'keyboard')
-              chapter.focus({ preventScroll: true });
-          });
-        });
-      }
-
-      if (
-        instant ||
-        reducedMotion.matches ||
-        Math.abs(window.scrollY - top) < 2
-      ) {
-        finish();
-        return;
-      }
-
-      const position = { y: window.scrollY };
-      next.tween = gsap.to(position, {
-        y: top,
-        duration: Math.min(
-          0.78,
-          0.42 + (Math.abs(top - position.y) / window.innerHeight) * 0.13,
-        ),
-        ease: 'power3.out',
-        onUpdate: () => {
-          if (movement === next)
-            window.scrollTo({ top: position.y, behavior: 'instant' });
-        },
-        onComplete: finish,
-      });
+      if (moveFocus) chapter.focus({ preventScroll: true });
     }
 
-    function nestedField(target: EventTarget | null) {
+    function nestedField(target: EventTarget | null, touchX?: number) {
       if (!(target instanceof Element)) return;
       const field = target.closest<HTMLElement>(
         'textarea, .section-links, [data-tour-scroll]',
       );
-      if (!field) return;
-      if (field.matches('.section-links')) return field;
-
-      // A chapter moving under the pointer cannot claim the next page gesture.
-      // Card entrance transforms can also enlarge scrollHeight on a non-scroller.
+      if (field?.matches('.section-links, textarea')) return field;
+      // A quick follow-up swipe should turn another page even when a new
+      // scrollable list has just appeared underneath the pointer.
+      if (performance.now() - lastPageStep < sceneTransitionDuration * 1000)
+        return;
+      // The viewport edges remain available for paging on small touchscreens
+      // where a chapter's reading panel can fill almost the entire screen.
       if (
-        movement ||
-        !['auto', 'scroll'].includes(getComputedStyle(field).overflowY)
+        touchX !== undefined &&
+        Math.min(touchX, window.innerWidth - touchX) < touchPageGutter
       )
         return;
-      return field;
+      if (
+        field &&
+        ['auto', 'scroll'].includes(getComputedStyle(field).overflowY)
+      )
+        return field;
+      const chapter = chapters[active];
+      if (chapter && target !== chapter && chapter.contains(target))
+        return chapter;
     }
     function canRead(field: HTMLElement, delta: number) {
       return delta > 0
@@ -347,7 +269,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
         x: finger.clientX,
         y: finger.clientY,
         lastY: finger.clientY,
-        field: nestedField(event.target),
+        field: nestedField(event.target, finger.clientX),
       };
     }
     function handleTouchMove(event: TouchEvent) {
@@ -414,18 +336,16 @@ export function LandingTour({ children }: { children: ReactNode }) {
     function followHistory() {
       if (location.pathname !== pagePath) return;
       const index = location.hash ? indexFor(location.hash) : 0;
-      if (index >= 0) goTo(index, 'history', true);
+      if (index >= 0) goTo(index, 'history');
     }
 
     function applyMotionPreference() {
       if (reducedMotion.matches) {
         reveal?.revert();
-        if (movement) goTo(movement.index, movement.source, true);
       }
     }
 
     function beforeLocale() {
-      reflowing = true;
       touch = undefined;
       reveal?.revert();
       reveal = undefined;
@@ -437,53 +357,37 @@ export function LandingTour({ children }: { children: ReactNode }) {
           element.scrollTop /
           Math.max(1, element.scrollHeight - element.clientHeight),
       }));
-      if (active >= 0) goTo(active, 'reflow', true);
     }
     function afterLocale() {
-      if (active >= 0) goTo(active, 'reflow', true);
       for (const { element, ratio } of readingPositions)
         element.scrollTop =
           ratio * Math.max(0, element.scrollHeight - element.clientHeight);
     }
-    function finishLocale() {
-      reflowing = false;
-      if (active >= 0) goTo(active, 'reflow', true);
-    }
-    function onLayoutChange() {
-      if (reflowing || active < 0 || layoutFrame) return;
-      layoutFrame = requestAnimationFrame(() => {
-        layoutFrame = 0;
-        if (!reflowing && active >= 0) goTo(active, 'reflow', true);
-      });
-    }
-    const footer = document.querySelector<HTMLElement>('.site-footer');
+    const footer = root.nextElementSibling;
     const contact = chapters.find((chapter) => chapter.id === 'contact');
-    const layoutObserver = new ResizeObserver((entries) => {
-      if (footer && entries.some((entry) => entry.target === footer)) {
-        contact?.style.setProperty('--footer-space', `${footer.offsetHeight}px`);
-      }
-      onLayoutChange();
-    });
+    const syncFooter = () => {
+      if (footer instanceof HTMLElement)
+        contact?.style.setProperty(
+          '--footer-space',
+          `${footer.offsetHeight}px`,
+        );
+    };
+    const layoutObserver = new ResizeObserver(syncFooter);
     if (footer) layoutObserver.observe(footer);
-    chapters.forEach((chapter) => layoutObserver.observe(chapter));
+    syncFooter();
     window.addEventListener(localeWillChange, beforeLocale);
     window.addEventListener(localeDidChange, afterLocale);
-    window.addEventListener(localeTransitionEnd, finishLocale);
-
-    const initial = window.requestAnimationFrame(() => {
-      if (indexFor(location.hash) >= 0) followHistory();
-      else updateFromScroll();
-    });
 
     documentRoot.dataset.tourPaging = 'true';
+    const initial = indexFor(location.hash);
+    goTo(initial >= 0 ? initial : 0, 'history');
+
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKey);
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', endTouch);
     window.addEventListener('touchcancel', endTouch);
-    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
-    window.addEventListener('resize', onLayoutChange);
     window.addEventListener('pageshow', followHistory);
     window.addEventListener('popstate', followHistory);
     window.addEventListener('hashchange', followHistory);
@@ -491,12 +395,13 @@ export function LandingTour({ children }: { children: ReactNode }) {
     reducedMotion.addEventListener('change', applyMotionPreference);
 
     return () => {
-      window.cancelAnimationFrame(initial);
-      window.cancelAnimationFrame(scrollFrame);
-      stopMovement();
       reveal?.revert();
+      delete root.dataset.activeSection;
+      for (const chapter of chapters) {
+        chapter.inert = false;
+        chapter.removeAttribute('data-leaving');
+      }
       delete documentRoot.dataset.tourPaging;
-      delete documentRoot.dataset.tourScrolling;
       history.scrollRestoration = scrollRestoration;
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKey);
@@ -504,14 +409,10 @@ export function LandingTour({ children }: { children: ReactNode }) {
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', endTouch);
       window.removeEventListener('touchcancel', endTouch);
-      window.removeEventListener('scroll', scheduleScrollUpdate);
-      window.removeEventListener('resize', onLayoutChange);
       window.removeEventListener(localeWillChange, beforeLocale);
       window.removeEventListener(localeDidChange, afterLocale);
-      window.removeEventListener(localeTransitionEnd, finishLocale);
       layoutObserver.disconnect();
       contact?.style.removeProperty('--footer-space');
-      cancelAnimationFrame(layoutFrame);
       window.removeEventListener('pageshow', followHistory);
       window.removeEventListener('popstate', followHistory);
       window.removeEventListener('hashchange', followHistory);

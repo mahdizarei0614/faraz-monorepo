@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale } from '../features/i18n/locale-provider';
 import { navigation } from '../features/i18n/messages';
@@ -18,15 +17,14 @@ export function HomepageReturnLink() {
     ? `${t('بازگشت به بخش')} ${target[locale]}`
     : t('بازگشت به فراز');
   return (
-    <Link
+    <a
       className="blog-back homepage-return"
       href={homepageReturnHref(pathname)}
-      scroll={false}
     >
       <span className="return-arrow" aria-hidden="true">
         ←
       </span>
       {label}
-    </Link>
+    </a>
   );
 }

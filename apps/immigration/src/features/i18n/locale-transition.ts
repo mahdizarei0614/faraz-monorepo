@@ -192,11 +192,18 @@ export class LocaleTransition {
     // reversal leaves multiple outgoing snapshots attached to the same source.
     const bounds = new Map<HTMLElement, DOMRect>();
     for (const { source } of this.ghosts)
-      if (source.isConnected && !bounds.has(source))
+      if (
+        source.isConnected &&
+        !source.closest('[inert]') &&
+        !bounds.has(source)
+      )
         bounds.set(source, source.getBoundingClientRect());
     for (const ghost of this.ghosts) {
       const rect = bounds.get(ghost.source);
-      if (!rect) continue;
+      if (!rect) {
+        ghost.element.remove();
+        continue;
+      }
       gsap.set(ghost.element, {
         x: rect.x,
         y: rect.y,

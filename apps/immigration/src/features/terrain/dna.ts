@@ -26,7 +26,6 @@ export function createDna(gl: WebGL2RenderingContext) {
   const camera = gl.getUniformLocation(program, 'uCamera');
   const pointer = gl.getUniformLocation(program, 'uHover');
   const composition = gl.getUniformLocation(program, 'uComposition[0]');
-  const dispersion = gl.getUniformLocation(program, 'uDispersion');
   const faq = gl.getUniformLocation(program, 'uFaqSpheres[0]');
   const lab = gl.getUniformLocation(program, 'uLabAreas[0]');
   const contact = gl.getUniformLocation(program, 'uContactArea');
@@ -78,7 +77,6 @@ export function createDna(gl: WebGL2RenderingContext) {
       orbit: Pointer,
       hover: Hover,
       weights: number[],
-      scatter: number,
       spheres: Float32Array,
       labAreas: Float32Array,
       contactArea: Float32Array,
@@ -92,7 +90,6 @@ export function createDna(gl: WebGL2RenderingContext) {
       gl.uniform2f(camera, orbit.x, orbit.y);
       gl.uniform3f(pointer, hover.x, hover.y, hover.strength);
       gl.uniform1fv(composition, weights);
-      gl.uniform1f(dispersion, scatter);
       gl.uniform4fv(faq, spheres);
       gl.uniform4fv(lab, labAreas);
       gl.uniform3fv(contact, contactArea);

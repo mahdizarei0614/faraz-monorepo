@@ -1290,28 +1290,6 @@
     display: none;
   }
 }
-/* Retire catalog actions with their chapter so they do not show through the floating header. */
-.catalog-section > .section-more {
-  transition:
-    opacity 0.2s,
-    visibility 0s;
-}
-html[data-tour-paging='true']
-  .landing-tour:not([data-active-section='disciplines'])
-  #disciplines
-  > .section-more,
-html[data-tour-paging='true']
-  .landing-tour:not([data-active-section='countries'])
-  #countries
-  > .section-more {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.2s,
-    visibility 0s 0.2s;
-}
-
 .opportunity-card-heading {
   display: flex;
   align-items: baseline;

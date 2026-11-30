@@ -96,7 +96,6 @@ export function createTerrainRenderer(
   const toneUniform = gl.getUniformLocation(program, 'uWaveTone');
   const tone = new Float32Array(3);
   const weights = atmosphere.map((_, index) => Number(index === 0));
-  const release = { amount: 0 };
   const pointer = { x: 0, y: 0 };
   const target = { x: 0, y: 0 };
   const hover = { x: 0, y: 0, strength: 0 };
@@ -120,7 +119,7 @@ export function createTerrainRenderer(
   let orientationTarget = orientation.angle;
   let hoverTarget = 0;
   let scene = 0;
-  let morph: gsap.core.Timeline | undefined;
+  let morph: gsap.core.Tween | undefined;
   let faqTween: gsap.core.Tween | undefined;
   let frame = 0;
   let elapsed = 0;
@@ -279,7 +278,6 @@ export function createTerrainRenderer(
       pointer,
       hover,
       weights,
-      release.amount,
       faqSpheres,
       labAreas,
       contactArea,
@@ -339,7 +337,10 @@ export function createTerrainRenderer(
     if (region) resize.observe(region);
   });
   window.addEventListener('pointermove', movePointer, { passive: true });
-  window.addEventListener('scroll', trackAnchoredScenes, { passive: true });
+  window.addEventListener('scroll', trackAnchoredScenes, {
+    passive: true,
+    capture: true,
+  });
   window.addEventListener(faqSphereChangeEvent, updateFaqExpansion);
   document.documentElement.addEventListener('pointerleave', resetPointer);
   document.addEventListener('visibilitychange', visibilityChanged);
@@ -371,29 +372,13 @@ export function createTerrainRenderer(
       const destination = sceneWeights();
       if (!playing) {
         weights.splice(0, weights.length, ...destination);
-        release.amount = 0;
       } else {
-        morph = gsap
-          .timeline({ paused: document.hidden })
-          .to(
-            weights,
-            {
-              endArray: destination,
-              duration: sceneTransitionDuration,
-              ease: 'power2.inOut',
-            },
-            0,
-          )
-          .to(
-            release,
-            {
-              amount: next === sectionScenes.contact ? 0.52 : 0.83,
-              duration: 0.52,
-              ease: 'sine.out',
-            },
-            0,
-          )
-          .to(release, { amount: 0, duration: 1.24, ease: 'sine.inOut' }, 0.52);
+        morph = gsap.to(weights, {
+          endArray: destination,
+          duration: sceneTransitionDuration,
+          ease: 'power2.inOut',
+          paused: document.hidden,
+        });
       }
       requestFrame();
     },
@@ -404,7 +389,6 @@ export function createTerrainRenderer(
         morph?.kill();
         morph = undefined;
         weights.splice(0, weights.length, ...sceneWeights());
-        release.amount = 0;
         resetPointer();
         hover.strength = 0;
         updateFaqExpansion();
@@ -414,7 +398,7 @@ export function createTerrainRenderer(
     dispose() {
       resize.disconnect();
       window.removeEventListener('pointermove', movePointer);
-      window.removeEventListener('scroll', trackAnchoredScenes);
+      window.removeEventListener('scroll', trackAnchoredScenes, true);
       window.removeEventListener(faqSphereChangeEvent, updateFaqExpansion);
       document.documentElement.removeEventListener(
         'pointerleave',

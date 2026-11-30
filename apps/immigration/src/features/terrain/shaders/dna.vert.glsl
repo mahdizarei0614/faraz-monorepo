@@ -10,7 +10,6 @@ uniform vec3 uHover;
 uniform ivec4 uDensity;
 const int sceneCount = 10;
 uniform float uComposition[sceneCount];
-uniform float uDispersion;
 uniform vec4 uFaqSpheres[4];
 uniform vec4 uLabAreas[2];
 uniform highp sampler2D uContactAtlas;
@@ -465,10 +464,7 @@ void main() {
     opacity += light * weight;
   }
 
-  float releaseAngle = random(seed ^ 0x61f3u) * tau;
-  vec2 releaseDirection = vec2(cos(releaseAngle), sin(releaseAngle));
-  shape.xy += releaseDirection * uDispersion * uResolution.y * mix(0.034, 0.24, variation);
-  opacity *= mix(0.34, 0.97, random(seed ^ 0x4413u)) * (1.0 - uDispersion * 0.24);
+  opacity *= mix(0.34, 0.97, random(seed ^ 0x4413u));
 
   vec2 cursor = (uHover.xy * 0.5 + 0.5) * uResolution;
   vec2 distanceToCursor = (shape.xy - cursor) / (uResolution.y * 0.083);
