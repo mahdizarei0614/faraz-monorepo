@@ -8,7 +8,8 @@ import {
   SitePage,
   ServiceGrid,
   PathwayGrid,
-  ContactChannels,
+  ContactPanel,
+  ContactIntro,
   ConsultationLink,
 } from './site-parts';
 import { CatalogSearch } from './catalog-search';
@@ -123,18 +124,11 @@ export function CatalogContent({
     return (
       <SitePage
         title={c.contact.title}
-        intro={c.contact.intro}
+        showEyebrow={false}
+        intro={<ContactIntro />}
         scene={sectionScenes.contact}
       >
-        <div className="contact-card">
-          <div>
-            <h2>{c.contact.follow}</h2>
-            <p>{t('شبکه‌های اجتماعی')}</p>
-            <ContactChannels values />
-            <ConsultationLink />
-          </div>
-          <ContactForm />
-        </div>
+        <ContactPanel />
       </SitePage>
     );
   if (catalog === 'roadmap')

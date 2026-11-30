@@ -161,13 +161,25 @@ html[lang='en'] .faq-answer h3 {
   .stories-section .section-heading h2 {
     font-size: 1.6rem;
   }
+  .landing-tour .stories-section {
+    padding-block: 12px;
+  }
+  .stories-section > .section-heading {
+    margin-block-end: 12px;
+  }
+  .stories-section .section-heading p {
+    margin-block-start: 6px;
+  }
+  .stories-section .story-photo {
+    block-size: clamp(110px, 21svh, 150px);
+  }
   .stories-section .story-content {
-    min-block-size: 340px;
-    padding: 18px;
-    gap: 12px;
+    min-block-size: 0;
+    padding-block: 12px;
+    gap: 8px;
   }
   .stories-section .about-panels {
-    block-size: 190px;
+    block-size: clamp(72px, 14svh, 102px);
   }
   .contact-section .contact-card {
     gap: 16px;

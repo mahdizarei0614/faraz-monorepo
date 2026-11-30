@@ -3,9 +3,16 @@ import { useLocale } from '../i18n/locale-provider';
 import { ContactIcon } from './contact-icon';
 import { consultationHref } from '@faraz/contracts';
 import Link from 'next/link';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { sectionScenes } from '../landing/sections';
 import { Terrain } from '../terrain/terrain';
+import { ContactForm } from '../landing/contact-form';
 import { HomepageReturnLink } from '../../components/homepage-return-link';
 import '../landing/landing.css';
 import './site.css';
@@ -14,11 +21,15 @@ export function SitePage({
   intro,
   children,
   scene,
+  centerHeading = false,
+  showEyebrow = true,
 }: {
   title: string;
-  intro?: string;
+  intro?: string | ReactElement;
   children: ReactNode;
   scene: number;
+  centerHeading?: boolean;
+  showEyebrow?: boolean;
 }) {
   const { t, content: c } = useLocale();
   return (
@@ -32,13 +43,19 @@ export function SitePage({
         />
       )}
       <HomepageReturnLink />
-      <header className="page-heading">
-        <p className="eyebrow">{c.hero.title}</p>
+      <header
+        className={
+          centerHeading ? 'page-heading page-heading-centered' : 'page-heading'
+        }
+      >
+        {showEyebrow && <p className="eyebrow">{c.hero.title}</p>}
         <h1>{t(title)}</h1>
-        {intro && (
+        {typeof intro === 'string' ? (
           <p className={intro.includes('\n') ? 'formatted-copy' : undefined}>
             {t(intro)}
           </p>
+        ) : (
+          intro
         )}
       </header>
       {children}
@@ -171,7 +188,33 @@ export function PathwayGrid({ preview = false }: { preview?: boolean }) {
     </div>
   );
 }
-export function ContactChannels({ values = false }: { values?: boolean }) {
+export function ContactIntro() {
+  const { content: c } = useLocale();
+  const [guidance, consultation] = c.contact.intro.split('\n');
+  return (
+    <p className="contact-intro">
+      <span>{guidance}</span> <span>{consultation}</span>
+    </p>
+  );
+}
+
+export function ContactPanel({ preview = false }: { preview?: boolean }) {
+  const { content: c, t } = useLocale();
+  const Heading = preview ? 'h3' : 'h2';
+  return (
+    <div className="contact-card" data-tour-scroll={preview || undefined}>
+      <div className="contact-social">
+        <Heading>{c.contact.follow}</Heading>
+        <p>{t('شبکه‌های اجتماعی')}</p>
+        <ContactChannels values={!preview} />
+        <ConsultationLink />
+      </div>
+      <ContactForm />
+    </div>
+  );
+}
+
+function ContactChannels({ values }: { values: boolean }) {
   const { content: c, t } = useLocale();
   return (
     <nav

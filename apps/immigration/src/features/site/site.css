@@ -46,13 +46,11 @@
 .formatted-copy {
   white-space: pre-line;
   text-align: justify;
-}
-@media (min-width: 951px) {
-  .formatted-copy:lang(fa) {
-    inline-size: fit-content;
-    max-inline-size: 100%;
-    text-align-last: justify;
-  }
+  text-justify: inter-word;
+  text-align-last: start;
+  text-wrap: pretty;
+  inline-size: fit-content;
+  max-inline-size: 100%;
 }
 .section-heading h2 {
   max-inline-size: 22ch;
@@ -201,11 +199,18 @@
 }
 .pathway-card {
   min-block-size: 255px;
+  container-type: inline-size;
 }
 .pathway-card h3 {
-  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-size: min(1.5rem, 6.6cqi);
   line-height: 1.6;
   letter-spacing: normal;
+  white-space: nowrap;
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  .pathway-card {
+    padding-inline: clamp(12px, 1.7vw, 16px);
+  }
 }
 .pathway-card p {
   line-height: 1.9;
@@ -226,10 +231,6 @@
 }
 .story-photo {
   min-block-size: 420px;
-}
-.story-photo img {
-  object-fit: contain;
-  object-position: center;
 }
 .story-switch label span {
   font-size: 0.77rem;
@@ -401,9 +402,26 @@
   overflow-wrap: anywhere;
   color: var(--muted-ink);
 }
-.contact-card h2 {
+.contact-social > :is(h2, h3) {
+  margin-block: 0 8px;
   line-height: 1.6;
   font-size: clamp(1.6rem, 2.7vw, 2.6rem);
+}
+.contact-social > p {
+  margin-block: 0;
+  color: var(--muted-ink);
+}
+.contact-section .section-heading > .contact-intro,
+.page-heading > .contact-intro:last-child {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font-size: clamp(0.875rem, 1.5vw, 1rem);
+  line-height: 1.9;
+  text-align: start;
+}
+.contact-intro > span {
+  display: block;
+  text-wrap: pretty;
 }
 .form-fields {
   min-inline-size: 0;
@@ -846,7 +864,6 @@
     padding: 22px;
   }
   .landing-tour .pathway-card h3 {
-    font-size: 1.25rem;
     margin-block-start: 18px;
   }
   .landing-tour .pathway-card .card-cta {
@@ -1344,7 +1361,7 @@ html[data-tour-paging='true']
   color: var(--gold);
 }
 
-/* Keep the reading order and full artwork available in the paged phone layout. */
+/* Long cards scroll inside their tour section on smaller viewports. */
 @media (max-width: 950px) {
   .services-section .service-grid,
   #opportunities .opportunity-grid {
@@ -1353,9 +1370,6 @@ html[data-tour-paging='true']
     overscroll-behavior-block: contain;
     scrollbar-width: thin;
     padding: 4px;
-  }
-  .formatted-copy {
-    white-space: normal;
   }
 }
 @media (max-width: 720px) {
@@ -1370,7 +1384,7 @@ html[data-tour-paging='true']
   }
   .stories-section .story-photo {
     min-block-size: 0;
-    block-size: clamp(110px, 21svh, 185px);
+    block-size: clamp(128px, 24svh, 212px);
     aspect-ratio: auto;
   }
   .stories-section .story-content {
@@ -1382,15 +1396,40 @@ html[data-tour-paging='true']
   .stories-section .about-panels {
     block-size: clamp(100px, 20svh, 174px);
   }
-  .landing-tour .contact-section {
-    padding-block: 16px;
-    min-block-size: calc(100svh - var(--nav-height) - 74px);
+}
+.landing-tour > .contact-section {
+  --footer-space: 60px;
+  block-size: calc(100svh - var(--nav-height) - var(--footer-space));
+  min-block-size: 0;
+  grid-template-rows: auto minmax(0, max-content);
+  row-gap: clamp(10px, 2svh, 24px);
+  padding-block: clamp(12px, 2.3svh, 28px);
+}
+.contact-section > .section-heading {
+  margin-block: 0;
+  max-inline-size: none;
+}
+.contact-section > .section-heading h2 {
+  max-inline-size: none;
+  font-size: clamp(1.4rem, 3.3vw, 2.85rem);
+  line-height: 1.45;
+}
+.contact-section > .section-heading .contact-intro {
+  margin-block: 6px 0;
+}
+.contact-section > .contact-card {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-block: contain;
+  scrollbar-width: thin;
+  padding-block: clamp(16px, 3.5svh, 40px);
+}
+@media (max-width: 720px) {
+  .landing-tour > .contact-section {
+    --footer-space: 74px;
   }
-  .contact-section .contact-card {
-    max-block-size: calc(100svh - var(--nav-height) - 108px);
-    overflow-y: auto;
-    overscroll-behavior-block: contain;
-    scrollbar-width: thin;
+  .contact-social > h3 {
+    font-size: 1.25rem;
   }
 }
 @media (min-width: 1400px) and (max-width: 1599px) {

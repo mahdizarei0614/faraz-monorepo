@@ -25,10 +25,11 @@ export function KnowledgeContent({
       title={group?.title ?? c.knowledge.title}
       intro={
         group
-          ? `${group.count.toLocaleString(locale)} ${t('کشور')} · ${c.knowledge.intro}`
+          ? `${group.count.toLocaleString(locale)} ${t('کشور')} · ${c.knowledge.intro.replace('\n', ' ')}`
           : c.knowledge.intro
       }
       scene={5}
+      centerHeading={!group}
     >
       {group ? (
         <CatalogSearch

@@ -356,7 +356,7 @@ html[data-tour-paging='true']
 
 .story-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: 42px;
@@ -372,7 +372,7 @@ html[data-tour-paging='true']
 
 .story-photo img {
   object-fit: cover;
-  object-position: 56% center;
+  object-position: center;
 }
 
 .story-content {

@@ -597,7 +597,7 @@ export const catalogues = {
     knowledge: {
       title: 'بانک دانش',
       intro:
-        'راهنماهای تخصصی برای تصمیم‌های تحصیلی و حرفه‌ای در علوم آزمایشگاهی و زیست‌علوم پایه.',
+        'راهنماهای تخصصی برای تصمیم‌های تحصیلی و حرفه‌ای\nدر علوم آزمایشگاهی و زیست‌علوم پایه.',
       action: 'ورود به کشورگردی',
     },
     contact: {
@@ -1256,7 +1256,7 @@ export const catalogues = {
     knowledge: {
       title: 'Knowledge bank',
       intro:
-        'Specialist guides for academic and professional decisions in laboratory and basic life sciences.',
+        'Specialist guides to study and career choices\nin laboratory and basic life sciences.',
       action: 'Explore destinations',
     },
     contact: {

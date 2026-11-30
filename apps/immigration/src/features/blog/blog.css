@@ -10,6 +10,25 @@
   margin-block-end: clamp(24px, 4svh, 38px);
   text-align: center;
 }
+.blog-section .section-heading > :is(h2, p),
+.page-heading-centered,
+.page-heading.page-heading-centered > h1,
+.page-heading-centered > p.formatted-copy {
+  margin-inline: auto;
+  text-align: center;
+}
+.blog-section .section-heading > p,
+.page-heading-centered > p.formatted-copy {
+  white-space: pre-line;
+  text-wrap: balance;
+  text-align-last: center;
+}
+@media (max-width: 460px) {
+  .blog-section .section-heading > p,
+  .page-heading-centered > p.formatted-copy {
+    font-size: clamp(0.8125rem, 3.5vw, 1rem);
+  }
+}
 
 .blog-carousel {
   position: relative;

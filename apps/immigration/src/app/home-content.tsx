@@ -5,7 +5,6 @@ import type { Opportunity } from '@faraz/contracts';
 import { useLocale } from '../features/i18n/locale-provider';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ContactForm } from '../features/landing/contact-form';
 import { FaqSpheres } from '../features/landing/faq-spheres';
 import { StoryPicker } from '../features/landing/story-picker';
 import { LandingTour } from '../features/landing/landing-tour';
@@ -13,7 +12,8 @@ import { CatalogSearch } from '../features/site/catalog-search';
 import {
   ServiceGrid,
   PathwayGrid,
-  ContactChannels,
+  ContactPanel,
+  ContactIntro,
   ConsultationLink,
 } from '../features/site/site-parts';
 import { RegionCards } from '../features/site/knowledge';
@@ -179,7 +179,7 @@ export function HomeContent({
                 src="/images/faraz-journey.webp"
                 alt={c.about.journeyAlt}
                 fill
-                sizes="(max-width:720px) 100vw, 48vw"
+                sizes="(max-width: 720px) 90vw, (max-width: 1344px) 54vw, 720px"
               />
             </div>
             <StoryPicker />
@@ -190,15 +190,13 @@ export function HomeContent({
     contact: {
       className: 'landing-section contact-section',
       content: (
-        <div className="contact-card" data-tour-scroll>
-          <div className="section-heading">
-            <h2 id="contact-heading">{c.contact.imageTitle}</h2>
-            <p className="formatted-copy">{c.contact.intro}</p>
-            <ContactChannels />
-            <ConsultationLink />
-          </div>
-          <ContactForm />
-        </div>
+        <>
+          <header className="section-heading">
+            <h2 id="contact-heading">{c.contact.title}</h2>
+            <ContactIntro />
+          </header>
+          <ContactPanel preview />
+        </>
       ),
     },
   } satisfies Record<SectionId, { className: string; content: ReactNode }>;
