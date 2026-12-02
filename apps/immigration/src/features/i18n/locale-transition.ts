@@ -17,7 +17,7 @@ const copySelector = [
   '.pill-button',
   '.homepage-return',
   '.section-links a',
-  '.brand > span:last-child',
+  '.brand > span',
   '.story-switch [role=tab]',
   '.story-photo',
   'main img',

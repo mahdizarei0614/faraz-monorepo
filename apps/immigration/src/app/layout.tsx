@@ -8,6 +8,7 @@ import './globals.css';
 import '../features/landing/landing.css';
 import '../features/site/site.css';
 import '../features/i18n/locale.css';
+import './mobile.css';
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const c = catalogues[locale];

@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from '../i18n/locale-provider';
 import { faqSphereChangeEvent } from './sections';
 export function FaqSpheres() {
   const { content: siteContent, t } = useLocale();
   const [active, setActive] = useState<number>();
+  const lastPointer = useRef('');
   useEffect(() => {
     window.dispatchEvent(new Event(faqSphereChangeEvent));
   }, [active]);
@@ -36,8 +37,20 @@ export function FaqSpheres() {
               aria-expanded={open}
               aria-controls={`faq-answer-${index}`}
               aria-label={sphere.title}
-              onFocus={() => setActive(index)}
-              onClick={() => setActive(index)}
+              onPointerDown={(e) => {
+                // WebKit can label the click synthesized from a finger tap as a mouse click.
+                lastPointer.current = e.pointerType;
+              }}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) setActive(index);
+              }}
+              onClick={(e) => {
+                if (e.detail > 0 && lastPointer.current === 'mouse') {
+                  setActive(index);
+                } else {
+                  setActive(open ? undefined : index);
+                }
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setActive(undefined);
               }}

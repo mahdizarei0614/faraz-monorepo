@@ -119,7 +119,8 @@ export function CatalogSearch({
           onComplete: () => ghost.remove(),
         });
       }
-      gsap.set(element, { clearProps: 'transform,opacity,filter' });
+      // A search can interrupt the chapter entrance while autoAlpha still hides the link.
+      gsap.set(element, { clearProps: 'transform,opacity,visibility,filter' });
     }
     setQuery(value);
   }
@@ -166,7 +167,10 @@ export function CatalogSearch({
     [],
   );
   return (
-    <div className={`catalog-search ${preview ? 'catalog-preview' : ''}`}>
+    <div
+      data-catalog={base}
+      className={`catalog-search ${preview ? 'catalog-preview' : ''}`}
+    >
       <label className="search-field" htmlFor={id}>
         <svg
           viewBox="0 0 24 24"

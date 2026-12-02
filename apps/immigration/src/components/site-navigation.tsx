@@ -78,20 +78,27 @@ export function SiteNavigation() {
         <span className="nav-chevron" aria-hidden="true" />
       </button>
       <ul id="section-links" className="section-links">
-        {navigation.map(({ id, ...labels }) => {
-          const label = labels[locale];
-          return (
-            <li key={id}>
-              <a
-                href={`${onHome ? '' : '/'}#${id}`}
-                aria-current={onHome && active === id ? 'location' : undefined}
-                onClick={() => setOpen(false)}
+        {[{ id: 'overview', fa: 'خانه', en: 'Home' }, ...navigation].map(
+          ({ id, ...labels }) => {
+            const label = labels[locale];
+            return (
+              <li
+                key={id}
+                className={id === 'overview' ? 'nav-home' : undefined}
               >
-                {label}
-              </a>
-            </li>
-          );
-        })}
+                <a
+                  href={`${onHome ? '' : '/'}#${id}`}
+                  aria-current={
+                    onHome && active === id ? 'location' : undefined
+                  }
+                  onClick={() => setOpen(false)}
+                >
+                  {label}
+                </a>
+              </li>
+            );
+          },
+        )}
       </ul>
     </nav>
   );

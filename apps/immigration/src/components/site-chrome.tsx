@@ -28,7 +28,8 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               width={38}
               height={38}
             />
-            <span>{t('دپارتمان بین الملل')}</span>
+            <span className="brand-full-name">{t('دپارتمان بین الملل')}</span>
+            <span className="brand-short-name">{t('فراز')}</span>
           </Link>
           <SiteNavigation />
           <LanguageSwitch />
