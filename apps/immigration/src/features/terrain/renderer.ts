@@ -4,11 +4,8 @@ import {
   sceneTransitionDuration,
   sectionScenes,
 } from '../landing/sections';
-import { createDna, flaskLiquids, type ParticleOrientation } from './dna';
-import {
-  localeTransitionDuration,
-  localeTransitionEase,
-} from '../i18n/messages';
+import { createDna, flaskLiquids } from './dna';
+import { ParticleMotion } from './particle-motion';
 import vertexSource from './shaders/terrain.vert.glsl';
 import fragmentSource from './shaders/terrain.frag.glsl';
 import { createProgram } from './webgl-program';
@@ -112,16 +109,9 @@ export function createTerrainRenderer(
   const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
   const faqExpansion = [0, 0, 0, 0];
   const faqSpheres = new Float32Array(16);
-  const startsRtl = document.documentElement.dir === 'rtl';
-  const orientation: ParticleOrientation = {
-    angle: startsRtl ? Math.PI : 0,
-    ltrGrowth: Number(!startsRtl),
-    rtlGrowth: Number(startsRtl),
-    ltrDeparture: Number(startsRtl),
-    rtlDeparture: Number(!startsRtl),
-  };
-  let orientationTween: gsap.core.Tween | undefined;
-  let orientationTarget = orientation.angle;
+  const orientation = new ParticleMotion(
+    document.documentElement.dir === 'rtl',
+  );
   let hoverTarget = 0;
   let scene = 0;
   let morph: gsap.core.Tween | undefined;
@@ -239,6 +229,7 @@ export function createTerrainRenderer(
 
     if (playing && previous !== undefined) {
       const delta = Math.min(now - previous, 50) / 1000;
+      orientation.advance(delta);
       elapsed += delta;
       waveTime += delta * speed;
       const ease = 1 - Math.exp(-delta * 5);
@@ -353,38 +344,8 @@ export function createTerrainRenderer(
 
   return {
     setDirection(rtl: boolean, animate = true) {
-      const next = rtl ? Math.PI : 0;
-      if (next === orientationTarget && (animate || orientation.angle === next))
-        return;
-      orientationTarget = next;
-      orientationTween?.kill();
-      const growth = rtl ? 'rtlGrowth' : 'ltrGrowth';
-      const departure = rtl ? 'rtlDeparture' : 'ltrDeparture';
-      const outgoing = rtl ? 'ltrDeparture' : 'rtlDeparture';
-      // Restart a fully vanished copy at its root. If the switch reverses
-      // mid-growth or mid-fracture, continue from the geometry on screen.
-      if (orientation[departure] === 1) {
-        orientation[growth] = 0;
-        orientation[departure] = 0;
-      }
-      const destination = {
-        angle: next,
-        [growth]: 1,
-        [departure]: 0,
-        [outgoing]: 1,
-      };
-      if (!animate) {
-        Object.assign(orientation, destination);
-        requestFrame();
-        return;
-      }
-      orientationTween = gsap.to(orientation, {
-        ...destination,
-        duration: localeTransitionDuration,
-        ease: localeTransitionEase,
-        onUpdate: requestFrame,
-        onComplete: requestFrame,
-      });
+      orientation.setDirection(rtl, animate && playing);
+      requestFrame();
     },
     setScene(next: number) {
       if (next === scene || !atmosphere[next]) return;
@@ -428,7 +389,6 @@ export function createTerrainRenderer(
       document.removeEventListener('visibilitychange', visibilityChanged);
       morph?.kill();
       faqTween?.kill();
-      orientationTween?.kill();
       cancelAnimationFrame(frame);
       dna.dispose();
       gl.deleteProgram(program);

@@ -271,86 +271,115 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   return vec4(pixel, dotSize, blur * max(0.75, scale / 100.0));
 }
 
-// A bowed fern with paired, tapered leaflets. The rim, midrib and scattered
-// interior grains follow the same growing tip as the individual leaves sway.
-vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect, out float light, out float grain) {
-  float fit = min(1.0, aspect * 1.35);
+// Grains are born along the spine and then along each leaflet. Each grain
+// keeps its own place on a curled blade as it opens, including the tip.
+vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect,
+    out float light, out float grain, out float softness) {
   int leaflet = gl_InstanceID % 25;
   bool stem = leaflet == 0;
   float side = leaflet % 2 == 0 ? -1.0 : 1.0;
   float joint = stem ? t : (floor(float(leaflet - 1) * 0.5) + 1.0) / 14.0;
-  float growth = uLocaleLayer.y;
-  // Each pair buds when the growing midrib reaches its joint. A short cluster
-  // of larger grains rides its leading edge and settles into the fine outline.
-  float front = clamp((growth - joint * 0.52) / (0.32 + joint * 0.14), 0.0, 1.0);
-  float bud = 0.0;
-  if (stem) {
-    light = smoothstep(0.0, 0.09, growth - t * 0.86);
-  } else {
-    light = (1.0 - smoothstep(front, front + 0.18, t)) * smoothstep(0.0, 0.12, front);
-    bud = (1.0 - smoothstep(0.015, 0.15, abs(t - front)))
-      * smoothstep(0.0, 0.14, front) * (1.0 - smoothstep(0.82, 1.0, front));
-    t = min(front, t);
-  }
-  light *= (1.0 - smoothstep(0.02 + lane * 0.16, 0.76 + lane * 0.24, uLocaleLayer.z))
-    * (1.0 + bud * 0.65);
-  grain = 1.0 + bud * 1.18;
+  float path = joint * 0.57 + (stem ? 0.0 : (0.05 + t * 0.24));
+  float birth = path + (lane - 0.5) * 0.044;
+  float opening = smoothstep(birth - 0.12, min(0.99, birth + 0.24), uLocaleLayer.y);
+  float detach = smoothstep(0.06 + (0.85 - path) * 0.42 + lane * 0.04, 1.0, uLocaleLayer.z);
+  float growing = 4.0 * opening * (1.0 - opening);
   float sway = sin(uTime * 0.29 + joint * 2.2);
   vec3 p = vec3(0.22 - joint * 0.08 - joint * joint * 0.36 + sway * joint * 0.026,
     -0.15 + joint * 1.19, 0.045 * sin(joint * 4.2));
+
+  // The young crozier curls back toward the stem. As the rolled edge opens,
+  // the mature outline reaches full length without gathering grains at one point.
   if (!stem) {
-    float length = (0.17 + 0.26 * sin(joint * 3.35)) * (1.0 - 0.65 * joint);
-    float curl = sin(t * 3.14159);
+    float span = (0.17 + 0.26 * sin(joint * 3.35)) * (1.0 - 0.65 * joint);
     float rib = phase < 0.4 ? -1.0 : (phase < 0.8 ? 1.0 : (phase < 0.9 ? 0.0 : lane * 2.0 - 1.0));
-    p.x += side * length * t;
-    p.y += length * (t * t * 0.78 + t * 0.16 + curl * rib * 0.14);
-    p.z += length * t * (side * 0.25 + sway * 0.13) + curl * 0.026;
+    float arch = sin(t * tau * 0.5);
+    vec2 blade = vec2(t, 0.78 * t * t + 0.16 * t + arch * rib * 0.14);
+    float curl = (1.0 - opening) * (0.52 + 2.2 * t);
+    blade = mat2(cos(curl), sin(curl), -sin(curl), cos(curl)) * blade;
+    float budRadius = growing * (0.002 + 0.006 * t);
+    vec2 bead = vec2(cos(phase * tau), sin(phase * tau)) * budRadius;
+    p.xy += blade * vec2(side, 1.0) * span * mix(0.52, 1.0, opening) + bead;
+    p.z += span * t * (side * 0.25 + sway * 0.13) + arch * 0.026;
   }
-  float bubbleAngle = phase * tau + uTime * 1.3;
-  p.xy += bud * (0.007 + lane * 0.014) * vec2(cos(bubbleAngle), sin(bubbleAngle));
+  // Release starts at the outer tips. The flecks lift in small shared eddies
+  // with enough individual drift for the silhouette to fray along its edge.
+  float breeze = 2.2 * joint + 1.6 * t + uTime * 0.32;
+  p.xy += detach * vec2(side * 0.030 + sin(breeze) * 0.055,
+    0.046 + 0.025 * cos(breeze)) + detach * detach * (drift * 0.084 + vec2(0.015, 0.055));
+  p.z += detach * (lane - 0.5) * 0.16;
   p.xy += drift * vec2(0.007, 0.006);
+  float fit = min(1.0, aspect * 1.35);
   p.x = mix(0.62, 0.77, smoothstep(0.65, 1.6, aspect)) + p.x * fit / aspect;
+  float awake = smoothstep(0.0, 0.22, uLocaleLayer.y);
+  light = awake * opening * (1.0 - detach) * (1.0 + 0.18 * growing);
+  grain = (1.0 + growing * (stem ? 0.12 : 0.34)) * (1.0 - 0.24 * detach);
+  softness = detach * (0.0011 + lane * 0.0015);
   return p;
 }
 
-// Three six-sided crystals grow from one base. Grains trace the facet seams
-// and shoulder edges, with a lighter dusting across the transparent faces.
-vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect, out float light) {
+// A moving crown stays pointed while the shaft accretes at its final scale.
+// Only the crown rides the growth front. Grains lower down settle into place.
+vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect,
+    out float light, out float softness) {
   int crystal = gl_InstanceID % 3;
   float shard = float(crystal);
   float height = crystal == 0 ? 0.95 : (crystal == 1 ? 0.67 : 0.54);
   float tilt = crystal == 0 ? -0.10 : (crystal == 1 ? 0.36 : -0.51);
   float radius = height * 0.134;
   float yaw = uTime * 0.09 + shard * 0.72;
-  float angle = tau * floor(lane * 6.0) / 6.0 + yaw;
+  float face = floor(lane * 6.0);
+  float angle = tau * face / 6.0 + yaw;
   vec2 corner = vec2(cos(angle), sin(angle));
   vec2 next = vec2(cos(angle + tau / 6.0), sin(angle + tau / 6.0));
   bool shoulder = phase > 0.91;
   float level = shoulder ? 0.76 : t;
-  float growth = smoothstep(0.0, 1.0, clamp((uLocaleLayer.y - shard * 0.085)
-    / (0.81 + shard * 0.01), 0.0, 1.0));
+  float delay = 0.065 * shard;
+  float heightBuilt = clamp((uLocaleLayer.y - delay) / (1.0 - delay), 0.0, 1.0);
+  float widthBuilt = 1.0 - pow(1.0 - heightBuilt, 3.0);
+  float cap = widthBuilt * 0.24;
+  float shaft = heightBuilt - cap;
   float across = shoulder ? t : (phase < 0.60 ? 0.0 : fract(lane * 6.0));
   float taper = min(1.0 - level, 0.24) / 0.24;
-  vec2 facet = mix(corner, next, across) * radius * taper * (0.82 + 0.24 * level);
+  float surface = level;
+  float seated = 1.0;
+  if (level >= 0.76) {
+    surface = shaft + cap * (1.0 - taper);
+    // Fewer luminous grains fit on a small seed. Compensate for projected
+    // area so the first facets glow gently without an additive flash.
+    light = widthBuilt * heightBuilt;
+  } else {
+    seated = smoothstep(-0.09, 0.08, shaft - level + heightBuilt * 0.09);
+    light = widthBuilt * seated;
+  }
+  vec2 facet = mix(corner, next, across) * radius * taper * widthBuilt * (0.82 + 0.24 * surface);
   float pitch = 0.37 + 0.07 * sin(shard + uTime * 0.13);
-  vec2 sideView = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * vec2(level * height, facet.y);
+  vec2 sideView = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * vec2(surface * height, facet.y);
   mat2 lean = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt));
-  vec2 profile = lean * vec2(facet.x * sqrt(growth), sideView.x * growth);
-  light = smoothstep(0.0, 0.12, growth);
+  vec2 profile = lean * vec2(facet.x, sideView.x);
+  profile += (1.0 - seated) * vec2(corner.x * 0.031, -0.023);
+  softness = 0.0014 * (1.0 - seated);
+
   if (uLocaleLayer.z > 0.0) {
-    // All grains of a facet fragment share a pivot and a trajectory, so the
-    // old crystal comes apart in recognizable pieces before the dust fades.
-    float slab = min(3.0, floor(level * 4.0));
-    uint piece = uint(crystal * 24) + uint(slab) * 6u + uint(floor(lane * 6.0));
-    float delay = random(piece ^ 0x7b2du);
-    float crack = smoothstep(delay * 0.20, 0.82 + delay * 0.16, uLocaleLayer.z);
-    float spin = (random(piece ^ 0xf53u) - 0.5) * 1.6 * crack;
-    vec2 pivot = lean * vec2(corner.x * radius * 0.65 * sqrt(growth),
-      (slab + 0.5) * 0.25 * height * growth * cos(pitch));
+    // Oblique cleavage planes split adjacent faces into coherent pieces.
+    // Upper pieces loosen first. Each opens a narrow seam before it drifts.
+    float slab = floor(clamp(level * 3.0 + 0.20 * cos(tau * (face + across) / 6.0), 0.0, 2.99));
+    float sector = floor(face * 0.5);
+    uint piece = uint(crystal * 9) + uint(slab * 3.0 + sector);
+    float weight = random(piece ^ 0x7b2du);
+    float wait = (2.0 - slab) * 0.12 + weight * 0.105;
+    float crack = smoothstep(wait, 0.93 + 0.06 * weight, uLocaleLayer.z);
+    float cleave = crack * crack;
+    float bearing = (sector * 2.0 + 1.0) * tau / 6.0 + yaw;
+    float spin = (random(piece ^ 0xf53u) - 0.5) * 1.34 * cleave;
+    vec2 pivot = lean * vec2(cos(bearing) * radius * 0.65 * widthBuilt,
+      (slab + 0.5) / 3.0 * height * heightBuilt * cos(pitch));
     profile = pivot + mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * (profile - pivot);
-    profile += vec2(corner.x * (0.06 + delay * 0.15), 0.04 + delay * 0.10) * crack;
-    profile.y -= (0.13 + delay * 0.16) * crack * crack;
-    light *= 1.0 - smoothstep(0.28 + delay * 0.14, 1.0, uLocaleLayer.z);
+    profile += vec2(cos(bearing) * (0.07 + 0.08 * weight), 0.050 + weight * 0.032) * crack;
+    profile.y -= cleave * (0.09 + 0.14 * weight);
+    profile += cleave * drift * (0.013 + 0.019 * phase);
+    light *= 1.0 - smoothstep(0.05, 1.0, crack);
+    softness += cleave * (0.0014 + weight * 0.0018);
   }
   profile.x += crystal == 0 ? 0.0 : (crystal == 1 ? -0.077 : 0.065);
   profile += drift * 0.005;
@@ -463,11 +492,12 @@ vec4 formation(int chapter, uint seed, vec2 drift, out float light) {
     blur = (0.001 + 0.007 * (0.5 + 0.5 * sin(angle))) * height;
   } else {
     vec3 model;
-    if (chapter == 8) model = serviceFrond(t, lane, phase, drift, aspect, light, grain);
-    else model = disciplineCrystals(t, lane, phase, drift, aspect, light);
+    float softness;
+    if (chapter == 8) model = serviceFrond(t, lane, phase, drift, aspect, light, grain, softness);
+    else model = disciplineCrystals(t, lane, phase, drift, aspect, light, softness);
     point = vec2(0.5 + uLocaleLayer.x * (model.x - 0.5), model.y);
     depth = model.z;
-    blur = (0.00055 + abs(depth - 0.04) * 0.014) * height;
+    blur = (0.00055 + abs(depth - 0.04) * 0.014 + softness) * height;
   }
 
   if (chapter == 6) {
@@ -547,5 +577,7 @@ void main() {
   float warmth = variation * 0.33 * (1.0 - uComposition[0] - vLiquidPalette);
   vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), warmth);
   vTone = mix(sceneTone * (1.0 - flaskWeight) + glassTone, markTone, markWeight);
-  gl_Position = vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
+  // Fully sleeping grains and the unbuilt shaft need no fragment work.
+  gl_Position = opacity < 0.0001 ? vec4(2.0, 2.0, 0.0, 1.0)
+    : vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
 }

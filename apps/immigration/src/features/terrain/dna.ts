@@ -1,19 +1,12 @@
 import vertexSource from './shaders/dna.vert.glsl';
 import fragmentSource from './shaders/dna.frag.glsl';
 import { contactAtlasWidth, createContactAtlas } from './contact-particles';
+import type { ParticleMotion } from './particle-motion';
 import { sectionScenes } from '../landing/sections';
 import { createProgram } from './webgl-program';
 
 type Pointer = { x: number; y: number };
 type Hover = Pointer & { strength: number };
-
-export type ParticleOrientation = {
-  angle: number;
-  ltrGrowth: number;
-  rtlGrowth: number;
-  ltrDeparture: number;
-  rtlDeparture: number;
-};
 
 const visibleJoins = 18;
 const overhangJoins = 8;
@@ -101,7 +94,7 @@ export function createDna(gl: WebGL2RenderingContext) {
       labAreas: Float32Array,
       contactArea: Float32Array,
       tone: Float32Array,
-      orientation: ParticleOrientation,
+      orientation: ParticleMotion,
     ) {
       gl.useProgram(program);
       gl.uniform2f(resolution, width, height);
@@ -119,22 +112,27 @@ export function createDna(gl: WebGL2RenderingContext) {
       // the dense strands and also lets bokeh overlap without depth sorting.
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
-      const rtl = Math.min(1, Math.max(0, orientation.angle / Math.PI));
+      const rtl = orientation.turn.value;
       const growsInPlace =
         (weights[sectionScenes.services] ?? 0) > 0.0001 ||
         (weights[sectionScenes.disciplines] ?? 0) > 0.0001;
       if (growsInPlace) {
         // Only a language switch in these two scenes needs both silhouettes.
         // Shared formations keep their total brightness during a section change.
-        if (rtl < 1)
+        if (rtl < 1 || orientation.ltr.release < 1)
           drawLayer(
             1,
-            orientation.ltrGrowth,
-            orientation.ltrDeparture,
+            orientation.ltr.growth.value,
+            orientation.ltr.release,
             1 - rtl,
           );
-        if (rtl > 0)
-          drawLayer(-1, orientation.rtlGrowth, orientation.rtlDeparture, rtl);
+        if (rtl > 0 || orientation.rtl.release < 1)
+          drawLayer(
+            -1,
+            orientation.rtl.growth.value,
+            orientation.rtl.release,
+            rtl,
+          );
       } else {
         drawLayer(1, 1, 0, 1);
       }
