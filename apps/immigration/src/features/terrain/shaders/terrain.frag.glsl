@@ -4,6 +4,7 @@ precision highp float;
 uniform vec2 uResolution;
 uniform vec2 uPointer;
 uniform float uTime;
+uniform float uRouteDepth;
 uniform float uLocaleTurn;
 uniform vec3 uAtmosphere;
 uniform float uWaveEnergy;
@@ -22,7 +23,8 @@ void main() {
   float t = 0.25 * uTime;
   float facing = cos(uLocaleTurn);
   float mirrored = 0.5 - 0.5 * facing;
-  float horizon = 0.74;
+  float horizon = mix(0.74, 0.68, uRouteDepth);
+  p /= 1.0 + 0.11 * uRouteDepth;
   float slope = max(horizon - uv.y, 0.032);
   vec2 terrain = vec2((p.x - 0.23 * facing) * 2.2 / (slope + 0.42), 0.8 / (slope + 0.12));
   terrain.x += 1.2 + uPointer.x * 0.20;

@@ -4,6 +4,7 @@ precision highp int;
 
 uniform vec2 uResolution;
 uniform float uTime;
+uniform float uRouteDepth;
 uniform float uLocaleTurn;
 // Facing, incoming growth, outgoing breakup/fade, share of the common field.
 uniform vec4 uLocaleLayer;
@@ -562,6 +563,14 @@ void main() {
   }
 
   opacity *= mix(0.34, 0.97, random(seed ^ 0x4413u));
+  // The near dust crosses the focal plane before the distant grains.
+  // Anchored forms land exactly on their DOM targets at either end.
+  float passage = sin(3.14159265 * uRouteDepth);
+  vec2 focus = vec2(0.5 + 0.1 * cos(uLocaleTurn), 0.53) * uResolution;
+  float parallax = mix(0.055, 0.23, variation * variation);
+  shape.xy += (shape.xy - focus) * passage * parallax;
+  shape.w += passage * parallax * uResolution.y * 0.028;
+  opacity *= 1.0 - 0.18 * uRouteDepth;
 
   vec2 cursor = (uHover.xy * 0.5 + 0.5) * uResolution;
   vec2 distanceToCursor = (shape.xy - cursor) / (uResolution.y * 0.083);

@@ -1,10 +1,11 @@
 'use client';
+import { InnerPage } from '../terrain/terrain';
 import type { SystemHealth } from '@faraz/contracts';
 import { useLocale } from '../i18n/locale-provider';
 export function StatusContent({ health }: { health: SystemHealth | null }) {
   const { locale, t } = useLocale();
   return (
-    <main id="main-content" className="status-page" tabIndex={-1}>
+    <InnerPage id="main-content" className="status-page" tabIndex={-1}>
       <h1>{t('وضعیت سرویس')}</h1>
       <p>
         <span className="status-dot" data-online={Boolean(health)} />
@@ -19,6 +20,6 @@ export function StatusContent({ health }: { health: SystemHealth | null }) {
           }).format(new Date(health.checkedAt))}
         </time>
       )}
-    </main>
+    </InnerPage>
   );
 }

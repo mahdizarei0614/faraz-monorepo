@@ -1,10 +1,11 @@
 'use client';
+import { InnerPage } from '../features/terrain/terrain';
 import Link from 'next/link';
 import { useLocale } from '../features/i18n/locale-provider';
 export default function NotFound() {
   const { t, locale } = useLocale();
   return (
-    <main id="main-content" className="site-page">
+    <InnerPage id="main-content" className="site-page">
       <p className="eyebrow">
         {(404).toLocaleString(locale, { useGrouping: false })}
       </p>
@@ -19,6 +20,6 @@ export default function NotFound() {
       <Link href="/" className="pill-button pill-primary">
         {t('بازگشت به صفحه اصلی')}
       </Link>
-    </main>
+    </InnerPage>
   );
 }

@@ -48,6 +48,7 @@ html {
   scroll-padding-top: var(--nav-height);
 }
 body {
+  isolation: isolate;
   margin: 0;
 }
 a {

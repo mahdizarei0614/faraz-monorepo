@@ -1,4 +1,5 @@
 'use client';
+import { InnerPage } from '../terrain/terrain';
 import type { BlogPost, BlogPostSummary } from '@faraz/contracts';
 import Link from 'next/link';
 import { useLocale } from '../i18n/locale-provider';
@@ -66,7 +67,7 @@ export function KnowledgeContent({
 export function ArticleContent({ post }: { post: BlogPost }) {
   const { locale, t } = useLocale();
   return (
-    <main id="main-content" className="blog-page blog-reading">
+    <InnerPage scene={5} id="main-content" className="blog-page blog-reading">
       <div className="page-return-row">
         <HomepageReturnLink />
         <Link href="/blog" className="pill-button pill-secondary">
@@ -102,6 +103,6 @@ export function ArticleContent({ post }: { post: BlogPost }) {
           ))}
         </div>
       </article>
-    </main>
+    </InnerPage>
   );
 }

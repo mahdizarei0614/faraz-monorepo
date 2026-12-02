@@ -2,8 +2,8 @@
 
 import { gsap } from 'gsap';
 import { usePathname } from 'next/navigation';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Terrain } from '../terrain/terrain';
+import { useLayoutEffect, useRef, ViewTransition, type ReactNode } from 'react';
+import { useTerrainScene } from '../terrain/terrain';
 import {
   sceneTransitionDuration,
   sectionChangeEvent,
@@ -27,9 +27,7 @@ const touchPageGutter = 20;
 export function LandingTour({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const tour = useRef<HTMLElement>(null);
-  // The fragment is available only in the browser. Wait for the first
-  // chapter selection before mounting a particle canvas.
-  const [scene, setScene] = useState<number | null>(null);
+  const selectScene = useTerrainScene();
 
   useLayoutEffect(() => {
     if (pathname !== '/') return;
@@ -72,10 +70,12 @@ export function LandingTour({ children }: { children: ReactNode }) {
         section.toggleAttribute('data-leaving', section === previous);
       }
       root!.dataset.activeSection = chapter.id;
-      setScene(sections[index]?.visualScene ?? 0);
+      const returning = selectScene(root!, sections[index]!.visualScene);
       window.dispatchEvent(new Event(sectionChangeEvent));
       reveal?.revert();
-      if (reducedMotion.matches) return;
+      // The route transition reveals the whole restored chapter, already positioned.
+      if (returning) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (returning || reducedMotion.matches) return;
 
       const headings = chapter.querySelectorAll('h1, .section-heading h2');
       const lead = chapter.querySelectorAll(
@@ -337,8 +337,14 @@ export function LandingTour({ children }: { children: ReactNode }) {
 
     function followHistory() {
       if (location.pathname !== pagePath) return;
-      const index = location.hash ? indexFor(location.hash) : 0;
-      if (index >= 0) goTo(index, 'history');
+      // The App Router can retain a cached fragment and append the new
+      // destination. Resolve the requested chapter before the first draw.
+      const hash = location.hash.slice(location.hash.lastIndexOf('#'));
+      const index = hash ? indexFor(hash) : 0;
+      if (index >= 0 && hash !== location.hash) {
+        history.replaceState(null, '', hash);
+      }
+      if (index >= 0 || active < 0) goTo(Math.max(index, 0), 'history');
     }
 
     function applyMotionPreference() {
@@ -381,8 +387,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
     window.addEventListener(localeDidChange, afterLocale);
 
     documentRoot.dataset.tourPaging = 'true';
-    const initial = indexFor(location.hash);
-    goTo(initial >= 0 ? initial : 0, 'history');
+    followHistory();
 
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('keydown', handleKey);
@@ -421,12 +426,13 @@ export function LandingTour({ children }: { children: ReactNode }) {
       document.removeEventListener('click', handleLink, true);
       reducedMotion.removeEventListener('change', applyMotionPreference);
     };
-  }, [pathname]);
+  }, [pathname, selectScene]);
 
   return (
-    <main ref={tour} id="main-content" className="landing-tour" tabIndex={-1}>
-      <Terrain scene={scene} />
-      {children}
-    </main>
+    <ViewTransition name="faraz-tour" default="none" enter="auto" exit="auto">
+      <main ref={tour} id="main-content" className="landing-tour" tabIndex={-1}>
+        {children}
+      </main>
+    </ViewTransition>
   );
 }

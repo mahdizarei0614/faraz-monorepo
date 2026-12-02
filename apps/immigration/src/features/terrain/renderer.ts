@@ -70,6 +70,7 @@ const atmosphere = [
 
 export function createTerrainRenderer(
   canvas: HTMLCanvasElement,
+  initialPage: HTMLElement,
   initialScene: number,
   onRender: () => void,
 ) {
@@ -87,6 +88,7 @@ export function createTerrainRenderer(
 
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
+  const routeDepth = gl.getUniformLocation(program, 'uRouteDepth');
   const localeTurn = gl.getUniformLocation(program, 'uLocaleTurn');
   const pointerUniform = gl.getUniformLocation(program, 'uPointer');
   const lightUniform = gl.getUniformLocation(program, 'uAtmosphere');
@@ -98,19 +100,36 @@ export function createTerrainRenderer(
   const pointer = { x: 0, y: 0 };
   const target = { x: 0, y: 0 };
   const hover = { x: 0, y: 0, strength: 0 };
-  const tour = canvas.closest('.landing-tour');
-  const labRegions = [
-    tour?.querySelector('.pathway-scene'),
-    canvas.closest('main')?.querySelector('.opportunity-scene'),
-  ];
-  const contactAnchor = canvas
-    .closest('main')
-    ?.querySelector('.contact-emblem');
-  const contactArea = new Float32Array(3);
-  const labAreas = new Float32Array(8);
-  const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
+  let page = initialPage;
+  function findAnchors(root: HTMLElement) {
+    return {
+      labs: [
+        root.querySelector('.pathway-scene'),
+        root.querySelector('.opportunity-scene'),
+      ],
+      contact: root.querySelector('.contact-emblem'),
+      spheres: Array.from(
+        root.querySelectorAll('.faq-sphere, .roadmap-grid .reading-panel'),
+      ),
+    };
+  }
+  let anchors = findAnchors(page);
+  // Snapshot normalized coordinates so a route can be reversed mid-flight.
+  const geometry = new Float32Array(27);
+  const contactArea = geometry.subarray(0, 3);
+  const labAreas = geometry.subarray(3, 11);
+  const faqSpheres = geometry.subarray(11);
+  const fromGeometry = geometry.slice();
+  const drawn = geometry.slice();
+  const drawnContact = drawn.subarray(0, 3);
+  const drawnLabs = drawn.subarray(3, 11);
+  const drawnSpheres = drawn.subarray(11);
   const faqExpansion = [0, 0, 0, 0];
-  const faqSpheres = new Float32Array(16);
+  const camera = {
+    depth: Number(!page.matches('.landing-tour')),
+    anchorMix: 1,
+  };
+  let travel: gsap.core.Tween | undefined;
   const orientation = new ParticleMotion(
     document.documentElement.dir === 'rtl',
   );
@@ -134,9 +153,16 @@ export function createTerrainRenderer(
     weights.splice(0, weights.length, ...sceneWeights());
   }
 
+  function settleCamera() {
+    travel?.kill();
+    camera.anchorMix = 1;
+    camera.depth = Number(!page.matches('.landing-tour'));
+  }
+
   function restorePage(event: PageTransitionEvent) {
     if (!event.persisted) return;
     // The browser may have frozen this canvas halfway through a page turn.
+    settleCamera();
     settleScene();
     requestFrame();
   }
@@ -148,7 +174,7 @@ export function createTerrainRenderer(
   function updateFaqExpansion() {
     faqTween?.kill();
     const destination = faqExpansion.map((_, index) =>
-      Number(faqButtons[index]?.getAttribute('aria-expanded') === 'true'),
+      Number(anchors.spheres[index]?.getAttribute('aria-expanded') === 'true'),
     );
     if (playing) {
       faqTween = gsap.to(faqExpansion, {
@@ -174,8 +200,12 @@ export function createTerrainRenderer(
   }
 
   function measureLabArea(index: number) {
-    const labRegion = labRegions[index];
-    if (!labRegion) return;
+    const labRegion = anchors.labs[index];
+    if (!labRegion) {
+      if (index === 0 && scene === sectionScenes.pathways)
+        labAreas.set([0.06, 0.23, 0.88, 0.6], 0);
+      return;
+    }
     const bounds = canvas.getBoundingClientRect();
     const rect = labRegion.getBoundingClientRect();
     const offset = index * 4;
@@ -187,7 +217,7 @@ export function createTerrainRenderer(
 
   function measureFaqSpheres() {
     const bounds = canvas.getBoundingClientRect();
-    faqButtons.forEach((button, index) => {
+    anchors.spheres.forEach((button, index) => {
       const rect = button.getBoundingClientRect();
       const offset = index * 4;
       faqSpheres[offset] =
@@ -265,6 +295,7 @@ export function createTerrainRenderer(
     gl.uniform2f(pointerUniform, pointer.x * energy, pointer.y * energy);
     gl.uniform1f(time, waveTime);
     gl.uniform1f(localeTurn, orientation.angle);
+    gl.uniform1f(routeDepth, camera.depth);
     gl.uniform3f(lightUniform, red, green, blue);
     gl.uniform1f(energyUniform, energy);
     gl.uniform3fv(toneUniform, tone);
@@ -272,14 +303,18 @@ export function createTerrainRenderer(
     if ((weights[1] ?? 0) > 0.0001) measureLabArea(0);
     if ((weights[3] ?? 0) > 0.0001) measureLabArea(1);
     if ((weights[4] ?? 0) > 0.0001) measureFaqSpheres();
-    if (contactAnchor && (weights[sectionScenes.contact] ?? 0) > 0.0001) {
-      const rect = contactAnchor.getBoundingClientRect();
+    if (anchors.contact && (weights[sectionScenes.contact] ?? 0) > 0.0001) {
+      const rect = anchors.contact.getBoundingClientRect();
       const bounds = canvas.getBoundingClientRect();
       contactArea[0] =
         (rect.left + rect.width / 2 - bounds.left) / bounds.width;
       contactArea[1] =
         1 - (rect.top + rect.height / 2 - bounds.top) / bounds.height;
       contactArea[2] = Math.min(rect.width, rect.height) / bounds.height;
+    }
+    for (let i = 0; i < geometry.length; i++) {
+      drawn[i] =
+        fromGeometry[i]! + (geometry[i]! - fromGeometry[i]!) * camera.anchorMix;
     }
     dna.draw(
       canvas.width,
@@ -288,11 +323,12 @@ export function createTerrainRenderer(
       pointer,
       hover,
       weights,
-      faqSpheres,
-      labAreas,
-      contactArea,
+      drawnSpheres,
+      drawnLabs,
+      drawnContact,
       tone,
       orientation,
+      camera.depth,
     );
     canvas.dataset.dnaTurn = orientation.angle.toFixed(4);
     if (firstFrame) {
@@ -329,11 +365,13 @@ export function createTerrainRenderer(
     if (document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
+      travel?.pause();
       morph?.pause();
       faqTween?.pause();
       return;
     }
     if (playing) {
+      travel?.resume();
       morph?.resume();
       faqTween?.resume();
     }
@@ -341,11 +379,17 @@ export function createTerrainRenderer(
   }
 
   const resize = new ResizeObserver(requestFrame);
-  resize.observe(canvas);
-  if (contactAnchor) resize.observe(contactAnchor);
-  labRegions.forEach((region) => {
-    if (region) resize.observe(region);
-  });
+  function observeAnchors() {
+    resize.disconnect();
+    resize.observe(canvas);
+    for (const element of [
+      ...anchors.labs,
+      ...anchors.spheres,
+      anchors.contact,
+    ])
+      if (element) resize.observe(element);
+  }
+  observeAnchors();
   window.addEventListener('pageshow', restorePage);
   window.addEventListener('pointermove', movePointer, { passive: true });
   window.addEventListener('scroll', trackAnchoredScenes, {
@@ -362,7 +406,30 @@ export function createTerrainRenderer(
       orientation.setDirection(rtl, animate && playing);
       requestFrame();
     },
-    setScene(next: number) {
+    setPage(nextPage: HTMLElement, next: number) {
+      if (nextPage !== page) {
+        page = nextPage;
+        anchors = findAnchors(page);
+        observeAnchors();
+        updateFaqExpansion();
+        fromGeometry.set(drawn);
+        travel?.kill();
+        const depth = Number(!page.matches('.landing-tour'));
+        if (playing && !firstFrame) {
+          camera.anchorMix = 0;
+          travel = gsap.to(camera, {
+            depth,
+            anchorMix: 1,
+            duration: 0.94,
+            ease: 'power2.inOut',
+            paused: document.hidden,
+          });
+        } else {
+          camera.depth = depth;
+          camera.anchorMix = 1;
+        }
+        requestFrame();
+      }
       if (next === scene || !atmosphere[next]) return;
       scene = next;
       morph?.kill();
@@ -380,9 +447,11 @@ export function createTerrainRenderer(
       requestFrame();
     },
     setPlaying(value: boolean) {
+      if (value === playing) return;
       playing = value;
       previous = undefined;
       if (!value) {
+        settleCamera();
         settleScene();
         resetPointer();
         hover.strength = 0;
@@ -391,6 +460,7 @@ export function createTerrainRenderer(
       requestFrame();
     },
     dispose() {
+      travel?.kill();
       resize.disconnect();
       window.removeEventListener('pageshow', restorePage);
       window.removeEventListener('pointermove', movePointer);

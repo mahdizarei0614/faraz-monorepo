@@ -24,6 +24,7 @@ export function createDna(gl: WebGL2RenderingContext) {
   const program = createProgram(gl, vertexSource, fragmentSource);
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
+  const routeDepth = gl.getUniformLocation(program, 'uRouteDepth');
   const localeTurn = gl.getUniformLocation(program, 'uLocaleTurn');
   const localeLayer = gl.getUniformLocation(program, 'uLocaleLayer');
   const camera = gl.getUniformLocation(program, 'uCamera');
@@ -95,10 +96,12 @@ export function createDna(gl: WebGL2RenderingContext) {
       contactArea: Float32Array,
       tone: Float32Array,
       orientation: ParticleMotion,
+      depth: number,
     ) {
       gl.useProgram(program);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(time, elapsed);
+      gl.uniform1f(routeDepth, depth);
       gl.uniform1f(localeTurn, orientation.angle);
       gl.uniform2f(camera, orbit.x, orbit.y);
       gl.uniform3f(pointer, hover.x, hover.y, hover.strength);

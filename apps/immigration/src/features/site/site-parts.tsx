@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { sectionScenes } from '../landing/sections';
-import { Terrain } from '../terrain/terrain';
+import { InnerPage } from '../terrain/terrain';
 import { ContactForm } from '../landing/contact-form';
 import { HomepageReturnLink } from '../../components/homepage-return-link';
 import '../landing/landing.css';
@@ -35,8 +35,7 @@ export function SitePage({
 }) {
   const { t, content: c } = useLocale();
   return (
-    <main id="main-content" className="site-page">
-      <Terrain scene={scene} />
+    <InnerPage scene={scene} id="main-content" className="site-page">
       {scene === sectionScenes.opportunities && (
         <div
           className="opportunity-scene"
@@ -66,7 +65,7 @@ export function SitePage({
         )}
       </header>
       {children}
-    </main>
+    </InnerPage>
   );
 }
 export function ServiceGrid() {

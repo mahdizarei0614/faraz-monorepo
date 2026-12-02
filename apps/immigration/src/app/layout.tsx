@@ -9,6 +9,8 @@ import '../features/landing/landing.css';
 import '../features/site/site.css';
 import '../features/i18n/locale.css';
 import './mobile.css';
+import './page-motion.css';
+import { TerrainProvider } from '../features/terrain/terrain';
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const c = catalogues[locale];
@@ -28,7 +30,9 @@ export default async function RootLayout({
     <html lang={locale} dir={directionFor(locale)}>
       <body>
         <LocaleProvider initialLocale={locale}>
-          <SiteChrome>{children}</SiteChrome>
+          <TerrainProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </TerrainProvider>
         </LocaleProvider>
       </body>
     </html>

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
@@ -23,6 +24,7 @@ export function SiteNavigation() {
   const { locale, t } = useLocale();
   const pathname = usePathname();
   const onHome = pathname === '/';
+  const NavLink = onHome ? 'a' : Link;
   const active = useSyncExternalStore(
     subscribeToSection,
     currentSection,
@@ -86,7 +88,7 @@ export function SiteNavigation() {
                 key={id}
                 className={id === 'overview' ? 'nav-home' : undefined}
               >
-                <a
+                <NavLink
                   href={`${onHome ? '' : '/'}#${id}`}
                   aria-current={
                     onHome && active === id ? 'location' : undefined
@@ -94,7 +96,7 @@ export function SiteNavigation() {
                   onClick={() => setOpen(false)}
                 >
                   {label}
-                </a>
+                </NavLink>
               </li>
             );
           },

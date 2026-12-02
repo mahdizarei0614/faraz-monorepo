@@ -566,7 +566,7 @@ html[data-tour-paging='true']
     scale 0.55s;
 }
 
-.landing-tour:has(.terrain-canvas[data-ready='true']) .faq-sphere-fallback {
+body:has(.terrain-canvas[data-ready='true']) .faq-sphere-fallback {
   opacity: 0;
 }
 
