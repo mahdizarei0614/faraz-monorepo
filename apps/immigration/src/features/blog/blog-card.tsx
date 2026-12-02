@@ -43,33 +43,33 @@ export function BlogCard({
 }) {
   const { locale, t } = useLocale();
   return (
-    <article className="blog-card">
-      <Link
-        href={`/blog/${post.slug}`}
-        tabIndex={tabIndex}
-        draggable={false}
-        prefetch={false}
-      >
-        <BlogCover image={post.cover} offset={offset} />
-        <div className="blog-card-copy">
-          {(post.category || post.reviewedAt) && (
-            <div className="article-meta">
-              {post.category && <span>{t(post.category)}</span>}
-              {post.reviewedAt && (
-                <time dateTime={post.reviewedAt}>
-                  {t('بازبینی:')}{' '}
-                  {new Date(post.reviewedAt + 'T12:00:00Z').toLocaleDateString(
-                    locale,
-                    { timeZone: 'UTC' },
-                  )}
-                </time>
-              )}
-            </div>
-          )}
-          <h3 title={t(post.title)}>{t(post.title)}</h3>
-          <p>{t(post.description)}</p>
-        </div>
-      </Link>
-    </article>
+    <Link
+      className="blog-card"
+      aria-label={t(post.title)}
+      href={`/blog/${post.slug}`}
+      tabIndex={tabIndex}
+      draggable={false}
+      prefetch={false}
+    >
+      <BlogCover image={post.cover} offset={offset} />
+      <div className="blog-card-copy">
+        {(post.category || post.reviewedAt) && (
+          <div className="article-meta">
+            {post.category && <span>{t(post.category)}</span>}
+            {post.reviewedAt && (
+              <time dateTime={post.reviewedAt}>
+                {t('بازبینی:')}{' '}
+                {new Date(post.reviewedAt + 'T12:00:00Z').toLocaleDateString(
+                  locale,
+                  { timeZone: 'UTC' },
+                )}
+              </time>
+            )}
+          </div>
+        )}
+        <h3 title={t(post.title)}>{t(post.title)}</h3>
+        <p>{t(post.description)}</p>
+      </div>
+    </Link>
   );
 }

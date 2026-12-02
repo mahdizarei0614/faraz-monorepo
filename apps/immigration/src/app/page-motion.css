@@ -1,58 +1,77 @@
-/* Capture the route content. The header and the live WebGL canvas stay in place. */
-:root {
-  view-transition-name: none;
-}
-
+/* Only the outgoing page is captured. GSAP reveals the interactive destination. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-group(faraz-detail),
-::view-transition-group(faraz-tour) {
+[data-route-piece='title'] {
+  view-transition-class: route-title;
+}
+[data-route-piece='copy'] {
+  view-transition-class: route-copy;
+}
+[data-route-piece='panel'] {
+  view-transition-class: route-panel;
+}
+
+::view-transition-group(.route-surface),
+::view-transition-group(.route-title),
+::view-transition-group(.route-copy),
+::view-transition-group(.route-panel) {
   animation: none;
+  pointer-events: none;
 }
 
-::view-transition-old(faraz-tour),
-::view-transition-new(faraz-tour),
-::view-transition-old(faraz-detail),
-::view-transition-new(faraz-detail) {
-  mix-blend-mode: normal;
-  transform-origin: 50% min(42svh, 42%);
+::view-transition-old(.route-surface) {
+  animation: route-surface-out 300ms ease-in both;
 }
 
-::view-transition-old(faraz-tour),
-::view-transition-new(faraz-tour) {
-  --route-offset: calc(-14px * var(--inline-direction));
-  --route-scale: 0.975;
-}
-
-::view-transition-old(faraz-detail),
-::view-transition-new(faraz-detail) {
-  --route-offset: calc(22px * var(--inline-direction));
-  --route-scale: 1.032;
-}
-
-::view-transition-old(faraz-tour),
-::view-transition-old(faraz-detail) {
-  animation: route-focus 340ms cubic-bezier(0.45, 0, 0.7, 0.4) reverse both;
-}
-
-::view-transition-new(faraz-tour),
-::view-transition-new(faraz-detail) {
-  animation: route-focus 610ms cubic-bezier(0.2, 0.7, 0.16, 1) both;
-}
-
-@keyframes route-focus {
-  from {
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateX(var(--route-offset)) scale(var(--route-scale));
-  }
+@keyframes route-surface-out {
   to {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
+    opacity: 0;
   }
+}
+
+::view-transition-old(.route-title),
+::view-transition-old(.route-copy),
+::view-transition-old(.route-panel) {
+  --route-travel: -16px;
+  --route-rise: -12px;
+  animation: route-piece-out 335ms cubic-bezier(0.44, 0, 0.7, 0.45) both;
+}
+
+::view-transition-old(.route-panel) {
+  animation-duration: 275ms;
+}
+
+@keyframes route-piece-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(
+      calc(
+        var(--route-travel) * var(--inline-direction) *
+          var(--route-direction, 1)
+      ),
+      calc(var(--route-rise) * var(--route-direction, 1))
+    );
+  }
+}
+:root:has(.landing-tour[data-active-section]) {
+  --route-direction: -1;
+}
+
+.route-exit-layer {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  z-index: 3;
+  pointer-events: none;
+  /* The shells use viewport coordinates. Each visual copy retains its source direction. */
+  direction: ltr;
+}
+.route-exit-piece {
+  position: absolute;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -60,5 +79,6 @@
   ::view-transition-new(*),
   ::view-transition-group(*) {
     animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

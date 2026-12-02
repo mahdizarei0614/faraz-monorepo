@@ -62,6 +62,7 @@
   --glass-fill: #0b152d2e;
   --glass-filter: blur(32px) saturate(155%);
   display: grid;
+  grid-template-rows: auto 1fr;
   min-inline-size: 0;
   overflow: hidden;
   border: 1px solid var(--glass-border);
@@ -79,11 +80,7 @@
   background: var(--glass-sheen), #304d752e;
 }
 
-.blog-card > a {
-  min-inline-size: 0;
-}
-
-.blog-card a:focus-visible {
+.blog-card:focus-visible {
   outline-offset: -4px;
   border-radius: inherit;
 }

@@ -27,7 +27,13 @@ export default async function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   const locale = await getRequestLocale();
   return (
-    <html lang={locale} dir={directionFor(locale)}>
+    // Explicitly opt the root out so React keeps the native snapshot viewport
+    // full-size in RTL as well as LTR. The terrain and header stay interactive.
+    <html
+      lang={locale}
+      dir={directionFor(locale)}
+      style={{ viewTransitionName: 'none' }}
+    >
       <body>
         <LocaleProvider initialLocale={locale}>
           <TerrainProvider>

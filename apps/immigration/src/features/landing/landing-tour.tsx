@@ -429,7 +429,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
   }, [pathname, selectScene]);
 
   return (
-    <ViewTransition name="faraz-tour" default="none" enter="auto" exit="auto">
+    <ViewTransition default="none" enter="none" exit="route-surface">
       <main ref={tour} id="main-content" className="landing-tour" tabIndex={-1}>
         {children}
       </main>

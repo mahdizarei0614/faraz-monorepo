@@ -6,7 +6,8 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ReactNode,
+  cloneElement,
+  type ReactElement,
   type CSSProperties,
   type PointerEvent,
 } from 'react';
@@ -39,7 +40,7 @@ export function ContentCarousel({
   cards,
   label,
 }: {
-  cards: ReactNode[];
+  cards: ReactElement<{ tabIndex?: number }>[];
   label: string;
 }) {
   const { locale, t } = useLocale();
@@ -262,14 +263,13 @@ export function ContentCarousel({
             if (!card) return null;
             const active =
               position >= view.start && position < view.start + onscreen;
+            // The track clips overflow. A slide crossing the viewport during a
+            // swipe can still receive a pointer click outside the final tab order.
+            const visible =
+              position >= view.start - 1 && position <= view.start + onscreen;
             return (
-              <div
-                key={position}
-                className="blog-slide"
-                aria-hidden={!active}
-                inert={!active}
-              >
-                {card}
+              <div key={position} className="blog-slide" aria-hidden={!visible}>
+                {cloneElement(card, { tabIndex: active ? 0 : -1 })}
               </div>
             );
           })}

@@ -11,7 +11,8 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
-import { gsap } from 'gsap';
+import { usePathname } from 'next/navigation';
+import { RouteMotion } from './route-motion';
 import { createTerrainRenderer } from './renderer';
 
 type Scene = { page: HTMLElement; scene: number | null };
@@ -26,39 +27,13 @@ export function useTerrainScene() {
 export function TerrainProvider({ children }: { children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const target = useRef<Scene | null>(null);
-  const historyDestination = useRef<string | null>(null);
-  const entrance = useRef<gsap.core.Tween | null>(null);
+  const motion = useRef<RouteMotion | null>(null);
   const synchronize = useRef<(() => void) | null>(null);
   const select = useCallback((page: HTMLElement, scene: number | null) => {
-    const changed = target.current !== null && target.current.page !== page;
+    motion.current ??= new RouteMotion();
+    const changed = motion.current.select(page);
     target.current = { page, scene };
     synchronize.current?.();
-    if (changed) {
-      entrance.current?.revert();
-      entrance.current = null;
-      // History traversal restores synchronously in the App Router. Give it
-      // the same directional entrance when React has no native snapshots.
-      const needsEntrance =
-        historyDestination.current === location.pathname ||
-        typeof document.startViewTransition !== 'function';
-      historyDestination.current = null;
-      if (
-        needsEntrance &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        const home = page.matches('.landing-tour');
-        const inlineDirection = document.documentElement.dir === 'rtl' ? -1 : 1;
-        entrance.current = gsap.from(page, {
-          x: (home ? -14 : 22) * inlineDirection,
-          scale: home ? 0.975 : 1.032,
-          opacity: 0,
-          transformOrigin: '50% 40vh',
-          duration: 0.61,
-          ease: 'power3.out',
-          clearProps: 'opacity,transform,transformOrigin',
-        });
-      }
-    }
     return changed;
   }, []);
 
@@ -69,17 +44,6 @@ export function TerrainProvider({ children }: { children: ReactNode }) {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     let renderer: ReturnType<typeof createTerrainRenderer>;
     let unavailable = false;
-    function trackTraversal() {
-      const current = target.current;
-      if (
-        current &&
-        current.page.matches('.landing-tour') !== (location.pathname === '/')
-      ) {
-        historyDestination.current = location.pathname;
-      } else {
-        historyDestination.current = null;
-      }
-    }
     function sync() {
       const current = target.current;
       if (!current || !surface || !backdrop) return;
@@ -119,7 +83,7 @@ export function TerrainProvider({ children }: { children: ReactNode }) {
       attributeFilter: ['dir'],
     });
     function changeMotion() {
-      if (media.matches) entrance.current?.progress(1);
+      if (media.matches) motion.current?.finish();
       sync();
       direction();
     }
@@ -137,7 +101,8 @@ export function TerrainProvider({ children }: { children: ReactNode }) {
       unavailable = false;
       sync();
     }
-    window.addEventListener('popstate', trackTraversal, true);
+    motion.current ??= new RouteMotion();
+    const detachMotion = motion.current.listen();
     synchronize.current = sync;
     sync();
     surface.addEventListener('webglcontextlost', lost);
@@ -145,8 +110,7 @@ export function TerrainProvider({ children }: { children: ReactNode }) {
     media.addEventListener('change', changeMotion);
     return () => {
       synchronize.current = null;
-      entrance.current?.revert();
-      window.removeEventListener('popstate', trackTraversal, true);
+      detachMotion();
       observer.disconnect();
       media.removeEventListener('change', changeMotion);
       surface.removeEventListener('webglcontextlost', lost);
@@ -171,11 +135,17 @@ export function InnerPage({
 }: ComponentPropsWithoutRef<'main'> & { scene?: number | null }) {
   const ref = useRef<HTMLElement>(null);
   const select = useTerrainScene();
+  const pathname = usePathname();
   useLayoutEffect(() => {
     if (ref.current) select(ref.current, scene);
-  }, [select, scene]);
+  }, [select, scene, pathname]);
   return (
-    <ViewTransition name="faraz-detail" default="none" enter="auto" exit="auto">
+    <ViewTransition
+      key={pathname}
+      default="none"
+      enter="none"
+      exit="route-surface"
+    >
       <main {...props} ref={ref}>
         {children}
       </main>
