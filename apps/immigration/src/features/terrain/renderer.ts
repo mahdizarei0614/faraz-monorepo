@@ -70,6 +70,7 @@ const atmosphere = [
 
 export function createTerrainRenderer(
   canvas: HTMLCanvasElement,
+  initialScene: number,
   onRender: () => void,
 ) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
@@ -92,7 +93,8 @@ export function createTerrainRenderer(
   const energyUniform = gl.getUniformLocation(program, 'uWaveEnergy');
   const toneUniform = gl.getUniformLocation(program, 'uWaveTone');
   const tone = new Float32Array(3);
-  const weights = atmosphere.map((_, index) => Number(index === 0));
+  let scene = initialScene;
+  const weights = sceneWeights();
   const pointer = { x: 0, y: 0 };
   const target = { x: 0, y: 0 };
   const hover = { x: 0, y: 0, strength: 0 };
@@ -113,7 +115,6 @@ export function createTerrainRenderer(
     document.documentElement.dir === 'rtl',
   );
   let hoverTarget = 0;
-  let scene = 0;
   let morph: gsap.core.Tween | undefined;
   let faqTween: gsap.core.Tween | undefined;
   let frame = 0;
@@ -125,6 +126,19 @@ export function createTerrainRenderer(
 
   function sceneWeights() {
     return atmosphere.map((_, index) => Number(index === scene));
+  }
+
+  function settleScene() {
+    morph?.kill();
+    morph = undefined;
+    weights.splice(0, weights.length, ...sceneWeights());
+  }
+
+  function restorePage(event: PageTransitionEvent) {
+    if (!event.persisted) return;
+    // The browser may have frozen this canvas halfway through a page turn.
+    settleScene();
+    requestFrame();
   }
 
   function requestFrame() {
@@ -332,6 +346,7 @@ export function createTerrainRenderer(
   labRegions.forEach((region) => {
     if (region) resize.observe(region);
   });
+  window.addEventListener('pageshow', restorePage);
   window.addEventListener('pointermove', movePointer, { passive: true });
   window.addEventListener('scroll', trackAnchoredScenes, {
     passive: true,
@@ -368,9 +383,7 @@ export function createTerrainRenderer(
       playing = value;
       previous = undefined;
       if (!value) {
-        morph?.kill();
-        morph = undefined;
-        weights.splice(0, weights.length, ...sceneWeights());
+        settleScene();
         resetPointer();
         hover.strength = 0;
         updateFaqExpansion();
@@ -379,6 +392,7 @@ export function createTerrainRenderer(
     },
     dispose() {
       resize.disconnect();
+      window.removeEventListener('pageshow', restorePage);
       window.removeEventListener('pointermove', movePointer);
       window.removeEventListener('scroll', trackAnchoredScenes, true);
       window.removeEventListener(faqSphereChangeEvent, updateFaqExpansion);

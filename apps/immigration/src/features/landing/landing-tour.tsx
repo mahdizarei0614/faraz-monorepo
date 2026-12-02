@@ -27,7 +27,9 @@ const touchPageGutter = 20;
 export function LandingTour({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const tour = useRef<HTMLElement>(null);
-  const [scene, setScene] = useState(0);
+  // The fragment is available only in the browser. Wait for the first
+  // chapter selection before mounting a particle canvas.
+  const [scene, setScene] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     if (pathname !== '/') return;
@@ -70,7 +72,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
         section.toggleAttribute('data-leaving', section === previous);
       }
       root!.dataset.activeSection = chapter.id;
-      setScene(index);
+      setScene(sections[index]?.visualScene ?? 0);
       window.dispatchEvent(new Event(sectionChangeEvent));
       reveal?.revert();
       if (reducedMotion.matches) return;
@@ -423,7 +425,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
 
   return (
     <main ref={tour} id="main-content" className="landing-tour" tabIndex={-1}>
-      <Terrain scene={sections[scene]?.visualScene ?? 0} />
+      <Terrain scene={scene} />
       {children}
     </main>
   );

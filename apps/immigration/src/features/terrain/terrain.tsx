@@ -11,7 +11,19 @@ function subscribeToMotion(callback: () => void) {
   return () => media.removeEventListener('change', callback);
 }
 
-export function Terrain({ scene }: { scene: number }) {
+export function Terrain({ scene }: { scene: number | null }) {
+  return (
+    <div
+      className="terrain-backdrop"
+      data-scene={scene ?? undefined}
+      aria-hidden="true"
+    >
+      {scene !== null && <TerrainCanvas scene={scene} />}
+    </div>
+  );
+}
+
+function TerrainCanvas({ scene }: { scene: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof createTerrainRenderer>>(undefined);
   const reducedMotion = useSyncExternalStore(
@@ -31,8 +43,9 @@ export function Terrain({ scene }: { scene: number }) {
     function setup() {
       if (!canvas) return;
       try {
-        renderer.current = createTerrainRenderer(canvas, () => setReady(true));
-        renderer.current?.setScene(sceneRef.current);
+        renderer.current = createTerrainRenderer(canvas, sceneRef.current, () =>
+          setReady(true),
+        );
         renderer.current?.setPlaying(playingRef.current);
       } catch (error) {
         console.error('WebGL scene setup failed', error);
@@ -87,8 +100,6 @@ export function Terrain({ scene }: { scene: number }) {
   }, [reducedMotion]);
 
   return (
-    <div className="terrain-backdrop" data-scene={scene} aria-hidden="true">
-      <canvas ref={canvasRef} className="terrain-canvas" data-ready={ready} />
-    </div>
+    <canvas ref={canvasRef} className="terrain-canvas" data-ready={ready} />
   );
 }
