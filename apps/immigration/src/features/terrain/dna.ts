@@ -1,10 +1,19 @@
 import vertexSource from './shaders/dna.vert.glsl';
 import fragmentSource from './shaders/dna.frag.glsl';
 import { contactAtlasWidth, createContactAtlas } from './contact-particles';
+import { sectionScenes } from '../landing/sections';
 import { createProgram } from './webgl-program';
 
 type Pointer = { x: number; y: number };
 type Hover = Pointer & { strength: number };
+
+export type ParticleOrientation = {
+  angle: number;
+  ltrGrowth: number;
+  rtlGrowth: number;
+  ltrDeparture: number;
+  rtlDeparture: number;
+};
 
 const visibleJoins = 18;
 const overhangJoins = 8;
@@ -23,6 +32,7 @@ export function createDna(gl: WebGL2RenderingContext) {
   const resolution = gl.getUniformLocation(program, 'uResolution');
   const time = gl.getUniformLocation(program, 'uTime');
   const localeTurn = gl.getUniformLocation(program, 'uLocaleTurn');
+  const localeLayer = gl.getUniformLocation(program, 'uLocaleLayer');
   const camera = gl.getUniformLocation(program, 'uCamera');
   const pointer = gl.getUniformLocation(program, 'uHover');
   const composition = gl.getUniformLocation(program, 'uComposition[0]');
@@ -69,6 +79,16 @@ export function createDna(gl: WebGL2RenderingContext) {
     joinDensity,
   );
 
+  function drawLayer(
+    facing: number,
+    growth: number,
+    departure: number,
+    fieldWeight: number,
+  ) {
+    gl.uniform4f(localeLayer, facing, growth, departure, fieldWeight);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, particleCount);
+  }
+
   return {
     draw(
       width: number,
@@ -81,12 +101,12 @@ export function createDna(gl: WebGL2RenderingContext) {
       labAreas: Float32Array,
       contactArea: Float32Array,
       tone: Float32Array,
-      turn: number,
+      orientation: ParticleOrientation,
     ) {
       gl.useProgram(program);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(time, elapsed);
-      gl.uniform1f(localeTurn, turn);
+      gl.uniform1f(localeTurn, orientation.angle);
       gl.uniform2f(camera, orbit.x, orbit.y);
       gl.uniform3f(pointer, hover.x, hover.y, hover.strength);
       gl.uniform1fv(composition, weights);
@@ -99,7 +119,25 @@ export function createDna(gl: WebGL2RenderingContext) {
       // the dense strands and also lets bokeh overlap without depth sorting.
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, particleCount);
+      const rtl = Math.min(1, Math.max(0, orientation.angle / Math.PI));
+      const growsInPlace =
+        (weights[sectionScenes.services] ?? 0) > 0.0001 ||
+        (weights[sectionScenes.disciplines] ?? 0) > 0.0001;
+      if (growsInPlace) {
+        // Only a language switch in these two scenes needs both silhouettes.
+        // Shared formations keep their total brightness during a section change.
+        if (rtl < 1)
+          drawLayer(
+            1,
+            orientation.ltrGrowth,
+            orientation.ltrDeparture,
+            1 - rtl,
+          );
+        if (rtl > 0)
+          drawLayer(-1, orientation.rtlGrowth, orientation.rtlDeparture, rtl);
+      } else {
+        drawLayer(1, 1, 0, 1);
+      }
       gl.disable(gl.BLEND);
     },
     dispose() {

@@ -5,6 +5,8 @@ precision highp int;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform float uLocaleTurn;
+// Facing, incoming growth, outgoing breakup/fade, share of the common field.
+uniform vec4 uLocaleLayer;
 uniform vec2 uCamera;
 uniform vec3 uHover;
 uniform ivec4 uDensity;
@@ -101,6 +103,10 @@ vec4 helix(uint seed, float variation, vec2 drift) {
   float start = worldProgress(0.0, extension);
   float span = worldProgress(1.0, extension) - start;
   float progress = worldProgress(screenPosition, extension);
+  // Continue the winding past the near end. Only the lower overhang is
+  // extended, so the join spacing and the focus in the viewport stay intact.
+  float lowerTail = clamp(-screenPosition / extension, 0.0, 1.0);
+  progress -= (0.31 + 0.11 * smoothstep(1.0, 3.5, aspect)) * lowerTail * lowerTail;
   float winding = tau * 2.48 / span;
   float angle = 1.1 + (progress - start) * winding + uTime * 0.23;
   float radius = 0.64 * min(1.0, 0.55 + aspect * 0.4);
@@ -138,6 +144,9 @@ vec4 helix(uint seed, float variation, vec2 drift) {
   float depth = focalPoint.z + local.y * sin(pitch) + yawDepth * cos(pitch);
   vec2 position = focalPoint.xy + vec2(local.x * cos(yaw) + local.z * sin(yaw),
     local.y * cos(pitch) - yawDepth * sin(pitch));
+  // The extended near tail can pass behind the eye during the language turn.
+  // Project against the near plane so it cannot reappear inverted on screen.
+  depth = max(depth, 0.35);
   vec2 pixel = uResolution * 0.5 + position * lens / depth;
 
   // An inverse-distance circle of confusion puts both ends out of focus.
@@ -264,12 +273,28 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
 
 // A bowed fern with paired, tapered leaflets. The rim, midrib and scattered
 // interior grains follow the same growing tip as the individual leaves sway.
-vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect) {
+vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect, out float light, out float grain) {
   float fit = min(1.0, aspect * 1.35);
   int leaflet = gl_InstanceID % 25;
   bool stem = leaflet == 0;
   float side = leaflet % 2 == 0 ? -1.0 : 1.0;
   float joint = stem ? t : (floor(float(leaflet - 1) * 0.5) + 1.0) / 14.0;
+  float growth = uLocaleLayer.y;
+  // Each pair buds when the growing midrib reaches its joint. A short cluster
+  // of larger grains rides its leading edge and settles into the fine outline.
+  float front = clamp((growth - joint * 0.52) / (0.32 + joint * 0.14), 0.0, 1.0);
+  float bud = 0.0;
+  if (stem) {
+    light = smoothstep(0.0, 0.09, growth - t * 0.86);
+  } else {
+    light = (1.0 - smoothstep(front, front + 0.18, t)) * smoothstep(0.0, 0.12, front);
+    bud = (1.0 - smoothstep(0.015, 0.15, abs(t - front)))
+      * smoothstep(0.0, 0.14, front) * (1.0 - smoothstep(0.82, 1.0, front));
+    t = min(front, t);
+  }
+  light *= (1.0 - smoothstep(0.02 + lane * 0.16, 0.76 + lane * 0.24, uLocaleLayer.z))
+    * (1.0 + bud * 0.65);
+  grain = 1.0 + bud * 1.18;
   float sway = sin(uTime * 0.29 + joint * 2.2);
   vec3 p = vec3(0.22 - joint * 0.08 - joint * joint * 0.36 + sway * joint * 0.026,
     -0.15 + joint * 1.19, 0.045 * sin(joint * 4.2));
@@ -281,6 +306,8 @@ vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect) {
     p.y += length * (t * t * 0.78 + t * 0.16 + curl * rib * 0.14);
     p.z += length * t * (side * 0.25 + sway * 0.13) + curl * 0.026;
   }
+  float bubbleAngle = phase * tau + uTime * 1.3;
+  p.xy += bud * (0.007 + lane * 0.014) * vec2(cos(bubbleAngle), sin(bubbleAngle));
   p.xy += drift * vec2(0.007, 0.006);
   p.x = mix(0.62, 0.77, smoothstep(0.65, 1.6, aspect)) + p.x * fit / aspect;
   return p;
@@ -288,7 +315,7 @@ vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect) {
 
 // Three six-sided crystals grow from one base. Grains trace the facet seams
 // and shoulder edges, with a lighter dusting across the transparent faces.
-vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect) {
+vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect, out float light) {
   int crystal = gl_InstanceID % 3;
   float shard = float(crystal);
   float height = crystal == 0 ? 0.95 : (crystal == 1 ? 0.67 : 0.54);
@@ -300,12 +327,31 @@ vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspe
   vec2 next = vec2(cos(angle + tau / 6.0), sin(angle + tau / 6.0));
   bool shoulder = phase > 0.91;
   float level = shoulder ? 0.76 : t;
+  float growth = smoothstep(0.0, 1.0, clamp((uLocaleLayer.y - shard * 0.085)
+    / (0.81 + shard * 0.01), 0.0, 1.0));
   float across = shoulder ? t : (phase < 0.60 ? 0.0 : fract(lane * 6.0));
   float taper = min(1.0 - level, 0.24) / 0.24;
   vec2 facet = mix(corner, next, across) * radius * taper * (0.82 + 0.24 * level);
   float pitch = 0.37 + 0.07 * sin(shard + uTime * 0.13);
   vec2 sideView = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * vec2(level * height, facet.y);
-  vec2 profile = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * vec2(facet.x, sideView.x);
+  mat2 lean = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt));
+  vec2 profile = lean * vec2(facet.x * sqrt(growth), sideView.x * growth);
+  light = smoothstep(0.0, 0.12, growth);
+  if (uLocaleLayer.z > 0.0) {
+    // All grains of a facet fragment share a pivot and a trajectory, so the
+    // old crystal comes apart in recognizable pieces before the dust fades.
+    float slab = min(3.0, floor(level * 4.0));
+    uint piece = uint(crystal * 24) + uint(slab) * 6u + uint(floor(lane * 6.0));
+    float delay = random(piece ^ 0x7b2du);
+    float crack = smoothstep(delay * 0.20, 0.82 + delay * 0.16, uLocaleLayer.z);
+    float spin = (random(piece ^ 0xf53u) - 0.5) * 1.6 * crack;
+    vec2 pivot = lean * vec2(corner.x * radius * 0.65 * sqrt(growth),
+      (slab + 0.5) * 0.25 * height * growth * cos(pitch));
+    profile = pivot + mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * (profile - pivot);
+    profile += vec2(corner.x * (0.06 + delay * 0.15), 0.04 + delay * 0.10) * crack;
+    profile.y -= (0.13 + delay * 0.16) * crack * crack;
+    light *= 1.0 - smoothstep(0.28 + delay * 0.14, 1.0, uLocaleLayer.z);
+  }
   profile.x += crystal == 0 ? 0.0 : (crystal == 1 ? -0.077 : 0.065);
   profile += drift * 0.005;
   float fit = min(1.0, aspect * 1.45);
@@ -343,7 +389,7 @@ vec4 contactEmblem(vec4 samplePoint, float variation, vec2 drift, out vec3 tone,
   return vec4(pos, size, blur);
 }
 
-vec4 formation(int chapter, uint seed, vec2 drift) {
+vec4 formation(int chapter, uint seed, vec2 drift, out float light) {
   float t = random(seed ^ 0x4adu);
   float lane = random(seed ^ 0x715bu);
   float phase = random(seed ^ 0xc19u);
@@ -354,13 +400,21 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
   vec2 point;
   float blur;
 
+  float language = clamp(uLocaleTurn / (tau * 0.5), 0.0, 1.0);
+  float grain = 1.0;
+  light = 1.0;
+
   if (chapter == 2) {
     // Both ends are drawn beyond the viewport so the streams have no visible tips.
     float stream = floor(lane * 6.0) / 5.0;
     float x = mix(-0.18, 1.18, t);
-    float y = 0.06 + 0.83 * x
-      + sin(x * 7.5 + stream * 1.3 - uTime * 0.24) * 0.105
-      + (stream - 0.5) * 0.24;
+    // Match each grain to the opposite slope at its current screen column.
+    // The change travels along the streams with a small delay between ribbons.
+    float delay = 0.32 * clamp(x * 0.7 + stream * 0.3, 0.0, 1.0);
+    float bend = smoothstep(delay, delay + 0.68, language);
+    float y = 0.06 + 0.83 * mix(x, 1.0 - x, bend) + (stream - 0.5) * 0.24
+      + mix(sin(x * 7.5 + stream * 1.3 - uTime * 0.24),
+        sin((1.0 - x) * 7.5 + stream * 1.3 - uTime * 0.24), bend) * 0.105;
     point = vec2(x, y) + drift * vec2(0.030 / aspect, 0.033);
     blur = abs(stream - 0.46) * 0.024 * height;
   } else if (chapter == 4) {
@@ -381,7 +435,14 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
   } else if (chapter == 5) {
     float band = floor(lane * 5.0) / 4.0;
     float x = mix(-0.14, 1.14, t);
-    float y = 0.24 + band * 0.55 + sin(x * 4.5 - uTime * 0.14 + band * 2.5) * 0.09;
+    // Bend each band through its new wave phase without exchanging grains
+    // across the viewport. The crest briefly rises as the change passes.
+    float delay = 0.28 * clamp((1.0 - x) * 0.6 + band * 0.4, 0.0, 1.0);
+    float bend = smoothstep(delay, delay + 0.72, language);
+    float clock = band * 2.5 - uTime * 0.14;
+    float y = 0.24 + band * 0.55 + mix(sin(x * 4.5 + clock),
+      sin((1.0 - x) * 4.5 + clock), bend) * 0.09
+      + sin(bend * tau * 0.5) * sin(x * 5.2 + band * 2.7) * 0.055;
     point = vec2(x, y) + drift * vec2(0.027 / aspect, 0.026);
     blur = (0.004 + abs(band - 0.5) * 0.017) * height;
   } else if (chapter == 6) {
@@ -393,29 +454,33 @@ vec4 formation(int chapter, uint seed, vec2 drift) {
     float ring = floor(lane * 3.0);
     float radius = 0.36 + ring * 0.085;
     float angle = tau * t + uTime * (0.11 + ring * 0.024);
-    float tilt = -0.50 + ring * 0.46;
-    vec2 arc = vec2(cos(angle), 0.50 * sin(angle)) * radius;
+    float reshape = smoothstep(0.06 * ring, 0.88 + 0.06 * ring, language);
+    float tilt = mix(-0.50 + ring * 0.46, 0.50 - ring * 0.46, reshape);
+    float opening = 0.50 + 0.18 * sin(reshape * tau * 0.5);
+    vec2 arc = vec2(cos(angle), opening * sin(angle)) * radius;
     arc = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * arc;
-    point = vec2(0.58, 0.53) + (arc + drift * 0.018) / vec2(aspect, 1.0);
+    point = vec2(0.50, 0.53) + (arc + drift * 0.018) / vec2(aspect, 1.0);
     blur = (0.001 + 0.007 * (0.5 + 0.5 * sin(angle))) * height;
   } else {
-    vec3 model = chapter == 8 ? serviceFrond(t, lane, phase, drift, aspect)
-      : disciplineCrystals(t, lane, phase, drift, aspect);
-    point = model.xy;
+    vec3 model;
+    if (chapter == 8) model = serviceFrond(t, lane, phase, drift, aspect, light, grain);
+    else model = disciplineCrystals(t, lane, phase, drift, aspect, light);
+    point = vec2(0.5 + uLocaleLayer.x * (model.x - 0.5), model.y);
     depth = model.z;
     blur = (0.00055 + abs(depth - 0.04) * 0.014) * height;
   }
 
-  if (chapter != 4) {
+  if (chapter == 6) {
     // A seeded depth for every particle keeps the field volumetric while it
     // turns, rather than collapsing a mirrored 2D field into a vertical line.
     vec3 field = turnY(vec3((point.x - 0.5) * aspect, point.y - 0.5, depth), uLocaleTurn);
     point = vec2(0.5) + field.xy / vec2(aspect, 1.0);
     blur += abs(sin(uLocaleTurn)) * abs(field.z) * height * 0.006;
-    point += uCamera * (chapter == 6 ? 0.003 : 0.017) * mix(0.6, 1.2, phase);
   }
+  if (chapter != 4)
+    point += uCamera * (chapter == 6 ? 0.003 : 0.017) * mix(0.6, 1.2, phase);
   float size = max(0.60, height * mix(0.0011, 0.0031, phase * phase));
-  return vec4(point * uResolution, size, blur);
+  return vec4(point * uResolution, size * grain, blur);
 }
 
 void main() {
@@ -440,6 +505,7 @@ void main() {
     vec4 pose;
     float flaskLight = 1.0;
     float markLight = 1.0;
+    float formationLight = 1.0;
     vec4 mark = vec4(-1.0);
     if (chapter == 6 && uContactArea.z > 0.0) {
       int width = textureSize(uContactAtlas, 0).x;
@@ -453,7 +519,8 @@ void main() {
       pose = contactEmblem(mark, variation, drift, markTone, markLight);
       markWeight = weight;
     } else {
-      pose = chapter == 0 ? helix(seed, variation, drift) : formation(chapter, seed, drift);
+      if (chapter == 0) pose = helix(seed, variation, drift);
+      else pose = formation(chapter, seed, drift, formationLight);
     }
     shape += pose * weight;
     float calmVisibility = smoothstep(0.25, 0.85, random(seed ^ 0xe2b7u));
@@ -461,7 +528,7 @@ void main() {
       : presence;
     if (flask) shimmer = mix(0.53, 1.0, presence) * flaskLight;
     float light = mark.w >= 0.0 ? markLight * mix(0.35, 1.0, presence) : shimmer * strengths[chapter];
-    opacity += light * weight;
+    opacity += light * weight * (chapter == 8 || chapter == 9 ? formationLight : uLocaleLayer.w);
   }
 
   opacity *= mix(0.34, 0.97, random(seed ^ 0x4413u));

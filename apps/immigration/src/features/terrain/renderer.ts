@@ -4,7 +4,7 @@ import {
   sceneTransitionDuration,
   sectionScenes,
 } from '../landing/sections';
-import { createDna, flaskLiquids } from './dna';
+import { createDna, flaskLiquids, type ParticleOrientation } from './dna';
 import {
   localeTransitionDuration,
   localeTransitionEase,
@@ -112,8 +112,13 @@ export function createTerrainRenderer(
   const faqButtons = Array.from(tour?.querySelectorAll('.faq-sphere') ?? []);
   const faqExpansion = [0, 0, 0, 0];
   const faqSpheres = new Float32Array(16);
-  const orientation = {
-    angle: document.documentElement.dir === 'rtl' ? Math.PI : 0,
+  const startsRtl = document.documentElement.dir === 'rtl';
+  const orientation: ParticleOrientation = {
+    angle: startsRtl ? Math.PI : 0,
+    ltrGrowth: Number(!startsRtl),
+    rtlGrowth: Number(startsRtl),
+    ltrDeparture: Number(startsRtl),
+    rtlDeparture: Number(!startsRtl),
   };
   let orientationTween: gsap.core.Tween | undefined;
   let orientationTarget = orientation.angle;
@@ -282,7 +287,7 @@ export function createTerrainRenderer(
       labAreas,
       contactArea,
       tone,
-      orientation.angle,
+      orientation,
     );
     canvas.dataset.dnaTurn = orientation.angle.toFixed(4);
     if (firstFrame) {
@@ -349,16 +354,32 @@ export function createTerrainRenderer(
   return {
     setDirection(rtl: boolean, animate = true) {
       const next = rtl ? Math.PI : 0;
-      if (next === orientationTarget) return;
+      if (next === orientationTarget && (animate || orientation.angle === next))
+        return;
       orientationTarget = next;
       orientationTween?.kill();
+      const growth = rtl ? 'rtlGrowth' : 'ltrGrowth';
+      const departure = rtl ? 'rtlDeparture' : 'ltrDeparture';
+      const outgoing = rtl ? 'ltrDeparture' : 'rtlDeparture';
+      // Restart a fully vanished copy at its root. If the switch reverses
+      // mid-growth or mid-fracture, continue from the geometry on screen.
+      if (orientation[departure] === 1) {
+        orientation[growth] = 0;
+        orientation[departure] = 0;
+      }
+      const destination = {
+        angle: next,
+        [growth]: 1,
+        [departure]: 0,
+        [outgoing]: 1,
+      };
       if (!animate) {
-        orientation.angle = next;
+        Object.assign(orientation, destination);
         requestFrame();
         return;
       }
       orientationTween = gsap.to(orientation, {
-        angle: next,
+        ...destination,
         duration: localeTransitionDuration,
         ease: localeTransitionEase,
         onUpdate: requestFrame,
