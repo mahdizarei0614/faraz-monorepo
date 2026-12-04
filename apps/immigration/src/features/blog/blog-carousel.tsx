@@ -204,7 +204,7 @@ export function ContentCarousel({
       <div className="blog-grid">{cards}</div>
     ) : (
       <p className="blog-empty">
-        مقاله‌های تازه پس از انتشار اینجا نمایش داده می‌شوند.
+        {t('مقاله‌های تازه پس از انتشار اینجا نمایش داده می‌شوند.')}
       </p>
     );
   }

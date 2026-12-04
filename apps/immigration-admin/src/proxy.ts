@@ -1,14 +1,23 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { adminText, resolveAdminLocale } from './features/i18n/admin-words';
+
 export function proxy(request: NextRequest) {
+  const locale = resolveAdminLocale(
+    request.cookies.get('faraz-admin-locale')?.value,
+    request.headers.get('accept-language'),
+  );
   const password = process.env.BLOG_ADMIN_PASSWORD;
   if (!password) {
     if (!process.env.RAILWAY_ENVIRONMENT) return NextResponse.next();
-    return new NextResponse('Admin password is unavailable.', {
-      status: 503,
-      headers: { 'Cache-Control': 'no-store' },
-    });
+    return new NextResponse(
+      adminText(locale, 'Admin password is unavailable.'),
+      {
+        status: 503,
+        headers: { 'Cache-Control': 'no-store' },
+      },
+    );
   }
 
   const authorization = request.headers.get('authorization');
@@ -21,7 +30,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  return new NextResponse('Sign in to the blog editor.', {
+  return new NextResponse(adminText(locale, 'Sign in to Faraz Admin.'), {
     status: 401,
     headers: {
       'WWW-Authenticate': 'Basic realm="Faraz Blog", charset="UTF-8"',

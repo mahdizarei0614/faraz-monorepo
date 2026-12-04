@@ -30,8 +30,7 @@ export function RegionCards() {
           <div className="blog-card-copy">
             <h3>{region.title}</h3>
             <p>
-              {region.count.toLocaleString(locale)}{' '}
-              {locale === 'fa' ? 'کشور' : 'countries'}
+              {region.count.toLocaleString(locale)} {t('تعداد کشورها')}
             </p>
             <span className="card-cta">
               {c.knowledge.action} <span aria-hidden="true">↗</span>

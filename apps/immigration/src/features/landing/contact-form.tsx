@@ -98,7 +98,7 @@ export function ContactForm({
       </datalist>
       {opportunityTitle && (
         <p className="form-context">
-          {t('درخواست بررسی و اقدام')}: {t(opportunityTitle)}
+          {t('درخواست بررسی و اقدام')}: {opportunityTitle}
         </p>
       )}
       <fieldset disabled={busy} className="form-fields">
@@ -142,9 +142,9 @@ export function ContactForm({
             <input
               name="subject"
               maxLength={200}
-              defaultValue={t(
-                subject || (consultation ? 'درخواست مشاوره تخصصی' : ''),
-              )}
+              defaultValue={
+                subject || (consultation ? t('درخواست مشاوره تخصصی') : '')
+              }
               list={subjectId}
               required
             />

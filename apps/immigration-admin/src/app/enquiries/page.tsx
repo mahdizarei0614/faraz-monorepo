@@ -1,20 +1,31 @@
+import {
+  readAdminLocale,
+  adminWebsiteValues,
+} from '@/features/i18n/admin-locale.server';
 import { getEnquiries } from '@faraz/api-client';
-import { siteContent as c } from '@faraz/contracts';
+import { websiteContent } from '@faraz/contracts';
 import { connection } from 'next/server';
 import { AdminShell } from '@/components/admin-shell';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { adminBlogApi } from '@/features/posts/blog-api';
-export const metadata = { title: 'Enquiries' };
+export async function generateMetadata() {
+  const { t } = await readAdminLocale();
+  return { title: t('Enquiries') };
+}
 export default async function Page() {
+  const { t, locale } = await readAdminLocale();
   await connection();
+  const content = websiteContent(locale, await adminWebsiteValues());
   const entries = await getEnquiries(adminBlogApi()).catch(() => null);
   return (
     <AdminShell active="enquiries">
       <header className="mb-7">
-        <h1 className="text-4xl font-semibold">Enquiries</h1>
+        <h1 className="text-4xl font-semibold"> {t('Enquiries')} </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Contact messages and consultation requests saved by the website.
+          {t(
+            'Contact messages and consultation requests saved by the website.',
+          )}
         </p>
       </header>
       <div className="grid gap-5">
@@ -26,7 +37,9 @@ export default async function Page() {
                   {entry.subject}
                 </h2>
                 <Badge>
-                  {entry.kind === 'consultation' ? 'Consultation' : 'Contact'}
+                  {entry.kind === 'consultation'
+                    ? t('Consultation')
+                    : t('Contact')}
                 </Badge>
               </div>
               <p dir="auto" className="text-sm">
@@ -48,29 +61,33 @@ export default async function Page() {
                 {(
                   [
                     [
-                      'Service',
-                      c.services.find((s) => s.slug === entry.service)?.title,
-                    ],
-                    [
-                      'Discipline',
-                      c.disciplines.find((s) => s.slug === entry.discipline)
+                      t('Service'),
+                      content.services.find((s) => s.slug === entry.service)
                         ?.title,
                     ],
                     [
-                      'Country',
-                      c.countries.find((s) => s.slug === entry.country)?.title,
+                      t('Discipline'),
+                      content.disciplines.find(
+                        (s) => s.slug === entry.discipline,
+                      )?.title,
                     ],
                     [
-                      'Pathway',
-                      c.pathways.find((s) => s.slug === entry.pathway)?.title,
+                      t('Country'),
+                      content.countries.find((s) => s.slug === entry.country)
+                        ?.title,
                     ],
-                    ['Opportunity', entry.opportunityTitle],
+                    [
+                      t('Pathway'),
+                      content.pathways.find((s) => s.slug === entry.pathway)
+                        ?.title,
+                    ],
+                    [t('Opportunity'), entry.opportunityTitle],
                   ] as const
                 )
                   .filter(([, value]) => value)
                   .map(([label, value]) => (
                     <div key={label}>
-                      <dt>{label}</dt>
+                      <dt>{t(label)}</dt>
                       <dd className="mt-1" dir="auto">
                         {value}
                       </dd>
@@ -79,20 +96,23 @@ export default async function Page() {
               </dl>
               <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
                 <time dateTime={entry.createdAt}>
-                  {new Date(entry.createdAt).toLocaleString('en', {
+                  {new Date(entry.createdAt).toLocaleString(locale, {
                     timeZone: 'UTC',
                   })}{' '}
-                  UTC
+                  {t('UTC')}{' '}
                 </time>
-                <span>Reference: {entry.id}</span>
+                <span>
+                  {' '}
+                  {t('Reference:')} {entry.id}
+                </span>
               </div>
             </Card>
           ))
         ) : (
           <Card className="p-8 text-sm text-muted-foreground">
             {entries
-              ? 'No enquiries yet. New website requests appear here.'
-              : 'Could not load enquiries. Refresh to retry.'}
+              ? t('No enquiries yet. New website requests appear here.')
+              : t('Could not load enquiries. Refresh to retry.')}
           </Card>
         )}
       </div>

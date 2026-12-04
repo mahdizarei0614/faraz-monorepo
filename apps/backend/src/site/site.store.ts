@@ -10,6 +10,8 @@ import { mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  type ContentChange,
+  type ContentValues,
   enquirySchema,
   opportunitySchema,
   opportunityIsCurrent,
@@ -34,6 +36,7 @@ export class SiteStore implements OnModuleDestroy {
       CREATE TABLE IF NOT EXISTS site_opportunities (id TEXT PRIMARY KEY, revision INTEGER NOT NULL, updated_at TEXT NOT NULL, content TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS site_enquiries (id TEXT PRIMARY KEY, request_id TEXT UNIQUE NOT NULL, payload_hash TEXT NOT NULL, created_at TEXT NOT NULL, content TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS site_enquiry_date ON site_enquiries(created_at DESC);
+      CREATE TABLE IF NOT EXISTS website_content (field TEXT NOT NULL, locale TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(field,locale));
       CREATE TABLE IF NOT EXISTS site_seed_versions (version TEXT PRIMARY KEY);
     `);
     if (process.env.SITE_DEMO_OPPORTUNITIES === 'true')
@@ -67,6 +70,51 @@ export class SiteStore implements OnModuleDestroy {
       this.db.exec('ROLLBACK');
       throw error;
     }
+  }
+  content(): ContentValues {
+    const values: ContentValues = {};
+    for (const row of this.db
+      .prepare('SELECT field, locale, value FROM website_content')
+      .all()) {
+      (values[String(row.field)] ??= {})[row.locale === 'fa' ? 'fa' : 'en'] =
+        String(row.value);
+    }
+    return values;
+  }
+  publish(changes: ContentChange[]) {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const current = this.db.prepare(
+        'SELECT value FROM website_content WHERE field=? AND locale=?',
+      );
+      const put = this.db.prepare(
+        'INSERT INTO website_content VALUES(?,?,?) ON CONFLICT(field,locale) DO UPDATE SET value=excluded.value',
+      );
+      const remove = this.db.prepare(
+        'DELETE FROM website_content WHERE field=? AND locale=?',
+      );
+      for (const { id, locale, value, previous } of changes) {
+        const saved = current.get(id, locale)?.value ?? null;
+        if (saved === value) continue;
+        if (
+          id.startsWith('images/') &&
+          value?.startsWith('/blog/media/') &&
+          !this.db
+            .prepare('SELECT 1 FROM blog_images WHERE id=?')
+            .get(value.slice('/blog/media/'.length))
+        )
+          throw new BadRequestException('Image unavailable.');
+        if (saved !== previous)
+          throw new ConflictException('This field was edited elsewhere.');
+        if (value === null) remove.run(id, locale);
+        else put.run(id, locale, value);
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    return this.content();
   }
   onModuleDestroy() {
     this.db.close();

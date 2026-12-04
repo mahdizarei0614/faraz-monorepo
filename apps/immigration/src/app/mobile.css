@@ -9,6 +9,10 @@
     gap: 6px;
   }
 
+  .toolbar-glass {
+    block-size: 50px;
+  }
+
   .site-bar .brand {
     min-block-size: 46px;
     padding-inline: 5px 10px;
@@ -53,6 +57,7 @@
 
   .section-nav .section-links {
     inset-inline: var(--page-gutter);
+    inline-size: auto;
     inset-block-start: 100%;
     min-inline-size: 0;
     max-block-size: calc(100dvh - var(--nav-height) - 1rem);

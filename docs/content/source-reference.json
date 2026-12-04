@@ -580,9 +580,7 @@
       "id": "B015",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image1.png"
-      ],
+      "images": ["media/image1.png"],
       "style": null,
       "numbering": null
     },
@@ -706,9 +704,7 @@
       "id": "B024",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image2.png"
-      ],
+      "images": ["media/image2.png"],
       "style": null,
       "numbering": null
     },
@@ -1038,9 +1034,7 @@
       "id": "B033",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image3.png"
-      ],
+      "images": ["media/image3.png"],
       "style": null,
       "numbering": null
     },
@@ -1360,9 +1354,7 @@
       "id": "B044",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image4.png"
-      ],
+      "images": ["media/image4.png"],
       "style": null,
       "numbering": null
     },
@@ -1572,9 +1564,7 @@
       "id": "B060",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image5.png"
-      ],
+      "images": ["media/image5.png"],
       "style": null,
       "numbering": null
     },
@@ -1748,9 +1738,7 @@
       "id": "B069",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image6.jpg"
-      ],
+      "images": ["media/image6.jpg"],
       "style": null,
       "numbering": null
     },
@@ -1926,9 +1914,7 @@
       "id": "B080",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image7.png"
-      ],
+      "images": ["media/image7.png"],
       "style": null,
       "numbering": null
     },
@@ -2100,9 +2086,7 @@
       "id": "B095",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image8.jpg"
-      ],
+      "images": ["media/image8.jpg"],
       "style": null,
       "numbering": null
     },
@@ -2294,9 +2278,7 @@
       "id": "B103",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image9.png"
-      ],
+      "images": ["media/image9.png"],
       "style": null,
       "numbering": null
     },
@@ -2376,9 +2358,7 @@
       "id": "B113",
       "kind": "paragraph",
       "text": "",
-      "images": [
-        "media/image10.png"
-      ],
+      "images": ["media/image10.png"],
       "style": null,
       "numbering": null
     },
@@ -2606,100 +2586,70 @@
       "name": "image1.png",
       "bytes": 1729834,
       "sha256": "339ac8f94fed876660c81507d99ca4fe1f742c5c18e61a05d546eb57d741d25d",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     },
     {
       "source": "word/media/image2.png",
       "name": "image2.png",
       "bytes": 1678084,
       "sha256": "4bb41d47d19c6be6ada176dc386024d07232c0817e50abaf1b8ebdfd6cabfa45",
-      "dimensions": [
-        1448,
-        1086
-      ]
+      "dimensions": [1448, 1086]
     },
     {
       "source": "word/media/image3.png",
       "name": "image3.png",
       "bytes": 1734231,
       "sha256": "d525cfe98898bc0756e2ca30b7dc6109a36cbf2bd0006d164fbbddf403ffcd60",
-      "dimensions": [
-        1536,
-        1024
-      ]
+      "dimensions": [1536, 1024]
     },
     {
       "source": "word/media/image4.png",
       "name": "image4.png",
       "bytes": 2035133,
       "sha256": "f15c3b6d6d2ac691eaf11ce37c7d79cc27926e3a0751b45019485dc64ef4b72b",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     },
     {
       "source": "word/media/image5.png",
       "name": "image5.png",
       "bytes": 1853184,
       "sha256": "f42c063605b98618b95125637a75236f1b451243636d988c4c6b195cca16deaa",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     },
     {
       "source": "word/media/image6.jpg",
       "name": "image6.jpg",
       "bytes": 99682,
       "sha256": "c30e9e54186a06db3b6d7be07473662dd4f657ccb44b2b91323cb8f95007ad89",
-      "dimensions": [
-        1280,
-        853
-      ]
+      "dimensions": [1280, 853]
     },
     {
       "source": "word/media/image7.png",
       "name": "image7.png",
       "bytes": 1755380,
       "sha256": "6eb1eaa92e477ec80ea1d86fe24cec9e48f7caa57877fd01757cacd4dade49bd",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     },
     {
       "source": "word/media/image8.jpg",
       "name": "image8.jpg",
       "bytes": 96327,
       "sha256": "95eec9dcc8ab67183b310de2e3e27b5378f64ca03cd4a9362ec5778c10e9d60e",
-      "dimensions": [
-        1280,
-        720
-      ]
+      "dimensions": [1280, 720]
     },
     {
       "source": "word/media/image9.png",
       "name": "image9.png",
       "bytes": 2155486,
       "sha256": "13859e7852bc70b3ffd4f5d24daee68076bd32803c22ab7bdba4a0579836233e",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     },
     {
       "source": "word/media/image10.png",
       "name": "image10.png",
       "bytes": 1665580,
       "sha256": "5c0ec09235959f416d441e9ff0a473f932126346507e0ec167c0d69ec72d6a3b",
-      "dimensions": [
-        1672,
-        941
-      ]
+      "dimensions": [1672, 941]
     }
   ],
   "relationships": {
@@ -3785,11 +3735,7 @@
       "description": "اولین و تنها مؤسسه مهاجرتی تخصصی ویژه آزمایشگاهیان و فعالان زیست‌علوم پایه",
       "primary": "مسیر من را بررسی کنید",
       "secondary": "نقشه راه چطور ساخته می‌شود؟",
-      "sourceRefs": [
-        "B017",
-        "B018",
-        "B019"
-      ]
+      "sourceRefs": ["B017", "B018", "B019"]
     },
     "services": [
       {
@@ -4030,17 +3976,9 @@
         "slug": "study",
         "title": "مهاجرت تحصیلی",
         "description": "ادامه تحصیل، پژوهش و اپلای متناسب با رشته و سوابق علمی شما.",
-        "tags": [
-          "رشته و دانشگاه",
-          "اپلای تحصیلی",
-          "تقویت رزومه"
-        ],
+        "tags": ["رشته و دانشگاه", "اپلای تحصیلی", "تقویت رزومه"],
         "imageDescription": "دریافت پذیرش تحصیلی و همراهی در مسیر مهاجرت برای ادامه تحصیل در خارج از کشور.",
-        "imageTags": [
-          "پذیرش دانشگاهی",
-          "ویزای تحصیلی",
-          "همراهی خانواده"
-        ],
+        "imageTags": ["پذیرش دانشگاهی", "ویزای تحصیلی", "همراهی خانواده"],
         "sourceRef": "B064.r2",
         "imageRef": "I05"
       },
@@ -4048,17 +3986,9 @@
         "slug": "work",
         "title": "مهاجرت کاری",
         "description": "بررسی فرصت‌های شغلی و الزامات مدرک و فعالیت حرفه‌ای در مقصد.",
-        "tags": [
-          "پوزیشن‌های کاری",
-          "معادل‌سازی",
-          "ثبت حرفه‌ای"
-        ],
+        "tags": ["پوزیشن‌های کاری", "معادل‌سازی", "ثبت حرفه‌ای"],
         "imageDescription": "ارزیابی شرایط شغلی، آماده‌سازی مدارک و همراهی در فرآیند دریافت ویزای کاری.",
-        "imageTags": [
-          "ارزیابی تخصصی",
-          "پیشنهاد شغلی",
-          "ویزای کاری"
-        ],
+        "imageTags": ["ارزیابی تخصصی", "پیشنهاد شغلی", "ویزای کاری"],
         "sourceRef": "B064.r3",
         "imageRef": "I05"
       },
@@ -4066,17 +3996,9 @@
         "slug": "portugal-laboratory",
         "title": "تأسیس آزمایشگاه بالینی در پرتغال",
         "description": "بررسی مسیر راه‌اندازی آزمایشگاه و الزامات تخصصی آن در پرتغال.",
-        "tags": [
-          "ساختار پروژه",
-          "الزامات حرفه‌ای",
-          "مجوز مرکز"
-        ],
+        "tags": ["ساختار پروژه", "الزامات حرفه‌ای", "مجوز مرکز"],
         "imageDescription": "مشاوره تخصصی، اخذ مجوزهای لازم و همراهی کامل برای راه‌اندازی آزمایشگاه در پرتغال.",
-        "imageTags": [
-          "مجوزهای قانونی",
-          "استقرار و تجهیز",
-          "همراهی اجرایی"
-        ],
+        "imageTags": ["مجوزهای قانونی", "استقرار و تجهیز", "همراهی اجرایی"],
         "sourceRef": "B064.r4",
         "imageRef": "I05"
       }
@@ -4102,9 +4024,7 @@
         "code": "GB",
         "slug": "united-kingdom",
         "title": "بریتانیا",
-        "aliases": [
-          "انگلستان"
-        ],
+        "aliases": ["انگلستان"],
         "region": "europe",
         "sourceRef": "B076 / I06"
       },

@@ -13,7 +13,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { enquiryInputSchema, opportunityInputSchema } from '@faraz/contracts';
+import {
+  contentChangesSchema,
+  enquiryInputSchema,
+  opportunityInputSchema,
+} from '@faraz/contracts';
 import { BlogAdminGuard } from '../blog/blog.controller';
 import { SiteStore } from './site.store';
 function validate<T>(schema: z.ZodType<T>, value: unknown) {
@@ -27,6 +31,9 @@ function validate<T>(schema: z.ZodType<T>, value: unknown) {
 @Controller('site')
 export class PublicSiteController {
   constructor(@Inject(SiteStore) private readonly store: SiteStore) {}
+  @Get('content') content() {
+    return this.store.content();
+  }
   @Get('opportunities') list() {
     return this.store.opportunities();
   }
@@ -41,6 +48,9 @@ export class PublicSiteController {
 @UseGuards(BlogAdminGuard)
 export class AdminSiteController {
   constructor(@Inject(SiteStore) private readonly store: SiteStore) {}
+  @Put('content') publish(@Body() body: unknown) {
+    return this.store.publish(validate(contentChangesSchema, body));
+  }
   @Get('opportunities') list() {
     return this.store.opportunities(true);
   }

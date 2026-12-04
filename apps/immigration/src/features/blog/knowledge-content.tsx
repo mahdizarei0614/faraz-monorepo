@@ -1,6 +1,10 @@
 'use client';
 import { InnerPage } from '../terrain/terrain';
-import type { BlogPost, BlogPostSummary } from '@faraz/contracts';
+import {
+  localizedPost,
+  type BlogPost,
+  type BlogPostSummary,
+} from '@faraz/contracts';
 import Link from 'next/link';
 import { useLocale } from '../i18n/locale-provider';
 import { dateFor } from '../i18n/messages';
@@ -64,13 +68,14 @@ export function KnowledgeContent({
     </SitePage>
   );
 }
-export function ArticleContent({ post }: { post: BlogPost }) {
-  const { locale, t } = useLocale();
+export function ArticleContent({ post: source }: { post: BlogPost }) {
+  const { locale, t, content: c } = useLocale();
+  const post = localizedPost(source, locale);
   return (
     <InnerPage scene={5} id="main-content" className="blog-page blog-reading">
       <div className="page-return-row">
         <HomepageReturnLink />
-        <Link href="/blog" className="pill-button pill-secondary">
+        <Link href={c.links.blog} className="pill-button pill-secondary">
           {t('بانک دانش')}{' '}
           <span className="return-arrow" aria-hidden="true">
             ↗
@@ -84,8 +89,8 @@ export function ArticleContent({ post }: { post: BlogPost }) {
               {dateFor(post.publishedAt, locale)}
             </time>
           )}
-          {post.category && <p className="eyebrow">{t(post.category)}</p>}
-          <h1>{t(post.title)}</h1>
+          {post.category && <p className="eyebrow">{post.category}</p>}
+          <h1>{post.title}</h1>
           {post.reviewedAt && (
             <p className="article-meta">
               {t('تاریخ بازبینی:')}{' '}
@@ -94,7 +99,7 @@ export function ArticleContent({ post }: { post: BlogPost }) {
               </time>
             </p>
           )}
-          <p>{t(post.description)}</p>
+          <p>{post.description}</p>
         </header>
         <BlogCover image={post.cover} />
         <div className="blog-article-body">

@@ -16,3 +16,5 @@ export type SystemHealth = z.infer<typeof systemHealthSchema>;
 export * from './blog';
 export * from './catalog';
 export * from './site';
+export * from './website-copy';
+export * from './website-content';

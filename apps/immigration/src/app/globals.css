@@ -28,7 +28,7 @@
 }
 
 :is(
-  .site-header .brand,
+  .toolbar-glass,
   .section-links,
   .section-nav-trigger,
   .site-footer,
@@ -103,10 +103,38 @@ a {
   min-block-size: var(--nav-height);
   margin-inline: auto;
   padding-inline: var(--page-gutter);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
+}
+
+.toolbar-glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: start;
+  inline-size: max-content;
+  min-inline-size: 0;
+  block-size: 48px;
+  border: 1px solid var(--glass-border);
+  border-radius: 19px;
+  background: var(--glass-sheen), var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  pointer-events: auto;
+}
+
+.toolbar-glass:last-child {
+  justify-self: end;
+}
+
+.toolbar-glass > :is(.brand, .language-switch) {
+  inline-size: max-content;
+}
+
+html[data-locale-changing] .toolbar-glass {
+  overflow: clip;
 }
 
 .brand {
@@ -119,11 +147,6 @@ a {
   min-block-size: 46px;
   padding-block: 4px;
   padding-inline: 5px 12px;
-  border: 1px solid var(--glass-border);
-  border-radius: 19px;
-  background: var(--glass-sheen), var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-  pointer-events: auto;
 }
 
 .brand-symbol {
@@ -138,14 +161,13 @@ a {
 }
 
 .section-nav {
-  position: absolute;
-  inset-inline-start: 50vw;
-  transform: translateX(calc(-50% * var(--inline-direction)));
+  justify-self: center;
   pointer-events: auto;
 }
 
 .section-links {
   display: flex;
+  justify-content: center;
   gap: 3px;
   margin: 0;
   padding: 4px;
@@ -154,6 +176,10 @@ a {
   background: var(--glass-sheen), var(--glass-fill);
   box-shadow: var(--glass-shadow);
   list-style: none;
+}
+
+.section-links > li {
+  flex: none;
 }
 
 .section-links a,
@@ -189,6 +215,12 @@ a {
   background: var(--glass-sheen), var(--glass-fill);
   box-shadow: var(--glass-shadow);
   cursor: pointer;
+}
+
+.section-nav-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
 }
 
 .nav-chevron {
@@ -365,12 +397,6 @@ a {
 }
 
 @media (max-width: 1399px) {
-  .section-nav {
-    position: static;
-    transform: none;
-    margin-inline-start: auto;
-  }
-
   .section-nav-trigger {
     display: flex;
     min-block-size: 42px;
@@ -380,7 +406,9 @@ a {
   .section-links {
     position: absolute;
     inset-block-start: calc(100% + 8px);
-    inset-inline-end: var(--page-gutter);
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: max-content;
     display: none;
     min-inline-size: 190px;
     padding: 6px;

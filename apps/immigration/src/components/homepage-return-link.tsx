@@ -11,11 +11,11 @@ import {
 
 export function HomepageReturnLink() {
   const pathname = usePathname();
-  const { locale, t } = useLocale();
+  const { content, t } = useLocale();
   const section = homepageSectionForPath(pathname);
   const target = navigation.find(({ id }) => id === section);
   const label = target
-    ? `${t('بازگشت به بخش')} ${target[locale]}`
+    ? `${t('بازگشت به بخش')} ${content.navigation[target.id]}`
     : t('بازگشت به فراز');
   return (
     <Link

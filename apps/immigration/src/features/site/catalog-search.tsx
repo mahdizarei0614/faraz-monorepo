@@ -3,14 +3,8 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useLocale } from '../i18n/locale-provider';
-export function normalizeSearch(value: string) {
-  return value
-    .normalize('NFKC')
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/[\s\u200c]+/g, '')
-    .toLocaleLowerCase('fa');
-}
+import { normalizeSearch } from '@faraz/contracts';
+export { normalizeSearch };
 type Item = {
   slug: string;
   title: string;
@@ -187,8 +181,8 @@ export function CatalogSearch({
           type="search"
           value={query}
           onChange={(e) => search(e.target.value)}
-          placeholder={t(label)}
-          aria-label={t(label)}
+          placeholder={label}
+          aria-label={label}
           aria-controls={`${id}-results`}
         />
       </label>
@@ -208,7 +202,7 @@ export function CatalogSearch({
                   )}
                 </span>
               )}
-              <span>{t(item.title)}</span>
+              <span>{item.title}</span>
               <span aria-hidden="true" className="catalog-arrow">
                 ↗
               </span>
@@ -219,7 +213,7 @@ export function CatalogSearch({
       </div>
       <p role="status" className="search-status">
         {visible.length
-          ? `${visible.length.toLocaleString(locale)} ${locale === 'en' && visible.length === 1 ? 'result' : t('مورد')}`
+          ? `${visible.length.toLocaleString(locale)} ${locale === 'en' && visible.length === 1 ? t('یک نتیجه') : t('مورد')}`
           : t('نتیجه‌ای یافت نشد.')}
       </p>
     </div>

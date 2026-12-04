@@ -1,6 +1,7 @@
 'use client';
 import { useLocale } from '../i18n/locale-provider';
 import {
+  localizedPost,
   blogImagePath,
   type BlogImage,
   type BlogPostSummary,
@@ -33,7 +34,7 @@ export function BlogCover({
 }
 
 export function BlogCard({
-  post,
+  post: source,
   offset,
   tabIndex,
 }: {
@@ -42,10 +43,11 @@ export function BlogCard({
   tabIndex?: number;
 }) {
   const { locale, t } = useLocale();
+  const post = localizedPost(source, locale);
   return (
     <Link
       className="blog-card"
-      aria-label={t(post.title)}
+      aria-label={post.title}
       href={`/blog/${post.slug}`}
       tabIndex={tabIndex}
       draggable={false}
@@ -55,7 +57,7 @@ export function BlogCard({
       <div className="blog-card-copy">
         {(post.category || post.reviewedAt) && (
           <div className="article-meta">
-            {post.category && <span>{t(post.category)}</span>}
+            {post.category && <span>{post.category}</span>}
             {post.reviewedAt && (
               <time dateTime={post.reviewedAt}>
                 {t('بازبینی:')}{' '}
@@ -67,8 +69,8 @@ export function BlogCard({
             )}
           </div>
         )}
-        <h3 title={t(post.title)}>{t(post.title)}</h3>
-        <p>{t(post.description)}</p>
+        <h3 title={post.title}>{post.title}</h3>
+        <p>{post.description}</p>
       </div>
     </Link>
   );

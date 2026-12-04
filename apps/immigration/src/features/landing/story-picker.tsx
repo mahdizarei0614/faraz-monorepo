@@ -150,7 +150,10 @@ export function StoryPicker() {
           ))}
         </div>
       </div>
-      <Link href="/about" className="pill-button pill-secondary">
+      <Link
+        href={siteContent.links.about}
+        className="pill-button pill-secondary"
+      >
         {t('فراز را بیشتر بشناسید')} <span aria-hidden="true">↗</span>
       </Link>
     </div>

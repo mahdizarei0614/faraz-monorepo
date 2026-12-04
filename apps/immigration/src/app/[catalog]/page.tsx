@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CatalogContent } from '../../features/site/catalog-content';
 import { publicBlogApi } from '../../features/blog/blog-api';
-import { getRequestLocale } from '../../features/i18n/request-locale';
-import { translate } from '../../features/i18n/messages';
+
+import { readWebsiteLocale } from '../../features/i18n/site-content.server';
 const titles: Record<string, string> = {
   services: 'خدمات',
   pathways: 'مسیرهای تحت پوشش',
@@ -21,12 +21,15 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return {
-    title: translate(
-      titles[(await params).catalog] ?? 'فراز',
-      await getRequestLocale(),
-    ),
+  const { content, t } = await readWebsiteLocale();
+  const key = (await params).catalog;
+  const localized: Record<string, string> = {
+    about: content.about.title,
+    contact: content.contact.title,
+    roadmap: content.roadmap.title,
+    consultation: content.contact.consultation,
   };
+  return { title: localized[key] ?? t(titles[key] ?? 'فراز') };
 }
 export default async function Page({ params, searchParams }: Props) {
   const { catalog } = await params;

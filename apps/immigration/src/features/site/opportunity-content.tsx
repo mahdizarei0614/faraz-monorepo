@@ -33,7 +33,7 @@ export function OpportunitiesContent({
 export function OpportunityContent({ entry: e }: { entry: Opportunity }) {
   const { content: c, t, locale } = useLocale();
   const text = (field: Parameters<typeof opportunityText>[1]) =>
-    t(opportunityText(e, field, locale));
+    opportunityText(e, field, locale);
   const current = opportunityIsCurrent(e);
   const fields = [
     ['دانشگاه / مرکز / کارفرما', text('organization')],
@@ -42,9 +42,8 @@ export function OpportunityContent({ entry: e }: { entry: Opportunity }) {
     [
       'حوزه تخصصی',
       c.disciplines.find(
-        (s) =>
-          s.slug === text('discipline') || s.title === t(text('discipline')),
-      )?.title ?? t(text('discipline')),
+        (s) => s.slug === text('discipline') || s.title === text('discipline'),
+      )?.title ?? text('discipline'),
     ],
     ['مقطع / نوع فعالیت', text('positionType')],
     ['تأمین مالی', text('funding')],
@@ -58,8 +57,8 @@ export function OpportunityContent({ entry: e }: { entry: Opportunity }) {
   ];
   return (
     <SitePage
-      title={t(text('title'))}
-      intro={t(text('organization'))}
+      title={text('title')}
+      intro={text('organization')}
       scene={sectionScenes.opportunities}
     >
       <article className="glass-panel reading-panel">
@@ -73,14 +72,14 @@ export function OpportunityContent({ entry: e }: { entry: Opportunity }) {
             {t('این فرصت در حال حاضر غیرفعال است و درخواست جدید نمی‌پذیرد.')}
           </p>
         )}
-        <p className="multiline">{t(text('description'))}</p>
+        <p className="multiline">{text('description')}</p>
         <dl className="detail-fields">
           {fields
             .filter(([, value]) => value)
             .map(([label, value]) => (
               <div key={label}>
                 <dt>{t(label ?? '')}</dt>
-                <dd dir="auto">{t(value ?? '')}</dd>
+                <dd dir="auto">{value}</dd>
               </div>
             ))}
         </dl>

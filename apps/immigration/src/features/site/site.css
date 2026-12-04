@@ -629,21 +629,12 @@
   transform: rotate(calc(135deg * var(--inline-direction)));
 }
 @media (min-width: 1400px) {
-  .section-nav {
-    inset-inline-start: 50vw;
-    transform: translateX(calc(-50% * var(--inline-direction)));
-  }
   .section-links a {
     padding-inline: 10px;
     font-size: 0.78rem;
   }
 }
 @media (max-width: 1399px) {
-  .section-nav {
-    position: static;
-    transform: none;
-    margin-inline-start: auto;
-  }
   .section-nav-trigger {
     display: flex;
     min-block-size: 42px;
@@ -652,8 +643,6 @@
   .section-links {
     position: absolute;
     inset-block-start: calc(100% + 8px);
-    inset-inline-start: auto;
-    inset-inline-end: var(--page-gutter);
     display: none;
     min-inline-size: 230px;
     max-block-size: 70svh;
@@ -1405,7 +1394,7 @@
   justify-self: center;
   inline-size: var(--contact-emblem-size);
   aspect-ratio: 1;
-  background: url('/images/faraz-particle-globe.png') center / contain no-repeat;
+  background: var(--emblem-image) center / contain no-repeat;
   pointer-events: none;
 }
 body:has(.terrain-canvas[data-ready='true']) .contact-emblem {

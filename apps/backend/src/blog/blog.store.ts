@@ -121,7 +121,8 @@ export class BlogStore implements OnModuleDestroy {
   private checkImages(input: BlogPostInput) {
     const refs = [
       input.cover,
-      ...input.blocks.flatMap((block) =>
+      input.english?.cover,
+      ...[...input.blocks, ...(input.english?.blocks ?? [])].flatMap((block) =>
         'image' in block ? [block.image] : [],
       ),
     ];
@@ -160,6 +161,7 @@ export class BlogStore implements OnModuleDestroy {
     const post: BlogPost = {
       ...input,
       id,
+      english: input.english ?? existing.english,
       slug: existing.publishedAt ? existing.slug : this.slugFor(input, id),
       revision: revision + 1,
       updatedAt,

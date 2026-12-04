@@ -25,7 +25,10 @@ export function BlogSection({ posts }: { posts: BlogPostSummary[] | null }) {
           {t('دریافت مقاله‌ها موقتاً امکان‌پذیر نیست.')}
         </p>
       )}
-      <Link className="pill-button pill-secondary blog-more" href="/blog">
+      <Link
+        className="pill-button pill-secondary blog-more"
+        href={c.links.blog}
+      >
         {t('مشاهده بیشتر')} <span aria-hidden="true">↗</span>
       </Link>
     </section>

@@ -1,4 +1,5 @@
 'use client';
+import { useAdminLocale } from '@/features/i18n/admin-locale';
 
 import {
   BLOG_IMAGE_MAX_BYTES,
@@ -40,6 +41,7 @@ export function ImageField({
   onBusy: (delta: number) => void;
   label?: string;
 }) {
+  const { t } = useAdminLocale();
   const id = useId();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export function ImageField({
       !file.size ||
       file.size > BLOG_IMAGE_MAX_BYTES
     ) {
-      setError('Choose a JPEG, PNG or WebP image under 5 MB.');
+      setError(t('Choose a JPEG, PNG or WebP image under 5 MB.'));
       return;
     }
     setBusy(true);
@@ -65,11 +67,13 @@ export function ImageField({
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.id)
-        throw new Error(result?.message || 'Could not upload this image.');
+        throw new Error(result?.message || t('Could not upload this image.'));
       onChange({ id: result.id, alt: image?.alt ?? '' });
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Could not upload this image.',
+        error instanceof Error
+          ? error.message
+          : t('Could not upload this image.'),
       );
     } finally {
       setBusy(false);
@@ -114,10 +118,10 @@ export function ImageField({
             <ImagePlus className="size-4" />
           )}
           {busy
-            ? 'Uploading…'
+            ? t('Uploading…')
             : image
-              ? `Replace ${label.toLowerCase()}`
-              : `Upload ${label.toLowerCase()}`}
+              ? `${t('Replace')} ${t(label)}`
+              : `${t('Upload')} ${t(label)}`}
         </label>
         {image && (
           <Button
@@ -125,7 +129,7 @@ export function ImageField({
             variant="ghost"
             size="icon-sm"
             disabled={busy}
-            aria-label={`Remove ${label.toLowerCase()}`}
+            aria-label={`${t('Remove')} ${t(label)}`}
             onClick={() => onChange(null)}
           >
             <Trash2 />
@@ -133,7 +137,7 @@ export function ImageField({
         )}
       </div>
       {image && (
-        <Field label="Alt text">
+        <Field label={t('Alt text')}>
           <input
             className={fieldClass}
             value={image.alt}
@@ -141,13 +145,13 @@ export function ImageField({
             onChange={(event) =>
               onChange({ ...image, alt: event.target.value })
             }
-            placeholder="Describe the image"
+            placeholder={t('Describe the image')}
           />
         </Field>
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

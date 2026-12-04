@@ -21,7 +21,7 @@ function currentSection() {
 }
 
 export function SiteNavigation() {
-  const { locale, t } = useLocale();
+  const { content, t } = useLocale();
   const pathname = usePathname();
   const onHome = pathname === '/';
   const NavLink = onHome ? 'a' : Link;
@@ -40,7 +40,11 @@ export function SiteNavigation() {
     function dismissFromOutside(event: PointerEvent) {
       if (
         event.target instanceof Node &&
-        !nav.current?.contains(event.target)
+        !nav.current?.contains(event.target) &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest('.language-switch')
+        )
       ) {
         setOpen(false);
       }
@@ -76,13 +80,15 @@ export function SiteNavigation() {
         aria-expanded={open}
         onClick={() => setOpen((isOpen) => !isOpen)}
       >
-        {t('فهرست')}
-        <span className="nav-chevron" aria-hidden="true" />
+        <span className="section-nav-caption">
+          {t('فهرست')}
+          <span className="nav-chevron" aria-hidden="true" />
+        </span>
       </button>
       <ul id="section-links" className="section-links">
         {[{ id: 'overview', fa: 'خانه', en: 'Home' }, ...navigation].map(
-          ({ id, ...labels }) => {
-            const label = labels[locale];
+          ({ id }) => {
+            const label = content.navigation[id];
             return (
               <li
                 key={id}

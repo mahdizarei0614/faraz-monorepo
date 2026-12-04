@@ -38,7 +38,7 @@ export function HomeContent({
           <p className="formatted-copy">{c.hero.description}</p>
           <div className="hero-actions">
             <ConsultationLink>{c.hero.primary}</ConsultationLink>
-            <Link className="pill-button pill-secondary" href="/roadmap">
+            <Link className="pill-button pill-secondary" href={c.links.roadmap}>
               {c.hero.secondary}
             </Link>
           </div>
@@ -73,7 +73,7 @@ export function HomeContent({
             label={c.disciplineSearch}
           />
           <Link
-            href="/disciplines"
+            href={c.links.disciplines}
             className="pill-button pill-secondary section-more"
           >
             {t('مشاهده همه رشته‌ها')} <span aria-hidden="true">↗</span>
@@ -96,7 +96,7 @@ export function HomeContent({
             label={c.countrySearch}
           />
           <Link
-            href="/countries"
+            href={c.links.countries}
             className="pill-button pill-secondary section-more"
           >
             {t('مشاهده همه کشورها')} <span aria-hidden="true">↗</span>
@@ -144,7 +144,7 @@ export function HomeContent({
           <OpportunityList entries={opportunities} preview />
           <Link
             className="pill-button pill-secondary section-more"
-            href="/opportunities"
+            href={c.links.opportunities}
           >
             {c.opportunities.action} ↗
           </Link>
@@ -160,7 +160,10 @@ export function HomeContent({
             <p>{c.knowledge.intro}</p>
           </div>
           <RegionCards />
-          <Link className="pill-button pill-secondary blog-more" href="/blog">
+          <Link
+            className="pill-button pill-secondary blog-more"
+            href={c.links.blog}
+          >
             {t('مشاهده بیشتر')} ↗
           </Link>
         </>
@@ -177,7 +180,7 @@ export function HomeContent({
           <div className="story-card">
             <div className="story-photo">
               <Image
-                src="/images/faraz-journey.webp"
+                src={c.images.journey}
                 alt={c.about.journeyAlt}
                 fill
                 sizes="(max-width: 720px) 90vw, (max-width: 1344px) 54vw, 720px"

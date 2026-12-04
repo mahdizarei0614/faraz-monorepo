@@ -1,5 +1,6 @@
 import { getPublishedPost } from '@faraz/api-client';
-import { blogSlugSchema } from '@faraz/contracts';
+import { getRequestLocale } from '../../../features/i18n/request-locale';
+import { localizedPost, blogSlugSchema } from '@faraz/contracts';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -18,7 +19,9 @@ export async function generateMetadata({
   params,
 }: PostPageProps): Promise<Metadata> {
   const post = await readPost((await params).slug);
-  return post ? { title: post.title, description: post.description } : {};
+  if (!post) return {};
+  const { title, description } = localizedPost(post, await getRequestLocale());
+  return { title, description };
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {

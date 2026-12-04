@@ -3,7 +3,7 @@ import { InnerPage } from '../features/terrain/terrain';
 import Link from 'next/link';
 import { useLocale } from '../features/i18n/locale-provider';
 export default function NotFound() {
-  const { t, locale } = useLocale();
+  const { t, locale, content } = useLocale();
   return (
     <InnerPage id="main-content" className="site-page">
       <p className="eyebrow">
@@ -17,7 +17,7 @@ export default function NotFound() {
           )}
         </p>
       </header>
-      <Link href="/" className="pill-button pill-primary">
+      <Link href={content.links.home} className="pill-button pill-primary">
         {t('بازگشت به صفحه اصلی')}
       </Link>
     </InnerPage>

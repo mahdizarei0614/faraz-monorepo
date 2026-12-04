@@ -17,11 +17,12 @@ const copySelector = [
   'h3',
   'h4',
   'p',
-  'button',
+  'button:not(.site-header *)',
   '.pill-button',
   '.homepage-return',
   '.section-links a',
-  '.brand > span',
+  '.section-nav-caption',
+  '.toolbar-glass > :is(.brand, .language-switch)',
   '.story-switch [role=tab]',
   '.story-photo',
   'main img',
@@ -38,11 +39,7 @@ const copySelector = [
 ].join(',');
 const layoutSelector = [
   '[data-webgl-anchor]',
-  '.brand',
-  '.brand-symbol',
-  '.section-nav',
-  '.section-links > li',
-  '.language-switch',
+  '.footer-brand .brand-symbol',
   '.hero-copy',
   '.hero-actions',
   '.section-heading',
@@ -104,12 +101,129 @@ function copies() {
   );
 }
 
+type LocaleSnapshot = ElementSnapshot & {
+  stationary: boolean;
+  glass: HTMLElement | null;
+};
+
+function captureCopy(source: HTMLElement): LocaleSnapshot | undefined {
+  const snapshot = snapshotElement(source, 'locale-ghost');
+  if (!snapshot) return;
+  const stationary = !!source.closest('.site-header');
+  const glass = source.closest<HTMLElement>('.toolbar-glass');
+  if (glass) {
+    snapshot.element.inert = true;
+    snapshot.element.setAttribute('aria-hidden', 'true');
+  } else if (stationary) {
+    // A reversal can catch the control mid-pop. Match its painted bounds
+    // before shrinking the copy around that same center.
+    const box = source.getBoundingClientRect();
+    gsap.set(snapshot.element, {
+      x: box.x + (box.width - snapshot.inlineSize) / 2,
+      y: box.y + (box.height - snapshot.blockSize) / 2,
+      scaleX: box.width / snapshot.inlineSize,
+      scaleY: box.height / snapshot.blockSize,
+      transformOrigin: '50% 50%',
+    });
+  }
+  return { ...snapshot, stationary, glass };
+}
+
+function revealToolbar(
+  copy: HTMLElement[],
+  widths: { surface: HTMLElement; before: number }[],
+) {
+  const timeline = gsap.timeline();
+  for (const { surface, before } of widths) {
+    const after = surface.getBoundingClientRect().width;
+    const delta = after - before;
+    if (!before || !after || Math.abs(delta) < 0.5) continue;
+    // Keep the recoil visible on the compact trigger and subtle on a wide bar.
+    const recoil =
+      Math.sign(delta) * gsap.utils.clamp(2, 7, Math.abs(delta) * 0.14);
+    timeline
+      .fromTo(
+        surface,
+        { inlineSize: before + 'px' },
+        {
+          inlineSize: after + recoil + 'px',
+          duration: 0.43,
+          ease: 'power2.inOut',
+        },
+        0,
+      )
+      .to(
+        surface,
+        { inlineSize: after + 'px', duration: 0.29, ease: 'sine.inOut' },
+        0.43,
+      );
+  }
+
+  function reveal(targets: HTMLElement[], scale: number, spread: number) {
+    if (!targets.length) return;
+    const stagger = { amount: spread, from: 'center' as const };
+    timeline
+      .fromTo(
+        targets,
+        { opacity: 0, filter: 'blur(3px)' },
+        {
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.44,
+          ease: 'sine.inOut',
+          stagger,
+        },
+        0,
+      )
+      .fromTo(
+        targets,
+        { scaleX: scale, scaleY: scale - 0.035, y: 3 },
+        {
+          scaleX: 1,
+          scaleY: 1,
+          y: 0,
+          duration: 0.72,
+          ease: 'back.out(1.9)',
+          stagger,
+        },
+        0,
+      );
+  }
+  const glassContents = copy.filter((element) =>
+    element.closest('.toolbar-glass'),
+  );
+  if (glassContents.length) {
+    timeline.fromTo(
+      glassContents,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 0.44,
+        ease: 'sine.inOut',
+      },
+      0,
+    );
+  }
+  reveal(
+    copy.filter((element) => element.matches('.section-nav-caption')),
+    0.9,
+    0,
+  );
+  reveal(
+    copy.filter((element) => element.matches('.section-links a')),
+    0.95,
+    0.1,
+  );
+  return timeline;
+}
+
 type VisualStyle = { opacity: string; filter: string };
 export class LocaleTransition {
   private motion?: gsap.core.Timeline;
   private flip?: gsap.core.Timeline;
   private original = new Map<HTMLElement, VisualStyle>();
-  private ghosts: ElementSnapshot[] = [];
+  private ghosts: LocaleSnapshot[] = [];
+  private toolbar?: gsap.core.Timeline;
   private layer?: HTMLDivElement;
   private generation = 0;
 
@@ -128,19 +242,23 @@ export class LocaleTransition {
       element.style.filter = style.filter;
     }
     this.original.clear();
+    this.toolbar?.revert();
+    this.toolbar = undefined;
   }
   private positionGhosts = () => {
     // Read each real box once, before any overlay writes, even when a rapid
     // reversal leaves multiple outgoing snapshots attached to the same source.
     const bounds = new Map<HTMLElement, DOMRect>();
-    for (const { source } of this.ghosts)
+    for (const { source, stationary } of this.ghosts)
       if (
+        !stationary &&
         source.isConnected &&
         !source.closest('[inert]') &&
         !bounds.has(source)
       )
         bounds.set(source, source.getBoundingClientRect());
     for (const ghost of this.ghosts) {
+      if (ghost.stationary) continue;
       const rect = bounds.get(ghost.source);
       if (!rect) {
         ghost.element.remove();
@@ -155,6 +273,7 @@ export class LocaleTransition {
     }
   };
   private removeGhosts() {
+    for (const ghost of this.ghosts) if (ghost.glass) ghost.element.remove();
     this.layer?.remove();
     this.layer = undefined;
     this.ghosts = [];
@@ -174,18 +293,25 @@ export class LocaleTransition {
     const elements = Array.from(
       new Set([
         ...document.querySelectorAll<HTMLElement>(layoutSelector),
-        ...oldCopy,
+        ...oldCopy.filter((element) => !element.closest('.site-header')),
       ]),
     ).filter(layoutVisible);
     const captureOptions = { simple: false, kill: false };
     const capturedScroll = { x: window.scrollX, y: window.scrollY };
     const before = Flip.getState(elements, captureOptions);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const surfaces = document.querySelectorAll<HTMLElement>(
+      '.site-bar :is(.toolbar-glass, .section-links, .section-nav-trigger)',
+    );
+    const widths = Array.from(surfaces, (surface) => ({
+      surface,
+      before: surface.getBoundingClientRect().width,
+    }));
     const outgoing = reduced
       ? []
       : oldCopy
-          .map((source) => snapshotElement(source, 'locale-ghost'))
-          .filter((ghost): ghost is ElementSnapshot => !!ghost);
+          .map(captureCopy)
+          .filter((ghost): ghost is LocaleSnapshot => !!ghost);
     this.motion?.kill();
     this.flip?.revert();
     this.restore();
@@ -224,10 +350,17 @@ export class LocaleTransition {
       document.body.append(this.layer);
     }
     this.ghosts.push(...outgoing);
-    for (const ghost of outgoing) this.layer.append(ghost.element);
+    for (const ghost of outgoing)
+      (ghost.glass ?? this.layer).append(ghost.element);
     const newCopy = copies();
-    this.remember(newCopy);
-    gsap.set(newCopy, { opacity: 0, filter: 'blur(7px)' });
+    const toolbarCopy = newCopy.filter((element) =>
+      element.closest('.site-header'),
+    );
+    const pageCopy = newCopy.filter(
+      (element) => !element.closest('.site-header'),
+    );
+    this.remember(pageCopy);
+    gsap.set(pageCopy, { opacity: 0, filter: 'blur(7px)' });
     this.flip = Flip.from(before, {
       paused: true,
       duration: localeTransitionDuration,
@@ -238,8 +371,7 @@ export class LocaleTransition {
       absolute: false,
     });
     this.positionGhosts();
-    // All three tracks start together: layout, outgoing copy and incoming copy.
-    // Ghosts follow the real Flip boxes, also during a new scroll or navigation.
+    // Page copy follows its Flip box. Toolbar copy crossfades at fixed positions.
     this.motion = gsap
       .timeline({
         onUpdate: this.positionGhosts,
@@ -247,18 +379,19 @@ export class LocaleTransition {
       })
       .add(this.flip, 0)
       .to(
-        this.ghosts.map(({ element }) => element),
+        this.ghosts
+          .filter((ghost) => !ghost.stationary)
+          .map(({ element }) => element),
         {
           opacity: 0,
           filter: 'blur(9px)',
           duration: 0.65,
           ease: 'power2.inOut',
-          onComplete: () => this.removeGhosts(),
         },
         0,
       )
       .to(
-        newCopy,
+        pageCopy,
         {
           opacity: 1,
           filter: 'blur(0px)',
@@ -268,6 +401,38 @@ export class LocaleTransition {
         },
         0,
       );
+    const glassGhosts = this.ghosts
+      .filter((ghost) => ghost.glass)
+      .map(({ element }) => element);
+    if (glassGhosts.length)
+      this.motion.to(
+        glassGhosts,
+        {
+          opacity: 0,
+          duration: 0.34,
+          ease: 'sine.inOut',
+        },
+        0,
+      );
+    const toolbarGhosts = this.ghosts
+      .filter((ghost) => ghost.stationary && !ghost.glass)
+      .map(({ element }) => element);
+    if (toolbarGhosts.length) {
+      this.motion.to(
+        toolbarGhosts,
+        {
+          opacity: 0,
+          scaleX: 0.93,
+          scaleY: 0.9,
+          filter: 'blur(2.5px)',
+          duration: 0.34,
+          ease: 'sine.inOut',
+        },
+        0,
+      );
+    }
+    this.toolbar = revealToolbar(toolbarCopy, widths);
+    this.motion.add(this.toolbar, 0);
     this.flip.play();
   }
 

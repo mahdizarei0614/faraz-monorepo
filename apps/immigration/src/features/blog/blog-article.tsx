@@ -1,5 +1,4 @@
 'use client';
-import { useLocale } from '../i18n/locale-provider';
 import {
   blogImagePath,
   type BlogBlock,
@@ -14,30 +13,28 @@ function ArticleImage({
   image: BlogImage;
   caption?: string;
 }) {
-  const { t } = useLocale();
   return (
     <figure className="blog-figure">
       <Image
         src={blogImagePath(image.id)}
-        alt={t(image.alt)}
+        alt={image.alt}
         width={1000}
         height={625}
         unoptimized
       />
-      {caption && <figcaption>{t(caption)}</figcaption>}
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }
 
 export function BlogArticleBlock({ block }: { block: BlogBlock }) {
-  const { t } = useLocale();
   switch (block.type) {
     case 'heading': {
       const Heading = block.level === 2 ? 'h2' : 'h3';
-      return block.text && <Heading>{t(block.text)}</Heading>;
+      return block.text && <Heading>{block.text}</Heading>;
     }
     case 'text':
-      return block.text && <p className="blog-prose">{t(block.text)}</p>;
+      return block.text && <p className="blog-prose">{block.text}</p>;
     case 'image':
       return (
         block.image && (
@@ -48,7 +45,7 @@ export function BlogArticleBlock({ block }: { block: BlogBlock }) {
       return (
         <div className="blog-split" data-side={block.side}>
           {block.image && <ArticleImage image={block.image} />}
-          <p className="blog-prose">{t(block.text)}</p>
+          <p className="blog-prose">{block.text}</p>
         </div>
       );
     case 'list': {
@@ -59,7 +56,7 @@ export function BlogArticleBlock({ block }: { block: BlogBlock }) {
             .split('\n')
             .map(
               (line, index) =>
-                line.trim() && <li key={index}>{t(line.trim())}</li>,
+                line.trim() && <li key={index}>{line.trim()}</li>,
             )}
         </List>
       );
@@ -68,8 +65,8 @@ export function BlogArticleBlock({ block }: { block: BlogBlock }) {
       return (
         block.text && (
           <blockquote>
-            <p className="blog-prose">{t(block.text)}</p>
-            {block.credit && <cite>{t(block.credit)}</cite>}
+            <p className="blog-prose">{block.text}</p>
+            {block.credit && <cite>{block.credit}</cite>}
           </blockquote>
         )
       );

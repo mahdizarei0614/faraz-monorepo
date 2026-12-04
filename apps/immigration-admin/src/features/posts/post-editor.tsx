@@ -1,9 +1,9 @@
 'use client';
+import { useAdminLocale } from '@/features/i18n/admin-locale';
 
 import {
   blogImagePath,
   makeBlogSlug,
-  siteContent,
   type BlogBlock,
   type BlogPost,
   type BlogPostInput,
@@ -37,7 +37,7 @@ import {
 } from './post-blocks';
 
 type Entry = { key: string; block: BlogBlock };
-type PostDetails = Omit<BlogPostInput, 'blocks' | 'status'>;
+type PostDetails = Omit<BlogPostInput, 'blocks' | 'status' | 'english'>;
 
 function detailsFor(post?: BlogPost): PostDetails {
   return {
@@ -52,14 +52,35 @@ function detailsFor(post?: BlogPost): PostDetails {
 }
 
 export function PostEditor({ initial }: { initial?: BlogPost }) {
+  const { t, locale, content } = useAdminLocale();
   const router = useRouter();
   const [record, setRecord] = useState(initial);
-  const [details, setDetails] = useState(() => detailsFor(initial));
-  const [blocks, setBlocks] = useState<Entry[]>(
+  const [base, setBase] = useState(() => detailsFor(initial));
+  const [baseBlocks, setBaseBlocks] = useState<Entry[]>(
     () =>
       initial?.blocks.map((block, index) => ({ key: String(index), block })) ??
       [],
   );
+  const [language, setLanguage] = useState<'fa' | 'en'>('fa');
+  function englishDetails(post?: BlogPost) {
+    return {
+      title: post?.english?.title ?? '',
+      description: post?.english?.description ?? '',
+      category: post?.english?.category ?? '',
+      cover: post?.english?.cover ?? null,
+    };
+  }
+  const [english, setEnglish] = useState(() => englishDetails(initial));
+  const [englishBlocks, setEnglishBlocks] = useState<Entry[]>(
+    () =>
+      initial?.english?.blocks?.map((block, index) => ({
+        key: String(index),
+        block,
+      })) ?? [],
+  );
+  const details = language === 'fa' ? base : { ...base, ...english };
+  const blocks = language === 'fa' ? baseBlocks : englishBlocks;
+  const setBlocks = language === 'fa' ? setBaseBlocks : setEnglishBlocks;
   const [preview, setPreview] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [uploads, setUploads] = useState(0);
@@ -70,7 +91,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
   } | null>(null);
   const removeDialog = useRef<HTMLDialogElement>(null);
   const published = record?.status === 'published';
-  const slug = details.slug || makeBlogSlug(details.title);
+  const slug = base.slug || makeBlogSlug(base.title);
   const busy = pending || uploads > 0;
 
   useEffect(() => {
@@ -83,7 +104,15 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
   }, [dirty]);
 
   function changeDetails(next: Partial<PostDetails>) {
-    setDetails((current) => ({ ...current, ...next }));
+    if (
+      language === 'en' &&
+      ('title' in next ||
+        'category' in next ||
+        'description' in next ||
+        'cover' in next)
+    )
+      setEnglish((current) => ({ ...current, ...next }));
+    else setBase((current) => ({ ...current, ...next }));
     setDirty(true);
     setMessage(null);
   }
@@ -140,9 +169,13 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
   function save(status: BlogPostInput['status']) {
     setMessage(null);
     const input = {
-      ...details,
+      ...base,
       status,
-      blocks: blocks.map((entry) => entry.block),
+      blocks: baseBlocks.map((entry) => entry.block),
+      english: {
+        ...english,
+        blocks: englishBlocks.map((entry) => entry.block),
+      },
     };
     startTransition(async () => {
       try {
@@ -152,22 +185,23 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
         );
         if (result.error || !result.post) {
           setMessage({
-            text: result.error ?? 'Could not save this post.',
+            text: result.error ?? t('Could not save this post.'),
             failed: true,
           });
           return;
         }
         setRecord(result.post);
-        setDetails(detailsFor(result.post));
+        setBase(detailsFor(result.post));
+        setEnglish(englishDetails(result.post));
         setDirty(false);
         setMessage({
-          text: status === 'draft' ? 'Draft saved' : 'Post published',
+          text: status === 'draft' ? t('Draft saved') : t('Post published'),
         });
         if (!record)
           router.replace(`/posts/${result.post.id}`, { scroll: false });
       } catch {
         setMessage({
-          text: 'Could not save this post. Try again.',
+          text: t('Could not save this post. Try again.'),
           failed: true,
         });
       }
@@ -189,7 +223,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
       } catch {
         removeDialog.current?.close();
         setMessage({
-          text: 'Could not delete this post. Try again.',
+          text: t('Could not delete this post. Try again.'),
           failed: true,
         });
       }
@@ -202,11 +236,12 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
         href="/posts"
         className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
         onClick={(event) => {
-          if (dirty && !window.confirm('Discard unsaved changes?'))
+          if (dirty && !window.confirm(t('Discard unsaved changes?')))
             event.preventDefault();
         }}
       >
-        <ArrowLeft className="size-4" aria-hidden="true" /> All posts
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {t('All posts')}
       </Link>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div>
@@ -218,16 +253,16 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   : 'bg-[#f1eadb] text-[#72581c]'
               }
             >
-              {published ? 'Published' : 'Draft'}
+              {published ? t('Published') : t('Draft')}
             </Badge>
             {dirty && (
               <span className="text-xs text-muted-foreground">
-                Unsaved changes
+                {t('Unsaved changes')}
               </span>
             )}
           </div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {initial ? 'Edit post' : 'New post'}
+            {initial ? t('Edit post') : t('New post')}
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -239,7 +274,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             onClick={() => setPreview((value) => !value)}
           >
             {preview ? <Pencil /> : <Eye />}
-            {preview ? 'Edit' : 'Preview'}
+            {preview ? t('Edit') : t('Preview')}
           </Button>
           <Button
             variant="outline"
@@ -247,7 +282,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             disabled={busy}
             onClick={() => save('draft')}
           >
-            {published ? 'Unpublish' : 'Save draft'}
+            {published ? t('Unpublish') : t('Save draft')}
           </Button>
           <Button
             type="button"
@@ -255,16 +290,32 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             onClick={() => save('published')}
           >
             {pending ? <LoaderCircle className="animate-spin" /> : <Check />}
-            {published ? 'Save changes' : 'Publish post'}
+            {published ? t('Save changes') : t('Publish post')}
           </Button>
         </div>
       </header>
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
+        <span>{t('Article language')}</span>
+        {(['fa', 'en'] as const).map((lang) => (
+          <Button
+            type="button"
+            size="sm"
+            key={lang}
+            disabled={busy}
+            aria-pressed={lang === language}
+            variant={lang === language ? 'default' : 'outline'}
+            onClick={() => setLanguage(lang)}
+          >
+            {t(lang === 'fa' ? 'Persian' : 'English')}
+          </Button>
+        ))}
+      </div>
       {message && (
         <p
           role={message.failed ? 'alert' : 'status'}
           className={`mb-5 rounded-lg border px-4 py-3 text-sm font-medium ${message.failed ? 'border-destructive/25 bg-red-50 text-destructive' : 'border-primary/20 bg-[#e5f3e9] text-primary'}`}
         >
-          {message.text}
+          {t(message.text)}
         </p>
       )}
       <fieldset
@@ -276,7 +327,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             <Card className="gap-5 p-5 break-words sm:p-8">
               <div>
                 <h2 className="text-3xl font-semibold tracking-tight">
-                  {details.title || 'Untitled post'}
+                  {details.title || t('Untitled post')}
                 </h2>
                 {details.description && (
                   <p className="mt-3 leading-relaxed text-muted-foreground">
@@ -301,11 +352,11 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
           ) : (
             <>
               <Card className="gap-4 p-5 sm:p-7">
-                <Field label="Title">
+                <Field label={t('Title')}>
                   <input
                     className={`${fieldClass} text-xl font-semibold tracking-tight`}
                     value={details.title}
-                    placeholder="Give your post a title"
+                    placeholder={t('Give your post a title')}
                     maxLength={160}
                     onChange={(event) =>
                       changeDetails({ title: event.target.value })
@@ -313,19 +364,21 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   />
                 </Field>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Category">
+                  <Field label={t('Category')}>
                     <input
                       className={fieldClass}
                       value={details.category}
                       maxLength={100}
                       dir="auto"
-                      placeholder="راهنمای تخصصی"
+                      placeholder={
+                        locale === 'fa' ? 'راهنمای تخصصی' : 'Specialist guide'
+                      }
                       onChange={(e) =>
                         changeDetails({ category: e.target.value })
                       }
                     />
                   </Field>
-                  <Field label="Region">
+                  <Field label={t('Region')}>
                     <select
                       className={fieldClass}
                       value={details.region}
@@ -335,15 +388,15 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                         })
                       }
                     >
-                      <option value="">General / عمومی</option>
-                      {siteContent.regions.map((region) => (
+                      <option value=""> {t('General / عمومی')} </option>
+                      {content.regions.map((region) => (
                         <option key={region.id} value={region.id}>
                           {region.title}
                         </option>
                       ))}
                     </select>
                   </Field>
-                  <Field label="Last reviewed (optional)">
+                  <Field label={t('Last reviewed (optional)')}>
                     <input
                       className={fieldClass}
                       type="date"
@@ -354,13 +407,13 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                     />
                   </Field>
                 </div>
-                <Field label="Description">
+                <Field label={t('Description')}>
                   <textarea
                     className={fieldClass}
                     value={details.description}
                     rows={3}
                     maxLength={450}
-                    placeholder="A short summary for the blog card"
+                    placeholder={t('A short summary for the blog card')}
                     onChange={(event) =>
                       changeDetails({ description: event.target.value })
                     }
@@ -369,10 +422,11 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
               </Card>
               <div className="flex items-center justify-between px-0.5 pt-1">
                 <h2 className="text-lg font-semibold tracking-tight">
-                  Article content
+                  {t('Article content')}
                 </h2>
                 <span className="text-xs text-muted-foreground">
-                  {blocks.length} {blocks.length === 1 ? 'block' : 'blocks'}
+                  {blocks.length}{' '}
+                  {blocks.length === 1 ? t('block') : t('blocks')}
                 </span>
               </div>
               {!blocks.length && (
@@ -381,7 +435,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                     className="size-6 text-primary"
                     aria-hidden="true"
                   />
-                  <p className="font-medium">Start writing your post</p>
+                  <p className="font-medium">{t('Start writing your post')}</p>
                   <Button
                     type="button"
                     variant="outline"
@@ -389,7 +443,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                     className="mt-2"
                     onClick={() => append({ type: 'text', text: '' })}
                   >
-                    <Plus /> Add text
+                    <Plus /> {t('Add text')}{' '}
                   </Button>
                 </Card>
               )}
@@ -407,14 +461,14 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                           className="size-4 text-primary"
                           aria-hidden="true"
                         />{' '}
-                        {label}
+                        {t(label)}
                       </span>
                       <div className="flex gap-1">
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Move block ${index + 1} up`}
+                          aria-label={`${t('Move block up')} · ${index + 1}`}
                           disabled={!index}
                           onClick={() => move(index, -1)}
                         >
@@ -424,7 +478,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Move block ${index + 1} down`}
+                          aria-label={`${t('Move block down')} · ${index + 1}`}
                           disabled={index === blocks.length - 1}
                           onClick={() => move(index, 1)}
                         >
@@ -434,7 +488,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Remove block ${index + 1}`}
+                          aria-label={`${t('Remove block')} · ${index + 1}`}
                           onClick={() => remove(key)}
                         >
                           <Trash2 />
@@ -456,7 +510,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
         </div>
         <aside className="grid gap-4 lg:sticky lg:top-5">
           <Card className="gap-3 p-4">
-            <h2 className="text-sm font-semibold">Add a block</h2>
+            <h2 className="text-sm font-semibold"> {t('Add a block')} </h2>
             <div className="grid grid-cols-2 gap-2">
               {blockTools.map(({ label, Icon, create }) => (
                 <Button
@@ -469,26 +523,26 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   onClick={() => append(create())}
                 >
                   <Icon className="text-primary" />
-                  {label}
+                  {t(label)}
                 </Button>
               ))}
             </div>
           </Card>
           <Card className="gap-3 p-4">
-            <h2 className="text-sm font-semibold">Cover image</h2>
+            <h2 className="text-sm font-semibold"> {t('Cover image')} </h2>
             <ImageField
               image={details.cover}
               onChange={(cover) => changeDetails({ cover })}
               onBusy={changeUploads}
-              label="Cover image"
+              label={t('Cover image')}
             />
           </Card>
           <Card className="gap-3 p-4">
-            <Field label="URL slug">
+            <Field label={t('URL slug')}>
               <input
                 className={fieldClass}
                 value={details.slug}
-                placeholder={slug || 'Generated from title'}
+                placeholder={slug || t('Generated from title')}
                 maxLength={100}
                 disabled={Boolean(record?.publishedAt)}
                 onChange={(event) =>
@@ -510,7 +564,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
               disabled={busy}
               onClick={() => removeDialog.current?.showModal()}
             >
-              <Trash2 /> Delete post
+              <Trash2 /> {t('Delete post')}{' '}
             </Button>
           )}
         </aside>
@@ -519,9 +573,11 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
         ref={removeDialog}
         className="m-auto w-[min(420px,calc(100%-32px))] rounded-xl border bg-white p-6 text-foreground shadow-xl backdrop:bg-[#12291f]/50"
       >
-        <h2 className="text-lg font-semibold">Delete this post?</h2>
+        <h2 className="text-lg font-semibold"> {t('Delete this post?')} </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          “{record?.title}” will be removed from the blog and admin.
+          {' '}
+          {t('“')} {record?.title}{' '}
+          {t('” will be removed from the blog and admin.')}{' '}
         </p>
         <div className="mt-6 flex justify-end gap-2">
           <Button
@@ -530,7 +586,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             disabled={pending}
             onClick={() => removeDialog.current?.close()}
           >
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             type="button"
@@ -538,7 +594,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
             disabled={pending}
             onClick={deletePost}
           >
-            Delete post
+            {t('Delete post')}
           </Button>
         </div>
       </dialog>

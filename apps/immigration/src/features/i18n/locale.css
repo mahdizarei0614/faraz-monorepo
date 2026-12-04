@@ -14,13 +14,6 @@ html[lang='en'] .section-heading h2 {
   display: flex;
   gap: 3px;
   padding: 4px;
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  background: var(--glass-sheen), var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
-  pointer-events: auto;
 }
 .language-switch button {
   border: 0;
@@ -90,7 +83,6 @@ html[lang='en'] .faq-answer h3 {
   .language-switch {
     padding: 3px;
     gap: 1px;
-    border-radius: 15px;
   }
   .language-switch button {
     font-size: 0.66rem;
@@ -105,9 +97,6 @@ html[lang='en'] .faq-answer h3 {
     font-size: 0.76rem;
     padding-inline: 9px;
     gap: 6px;
-  }
-  .site-bar > .section-nav {
-    margin-inline-start: auto;
   }
 }
 @media (max-width: 640px) {
@@ -299,6 +288,14 @@ html[data-locale-changing='true']
   transform-origin: 0 0;
   pointer-events: none;
   will-change: transform, opacity, filter;
+}
+
+/* Grid alignment keeps the outgoing contents centered inside the resizing glass. */
+.toolbar-glass > .locale-ghost {
+  inset: auto;
+  grid-area: 1 / 1;
+  place-self: center;
+  will-change: opacity;
 }
 
 @media (max-width: 400px) {

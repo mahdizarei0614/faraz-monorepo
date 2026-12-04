@@ -1,3 +1,4 @@
+import { contentValuesSchema, type ContentChange } from '@faraz/contracts';
 import { z } from 'zod';
 import {
   enquirySchema,
@@ -67,5 +68,22 @@ export async function getEnquiries(api: BlogApi) {
   return readJson(
     await request(api, 'site/admin/enquiries'),
     z.array(enquirySchema),
+  );
+}
+
+export async function getWebsiteValues(api: BlogApi) {
+  return readJson(await request(api, 'site/content'), contentValuesSchema);
+}
+export async function publishWebsiteValues(
+  api: BlogApi,
+  changes: ContentChange[],
+) {
+  return readJson(
+    await request(api, 'site/admin/content', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    }),
+    contentValuesSchema,
   );
 }

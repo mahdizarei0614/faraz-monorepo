@@ -1,6 +1,6 @@
+import { readAdminLocale } from '@/features/i18n/admin-locale.server';
 import { getAdminPosts } from '@faraz/api-client';
 import { ArrowUpRight, FileText, Plus } from 'lucide-react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Badge } from '@/components/ui/badge';
@@ -8,9 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { adminBlogApi } from '@/features/posts/blog-api';
 
-export const metadata: Metadata = { title: 'Blog posts' };
+export async function generateMetadata() {
+  const { t } = await readAdminLocale();
+  return { title: t('Blog posts') };
+}
 
 export default async function PostsPage() {
+  const { t, locale } = await readAdminLocale();
   await connection();
   const posts = await getAdminPosts(adminBlogApi()).catch(() => null);
   const published =
@@ -20,25 +24,27 @@ export default async function PostsPage() {
     <>
       <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight">Blog posts</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">
+            {t('Blog posts')}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {posts
-              ? `${published} published · ${posts.length - published} drafts`
-              : 'Manage the public blog.'}
+              ? `${published.toLocaleString(locale)} ${t('published')} · ${(posts.length - published).toLocaleString(locale)} ${t('drafts')}`
+              : t('Manage the public blog.')}
           </p>
         </div>
         <Button asChild size="lg">
           <Link href="/posts/new">
-            <Plus /> New post
+            <Plus /> {t('New post')}{' '}
           </Link>
         </Button>
       </header>
       <Card className="gap-0 overflow-hidden py-0">
         <div className="grid grid-cols-[minmax(0,1fr)_90px_40px] gap-2 border-b bg-secondary/55 px-4 py-3 text-xs font-medium text-muted-foreground sm:grid-cols-[minmax(0,1fr)_104px_130px_40px] sm:px-6">
-          <span>Post</span>
-          <span>Status</span>
-          <span className="hidden sm:block">Last updated</span>
-          <span className="sr-only">Edit</span>
+          <span> {t('Post')} </span>
+          <span> {t('Status')} </span>
+          <span className="hidden sm:block"> {t('Last updated')} </span>
+          <span className="sr-only"> {t('Edit')} </span>
         </div>
         {posts?.length ? (
           posts.map((post) => (
@@ -60,13 +66,13 @@ export default async function PostsPage() {
                     : 'w-fit bg-[#f1eadb] text-[#72581c]'
                 }
               >
-                {post.status === 'published' ? 'Published' : 'Draft'}
+                {post.status === 'published' ? t('Published') : t('Draft')}
               </Badge>
               <time
                 className="hidden text-sm text-muted-foreground sm:block"
                 dateTime={post.updatedAt}
               >
-                {new Intl.DateTimeFormat('en', {
+                {new Intl.DateTimeFormat(locale, {
                   dateStyle: 'medium',
                   timeZone: 'UTC',
                 }).format(new Date(post.updatedAt))}
@@ -81,12 +87,12 @@ export default async function PostsPage() {
           <div className="grid justify-items-center gap-2 px-6 py-12 text-center">
             <FileText className="mb-2 size-6 text-primary" aria-hidden="true" />
             <p className="font-medium">
-              {posts ? 'No posts yet' : 'Could not load posts'}
+              {posts ? t('No posts yet') : t('Could not load posts')}
             </p>
             <p className="text-sm text-muted-foreground">
               {posts
-                ? 'Create a post to start the blog.'
-                : 'Refresh to try again.'}
+                ? t('Create a post to start the blog.')
+                : t('Refresh to try again.')}
             </p>
           </div>
         )}

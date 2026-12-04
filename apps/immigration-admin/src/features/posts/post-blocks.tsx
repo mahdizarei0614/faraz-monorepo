@@ -1,4 +1,5 @@
 'use client';
+import { useAdminLocale } from '@/features/i18n/admin-locale';
 
 import {
   blogImagePath,
@@ -91,6 +92,7 @@ export function BlockFields({
   onChange: (block: BlogBlock) => void;
   onBusy: (delta: number) => void;
 }) {
+  const { t } = useAdminLocale();
   const paragraph = (
     label: string,
     value: string,
@@ -112,18 +114,18 @@ export function BlockFields({
     case 'heading':
       return (
         <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
-          <Field label="Heading">
+          <Field label={t('Heading')}>
             <input
               className={fieldClass}
               value={block.text}
               maxLength={200}
-              placeholder="Add a heading"
+              placeholder={t('Add a heading')}
               onChange={(event) =>
                 onChange({ ...block, text: event.target.value })
               }
             />
           </Field>
-          <Field label="Heading level">
+          <Field label={t('Heading level')}>
             <select
               className={fieldClass}
               value={block.level}
@@ -134,18 +136,18 @@ export function BlockFields({
                 })
               }
             >
-              <option value={2}>Section (H2)</option>
-              <option value={3}>Subheading (H3)</option>
+              <option value={2}> {t('Section (H2)')} </option>
+              <option value={3}> {t('Subheading (H3)')} </option>
             </select>
           </Field>
         </div>
       );
     case 'text':
       return paragraph(
-        'Paragraph',
+        t('Paragraph'),
         block.text,
         (text) => onChange({ ...block, text }),
-        'Write your paragraph…',
+        t('Write your paragraph…'),
       );
     case 'image':
       return (
@@ -155,12 +157,12 @@ export function BlockFields({
             onChange={(image) => onChange({ ...block, image })}
             onBusy={onBusy}
           />
-          <Field label="Caption">
+          <Field label={t('Caption')}>
             <input
               className={fieldClass}
               maxLength={320}
               value={block.caption}
-              placeholder="Optional caption"
+              placeholder={t('Optional caption')}
               onChange={(event) =>
                 onChange({ ...block, caption: event.target.value })
               }
@@ -171,7 +173,7 @@ export function BlockFields({
     case 'split':
       return (
         <div className="grid gap-3">
-          <Field label="Image position">
+          <Field label={t('Image position')}>
             <select
               className={fieldClass}
               value={block.side}
@@ -182,8 +184,8 @@ export function BlockFields({
                 })
               }
             >
-              <option value="left">Left of text</option>
-              <option value="right">Right of text</option>
+              <option value="left"> {t('Left of text')} </option>
+              <option value="right"> {t('Right of text')} </option>
             </select>
           </Field>
           <div
@@ -198,10 +200,10 @@ export function BlockFields({
               />
             </div>
             {paragraph(
-              'Text beside image',
+              t('Text beside image'),
               block.text,
               (text) => onChange({ ...block, text }),
-              'Write your text…',
+              t('Write your text…'),
             )}
           </div>
         </div>
@@ -209,7 +211,7 @@ export function BlockFields({
     case 'list':
       return (
         <div className="grid gap-3">
-          <Field label="List style">
+          <Field label={t('List style')}>
             <select
               className={fieldClass}
               value={block.style}
@@ -221,11 +223,11 @@ export function BlockFields({
                 })
               }
             >
-              <option value="bullet">Bulleted</option>
-              <option value="numbered">Numbered</option>
+              <option value="bullet"> {t('Bulleted')} </option>
+              <option value="numbered"> {t('Numbered')} </option>
             </select>
           </Field>
-          {paragraph('Items (one per line)', block.text, (text) =>
+          {paragraph(t('Items (one per line)'), block.text, (text) =>
             onChange({ ...block, text }),
           )}
         </div>
@@ -233,15 +235,15 @@ export function BlockFields({
     case 'quote':
       return (
         <div className="grid gap-3">
-          {paragraph('Quotation', block.text, (text) =>
+          {paragraph(t('Quotation'), block.text, (text) =>
             onChange({ ...block, text }),
           )}
-          <Field label="Attribution">
+          <Field label={t('Attribution')}>
             <input
               className={fieldClass}
               maxLength={160}
               value={block.credit}
-              placeholder="Optional attribution"
+              placeholder={t('Optional attribution')}
               onChange={(event) =>
                 onChange({ ...block, credit: event.target.value })
               }
@@ -316,7 +318,7 @@ export function PreviewBlock({ block }: { block: BlogBlock }) {
       return (
         <List
           className={
-            block.style === 'numbered' ? 'list-decimal pl-6' : 'list-disc pl-6'
+            block.style === 'numbered' ? 'list-decimal ps-6' : 'list-disc ps-6'
           }
         >
           {block.text
@@ -330,7 +332,7 @@ export function PreviewBlock({ block }: { block: BlogBlock }) {
     }
     case 'quote':
       return (
-        <blockquote className="border-l-2 border-primary pl-4 italic">
+        <blockquote className="border-s-2 border-primary ps-4 italic">
           <p className="whitespace-pre-line">{block.text}</p>
           {block.credit && (
             <cite className="mt-1 block text-sm text-muted-foreground">

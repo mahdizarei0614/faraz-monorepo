@@ -16,7 +16,7 @@ export function FaqSpheres() {
         const open = active === index;
         return (
           <li
-            key={sphere.service}
+            key={index}
             className="faq-item"
             data-open={open}
             onPointerEnter={(e) => {

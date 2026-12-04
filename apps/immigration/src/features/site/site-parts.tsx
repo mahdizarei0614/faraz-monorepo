@@ -33,7 +33,7 @@ export function SitePage({
   showEyebrow?: boolean;
   headingArt?: ReactElement;
 }) {
-  const { t, content: c } = useLocale();
+  const { content: c } = useLocale();
   return (
     <InnerPage scene={scene} id="main-content" className="site-page">
       {scene === sectionScenes.opportunities && (
@@ -55,10 +55,10 @@ export function SitePage({
       >
         {headingArt}
         {showEyebrow && <p className="eyebrow">{c.hero.title}</p>}
-        <h1>{t(title)}</h1>
+        <h1>{title}</h1>
         {typeof intro === 'string' ? (
           <p className={intro.includes('\n') ? 'formatted-copy' : undefined}>
-            {t(intro)}
+            {intro}
           </p>
         ) : (
           intro
@@ -195,17 +195,29 @@ export function PathwayGrid({ preview = false }: { preview?: boolean }) {
   );
 }
 export function ContactEmblemAnchor() {
+  const { content } = useLocale();
   return (
-    <span className="contact-emblem" data-webgl-anchor aria-hidden="true" />
+    <span
+      className="contact-emblem"
+      style={
+        {
+          '--emblem-image': 'url("' + content.images.contactEmblem + '")',
+        } as import('react').CSSProperties
+      }
+      data-webgl-anchor
+      aria-hidden="true"
+    />
   );
 }
 
 export function ContactIntro() {
   const { content: c } = useLocale();
-  const [guidance, consultation] = c.contact.intro.split('\n');
+  const lines = c.contact.intro.split('\n');
   return (
     <p className="contact-intro">
-      <span>{guidance}</span> <span>{consultation}</span>
+      {lines.map((line, i) => (
+        <span key={i}>{line} </span>
+      ))}
     </p>
   );
 }
@@ -245,13 +257,7 @@ function ContactChannels({ values }: { values: boolean }) {
         >
           <ContactIcon href={channel.href} />
           <span>{channel.title}</span>
-          {values && (
-            <bdi>
-              {channel.href.startsWith('tel:')
-                ? '+98 21 66595436'
-                : channel.value}
-            </bdi>
-          )}
+          {values && <bdi>{channel.value}</bdi>}
           <span aria-hidden="true">↗</span>
         </a>
       ))}
@@ -260,7 +266,7 @@ function ContactChannels({ values }: { values: boolean }) {
 }
 export function ConsultationLink({
   context = {},
-  children = 'رزرو مشاوره تخصصی',
+  children,
 }: {
   context?: Record<string, string>;
   children?: ReactNode;
@@ -268,7 +274,7 @@ export function ConsultationLink({
   const { t } = useLocale();
   return (
     <Link className="pill-button pill-primary" href={consultationHref(context)}>
-      {typeof children === 'string' ? t(children) : children}
+      {children ?? t('رزرو مشاوره تخصصی')}
       <span aria-hidden="true">↗</span>
     </Link>
   );

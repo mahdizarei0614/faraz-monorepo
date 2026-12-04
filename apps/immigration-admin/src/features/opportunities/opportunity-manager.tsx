@@ -1,4 +1,6 @@
 'use client';
+import { useAdminLocale } from '@/features/i18n/admin-locale';
+
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
@@ -12,7 +14,6 @@ import {
   Pencil,
 } from 'lucide-react';
 import {
-  siteContent,
   opportunityIsCurrent,
   sortOpportunities,
   type Opportunity,
@@ -53,6 +54,7 @@ export function OpportunityManager({
 }: {
   entries: Opportunity[] | null;
 }) {
+  const { t, locale, content } = useAdminLocale();
   const [entries, setEntries] = useState(initial);
   const [filter, setFilter] = useState<State | 'all'>('all');
   const [kind, setKind] = useState('all');
@@ -88,7 +90,9 @@ export function OpportunityManager({
       entry.deadline < new Date().toISOString().slice(0, 10)
     ) {
       setError(
-        'Update this listing’s application deadline in the editor before activating it.',
+        t(
+          'Update this listing’s application deadline in the editor before activating it.',
+        ),
       );
       return;
     }
@@ -108,22 +112,27 @@ export function OpportunityManager({
               item.id === entry.id ? result.entry! : item,
             ) ?? [],
         );
-        setNotice(`${entry.english.title || entry.title} is now ${state}.`);
+        setNotice(
+          `${(locale === 'en' && entry.english.title) || entry.title} · ${t(state)}`,
+        );
       }
       setSaving('');
     });
   }
   return (
     <div className="opportunity-manager">
-      <div className="opportunity-metrics" aria-label="Filter by visibility">
+      <div
+        className="opportunity-metrics"
+        aria-label={t('Filter by visibility')}
+      >
         <button
           className="opportunity-metric"
           aria-pressed={filter === 'all'}
           onClick={() => setFilter('all')}
         >
-          <span>All listings</span>
+          <span> {t('All listings')} </span>
           <strong>{entries?.length ?? '—'}</strong>
-          <small>Your complete opportunity library</small>
+          <small> {t('Your complete opportunity library')} </small>
         </button>
         {states.map(({ id, title, hint, Icon }) => (
           <button
@@ -135,12 +144,12 @@ export function OpportunityManager({
           >
             <span>
               <Icon size={17} aria-hidden="true" />
-              {title}
+              {t(title)}
             </span>
             <strong>
               {entries?.filter((e) => stateOf(e) === id).length ?? '—'}
             </strong>
-            <small>{hint}</small>
+            <small>{t(hint)}</small>
           </button>
         ))}
       </div>
@@ -149,42 +158,44 @@ export function OpportunityManager({
           <Search size={18} aria-hidden="true" />
           <input
             type="search"
-            placeholder="Search titles, organisations or countries"
-            aria-label="Search opportunities"
+            placeholder={t('Search titles, organisations or countries')}
+            aria-label={t('Search opportunities')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         <select
-          aria-label="Opportunity type"
+          aria-label={t('Opportunity type')}
           value={kind}
           onChange={(e) => setKind(e.target.value)}
         >
-          <option value="all">All types</option>
-          <option value="academic">Academic positions</option>
-          <option value="work">Work positions</option>
+          <option value="all"> {t('All types')} </option>
+          <option value="academic"> {t('Academic positions')} </option>
+          <option value="work"> {t('Work positions')} </option>
         </select>
         <span>
-          {visible.length} {visible.length === 1 ? 'listing' : 'listings'}
+          {visible.length} {visible.length === 1 ? t('listing') : t('listings')}
         </span>
       </div>
       {error && (
         <p role="alert" className="opportunity-admin-error">
-          {error}
+          {t(error)}
         </p>
       )}
       <p role="status" className="opportunity-admin-notice">
-        {notice}
+        {t(notice)}
       </p>
       {!entries ? (
         <div className="opportunity-admin-empty">
-          Could not load opportunities. Refresh to retry.
+          {t('Could not load opportunities. Refresh to retry.')}
         </div>
       ) : !visible.length ? (
         <div className="opportunity-admin-empty">
           {entries.length
-            ? 'No listings match these filters.'
-            : 'Create your first opportunity to start building your library.'}
+            ? t('No listings match these filters.')
+            : t(
+                'Create your first opportunity to start building your library.',
+              )}
         </div>
       ) : (
         <div className="opportunity-admin-list">
@@ -205,44 +216,48 @@ export function OpportunityManager({
                 <div className="opportunity-admin-copy">
                   <div className="opportunity-admin-badges">
                     <span className="opportunity-visibility" data-state={state}>
-                      {state}
+                      {t(state)}
                     </span>
                     <span>
-                      {entry.kind === 'academic' ? 'Academic' : 'Work'}
+                      {entry.kind === 'academic' ? t('Academic') : t('Work')}
                     </span>
-                    {entry.demo && <span>Demo</span>}
+                    {entry.demo && <span> {t('Demo')} </span>}
                     {entry.active &&
                       !opportunityIsCurrent(entry) &&
-                      !entry.hidden && <span>Deadline passed</span>}
+                      !entry.hidden && <span> {t('Deadline passed')} </span>}
                   </div>
                   <Link
                     href={`/opportunities/${entry.id}`}
                     className="opportunity-admin-title"
                     dir="auto"
                   >
-                    {entry.english.title || entry.title}
+                    {(locale === 'en' && entry.english.title) || entry.title}
                   </Link>
                   <p dir="auto">
-                    {entry.english.organization || entry.organization} ·{' '}
+                    {(locale === 'en' && entry.english.organization) ||
+                      entry.organization}{' '}
+                    ·{' '}
                     {
-                      siteContent.countries.find(
-                        (c) => c.slug === entry.country,
-                      )?.code
+                      content.countries.find((c) => c.slug === entry.country)
+                        ?.code
                     }
                   </p>
                   <span className="opportunity-admin-date">
                     <CalendarDays size={13} aria-hidden="true" />
                     {entry.deadline
-                      ? `Deadline ${entry.deadline}`
-                      : 'No fixed deadline'}
-                    <span>· Revision {entry.revision}</span>
+                      ? `${t('Deadline')} ${entry.deadline}`
+                      : t('No fixed deadline')}
+                    <span>
+                      {' '}
+                      {t('· Revision')} {entry.revision}
+                    </span>
                   </span>
                 </div>
                 <div className="opportunity-row-controls">
                   <div
                     className="opportunity-state-control"
                     role="group"
-                    aria-label={`Visibility for ${entry.english.title || entry.title}`}
+                    aria-label={`${t('Visibility')} · ${(locale === 'en' && entry.english.title) || entry.title}`}
                   >
                     {states.map(({ id, title, Icon: StatusIcon }) => (
                       <button
@@ -254,24 +269,23 @@ export function OpportunityManager({
                         onClick={() => change(entry, id)}
                         title={
                           id === 'hidden'
-                            ? 'Hide completely from the website'
+                            ? t('Hide completely from the website')
                             : id === 'inactive'
-                              ? 'Keep visible, close applications'
-                              : 'Open for applications'
+                              ? t('Keep visible, close applications')
+                              : t('Open for applications')
                         }
                       >
                         <StatusIcon size={15} aria-hidden="true" />
-                        <span>{title}</span>
+                        <span>{t(title)}</span>
                       </button>
                     ))}
                   </div>
                   <Button asChild variant="outline" size="sm">
                     <Link
                       href={`/opportunities/${entry.id}`}
-                      aria-label={`Edit ${entry.english.title || entry.title}`}
+                      aria-label={`${t('Edit')} · ${(locale === 'en' && entry.english.title) || entry.title}`}
                     >
-                      <Pencil size={14} aria-hidden="true" />
-                      Edit
+                      <Pencil size={14} aria-hidden="true" /> {t('Edit')}{' '}
                     </Link>
                   </Button>
                 </div>
