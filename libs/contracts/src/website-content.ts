@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { serviceIcons } from './service-icons';
 import { catalogues, navigation, phrasePairs, translate } from './website-copy';
 
 export type ContentLocale = 'fa' | 'en';
@@ -23,6 +24,12 @@ const links = {
 function defaults(locale: ContentLocale) {
   return {
     ...catalogues[locale],
+    services: catalogues[locale].services.map((service) => ({
+      ...service,
+      fullDescription: '',
+      contactLabel: '',
+      icon: service.slug,
+    })),
     images,
     links,
     navigation: Object.fromEntries([
@@ -158,6 +165,8 @@ export const contentChangeSchema = z
       valid = catalogues.en.regions.some((r) => r.id === value);
     if (field.kind === 'service')
       valid = catalogues.en.services.some((r) => r.slug === value);
+    if (field.group === 'services' && field.name === 'icon')
+      valid = Object.hasOwn(serviceIcons, value);
     if (field.name === 'code') valid = /^[A-Z]{2}$/.test(value);
     if (!valid)
       ctx.addIssue({

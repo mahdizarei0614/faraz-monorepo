@@ -16,6 +16,9 @@ const names: Record<string, [string, string]> = {
   links: ['Page links', 'پیوندهای صفحات'],
   title: ['Title', 'عنوان'],
   description: ['Description', 'توضیحات'],
+  icon: ['Service icon', 'نماد خدمت'],
+  contactLabel: ['Contact button text', 'متن دکمهٔ تماس'],
+  fullDescription: ['Full service description', 'توضیحات کامل خدمت'],
   intro: ['Introduction', 'معرفی'],
   subtitle: ['Subtitle', 'زیرعنوان'],
   primary: ['Primary button', 'دکمهٔ اصلی'],
@@ -60,6 +63,8 @@ export function editorLabel(id: string, locale: ContentLocale) {
   return names[id]?.[locale === 'fa' ? 1 : 0] ?? id;
 }
 export function fieldTitle(field: WebsiteField, locale: ContentLocale) {
+  if (field.group === 'services' && field.name === 'description')
+    return locale === 'fa' ? 'خلاصهٔ کارت' : 'Card summary';
   return field.group === 'interface'
     ? field.defaults[locale]
     : editorLabel(field.name, locale);

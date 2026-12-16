@@ -1303,18 +1303,18 @@ export const catalogues = {
 };
 export const navigation = [
   { id: 'services', fa: 'خدمات', en: 'Services' },
-  { id: 'disciplines', fa: 'رشته های تحت پوشش', en: 'Covered disciplines' },
-  { id: 'countries', fa: 'کشورهای تحت پوشش', en: 'Covered countries' },
-  { id: 'pathways', fa: 'مسیر های تحت پوشش', en: 'Covered pathways' },
+  { id: 'disciplines', fa: 'رشته های تحت پوشش', en: 'Disciplines' },
+  { id: 'countries', fa: 'کشورهای تحت پوشش', en: 'Countries' },
+  { id: 'pathways', fa: 'مسیر های تحت پوشش', en: 'Pathways' },
   { id: 'faq', fa: 'نقشه ی راه', en: 'Roadmap' },
   {
     id: 'opportunities',
     fa: 'فرصت های تحصیلی و کاری',
-    en: 'Study and work opportunities',
+    en: 'Opportunities',
   },
-  { id: 'blog', fa: 'بانک دانش', en: 'Knowledge bank' },
-  { id: 'about', fa: 'درباره ی ما', en: 'About us' },
-  { id: 'contact', fa: 'ارتباط با ما', en: 'Contact us' },
+  { id: 'blog', fa: 'بانک دانش', en: 'Guides' },
+  { id: 'about', fa: 'درباره ی ما', en: 'About' },
+  { id: 'contact', fa: 'ارتباط با ما', en: 'Contact' },
 ] as const;
 export const phrasePairs: [string, string, string][] = [
   ['تماس مستقیم', 'تماس مستقیم', 'Call directly'],
@@ -1764,6 +1764,7 @@ export const phrasePairs: [string, string, string][] = [
   ['درباره ما', 'درباره ما', 'About us'],
   ['درباره فراز', 'درباره فراز', 'About Faraz'],
   ['ارتباط با ما', 'ارتباط با ما', 'Contact us'],
+  ['بستن', 'بستن', 'Close'],
   ['پابرگ', 'پابرگ', 'Footer'],
   ['بازگشت به بالا', 'بازگشت به بالا', 'Back to top'],
   ['ایمیل', 'ایمیل', 'Email'],

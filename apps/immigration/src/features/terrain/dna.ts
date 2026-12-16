@@ -1,6 +1,6 @@
 import vertexSource from './shaders/dna.vert.glsl';
 import fragmentSource from './shaders/dna.frag.glsl';
-import { contactAtlasWidth, createContactAtlas } from './contact-particles';
+import { createParticleAtlas } from './specimen-particles';
 import type { ParticleMotion } from './particle-motion';
 import { sectionScenes } from '../landing/sections';
 import { createProgram } from './webgl-program';
@@ -36,23 +36,24 @@ export function createDna(gl: WebGL2RenderingContext) {
   const atlas = gl.createTexture();
   if (!atlas) {
     gl.deleteProgram(program);
-    throw new Error('Could not allocate the contact particle atlas.');
+    throw new Error('Could not allocate the particle atlas.');
   }
   gl.bindTexture(gl.TEXTURE_2D, atlas);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const { data, width, height } = createParticleAtlas(particleCount);
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
     gl.RGBA32F,
-    contactAtlasWidth,
-    Math.ceil(particleCount / contactAtlasWidth),
+    width,
+    height,
     0,
     gl.RGBA,
     gl.FLOAT,
-    createContactAtlas(particleCount),
+    data,
   );
   const particleTone = gl.getUniformLocation(program, 'uParticleTone');
   const density = gl.getUniformLocation(program, 'uDensity');

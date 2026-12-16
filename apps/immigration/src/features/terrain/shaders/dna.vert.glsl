@@ -15,7 +15,7 @@ const int sceneCount = 10;
 uniform float uComposition[sceneCount];
 uniform vec4 uFaqSpheres[4];
 uniform vec4 uLabAreas[2];
-uniform highp sampler2D uContactAtlas;
+uniform highp sampler2D uParticleAtlas;
 uniform vec3 uContactArea;
 uniform vec3 uParticleTone;
 uniform vec3 uGreenLiquid;
@@ -272,121 +272,83 @@ vec4 labFlask(int chapter, uint seed, vec2 drift, out vec3 tone, out float light
   return vec4(pixel, dotSize, blur * max(0.75, scale / 100.0));
 }
 
-// Grains are born along the spine and then along each leaflet. Each grain
-// keeps its own place on a curled blade as it opens, including the tip.
-vec3 serviceFrond(float t, float lane, float phase, vec2 drift, float aspect,
-    out float light, out float grain, out float softness) {
-  int leaflet = gl_InstanceID % 25;
-  bool stem = leaflet == 0;
-  float side = leaflet % 2 == 0 ? -1.0 : 1.0;
-  float joint = stem ? t : (floor(float(leaflet - 1) * 0.5) + 1.0) / 14.0;
-  float path = joint * 0.57 + (stem ? 0.0 : (0.05 + t * 0.24));
-  float birth = path + (lane - 0.5) * 0.044;
-  float opening = smoothstep(birth - 0.12, min(0.99, birth + 0.24), uLocaleLayer.y);
-  float detach = smoothstep(0.06 + (0.85 - path) * 0.42 + lane * 0.04, 1.0, uLocaleLayer.z);
-  float growing = 4.0 * opening * (1.0 - opening);
-  float sway = sin(uTime * 0.29 + joint * 2.2);
-  vec3 p = vec3(0.22 - joint * 0.08 - joint * joint * 0.36 + sway * joint * 0.026,
-    -0.15 + joint * 1.19, 0.045 * sin(joint * 4.2));
-
-  // The young crozier curls back toward the stem. As the rolled edge opens,
-  // the mature outline reaches full length without gathering grains at one point.
-  if (!stem) {
-    float span = (0.17 + 0.26 * sin(joint * 3.35)) * (1.0 - 0.65 * joint);
-    float rib = phase < 0.4 ? -1.0 : (phase < 0.8 ? 1.0 : (phase < 0.9 ? 0.0 : lane * 2.0 - 1.0));
-    float arch = sin(t * tau * 0.5);
-    vec2 blade = vec2(t, 0.78 * t * t + 0.16 * t + arch * rib * 0.14);
-    float curl = (1.0 - opening) * (0.52 + 2.2 * t);
-    blade = mat2(cos(curl), sin(curl), -sin(curl), cos(curl)) * blade;
-    float budRadius = growing * (0.002 + 0.006 * t);
-    vec2 bead = vec2(cos(phase * tau), sin(phase * tau)) * budRadius;
-    p.xy += blade * vec2(side, 1.0) * span * mix(0.52, 1.0, opening) + bead;
-    p.z += span * t * (side * 0.25 + sway * 0.13) + arch * 0.026;
-  }
-  // Release starts at the outer tips. The flecks lift in small shared eddies
-  // with enough individual drift for the silhouette to fray along its edge.
-  float breeze = 2.2 * joint + 1.6 * t + uTime * 0.32;
-  p.xy += detach * vec2(side * 0.030 + sin(breeze) * 0.055,
-    0.046 + 0.025 * cos(breeze)) + detach * detach * (drift * 0.084 + vec2(0.015, 0.055));
-  p.z += detach * (lane - 0.5) * 0.16;
-  p.xy += drift * vec2(0.007, 0.006);
-  float fit = min(1.0, aspect * 1.35);
-  p.x = mix(0.62, 0.77, smoothstep(0.65, 1.6, aspect)) + p.x * fit / aspect;
-  float awake = smoothstep(0.0, 0.22, uLocaleLayer.y);
-  light = awake * opening * (1.0 - detach) * (1.0 + 0.18 * growing);
-  grain = (1.0 + growing * (stem ? 0.12 : 0.34)) * (1.0 - 0.24 * detach);
-  softness = detach * (0.0011 + lane * 0.0015);
-  return p;
+// Four equal-height pages share the contact mark's particle indexing.
+vec4 atlasPoint(int page) {
+  ivec2 size = textureSize(uParticleAtlas, 0);
+  return texelFetch(uParticleAtlas, ivec2(gl_InstanceID % size.x,
+    gl_InstanceID / size.x + page * (size.y / 4)), 0);
 }
 
-// A moving crown stays pointed while the shaft accretes at its final scale.
-// Only the crown rides the growth front. Grains lower down settle into place.
-vec3 disciplineCrystals(float t, float lane, float phase, vec2 drift, float aspect,
-    out float light, out float softness) {
-  int crystal = gl_InstanceID % 3;
-  float shard = float(crystal);
-  float height = crystal == 0 ? 0.95 : (crystal == 1 ? 0.67 : 0.54);
-  float tilt = crystal == 0 ? -0.10 : (crystal == 1 ? 0.36 : -0.51);
-  float radius = height * 0.134;
-  float yaw = uTime * 0.09 + shard * 0.72;
-  float face = floor(lane * 6.0);
-  float angle = tau * face / 6.0 + yaw;
-  vec2 corner = vec2(cos(angle), sin(angle));
-  vec2 next = vec2(cos(angle + tau / 6.0), sin(angle + tau / 6.0));
-  bool shoulder = phase > 0.91;
-  float level = shoulder ? 0.76 : t;
-  float delay = 0.065 * shard;
-  float heightBuilt = clamp((uLocaleLayer.y - delay) / (1.0 - delay), 0.0, 1.0);
-  float widthBuilt = 1.0 - pow(1.0 - heightBuilt, 3.0);
-  float cap = widthBuilt * 0.24;
-  float shaft = heightBuilt - cap;
-  float across = shoulder ? t : (phase < 0.60 ? 0.0 : fract(lane * 6.0));
-  float taper = min(1.0 - level, 0.24) / 0.24;
-  float surface = level;
-  float seated = 1.0;
-  if (level >= 0.76) {
-    surface = shaft + cap * (1.0 - taper);
-    // Fewer luminous grains fit on a small seed. Compensate for projected
-    // area so the first facets glow gently without an additive flash.
-    light = widthBuilt * heightBuilt;
-  } else {
-    seated = smoothstep(-0.09, 0.08, shaft - level + heightBuilt * 0.09);
-    light = widthBuilt * seated;
-  }
-  vec2 facet = mix(corner, next, across) * radius * taper * widthBuilt * (0.82 + 0.24 * surface);
-  float pitch = 0.37 + 0.07 * sin(shard + uTime * 0.13);
-  vec2 sideView = mat2(cos(pitch), sin(pitch), -sin(pitch), cos(pitch)) * vec2(surface * height, facet.y);
-  mat2 lean = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt));
-  vec2 profile = lean * vec2(facet.x, sideView.x);
-  profile += (1.0 - seated) * vec2(corner.x * 0.031, -0.023);
-  softness = 0.0014 * (1.0 - seated);
+mat2 rotatePlane(float angle) {
+  float c = cos(angle), s = sin(angle);
+  return mat2(c, s, -s, c);
+}
 
-  if (uLocaleLayer.z > 0.0) {
-    // Oblique cleavage planes split adjacent faces into coherent pieces.
-    // Upper pieces loosen first. Each opens a narrow seam before it drifts.
-    float slab = floor(clamp(level * 3.0 + 0.20 * cos(tau * (face + across) / 6.0), 0.0, 2.99));
-    float sector = floor(face * 0.5);
-    uint piece = uint(crystal * 9) + uint(slab * 3.0 + sector);
-    float weight = random(piece ^ 0x7b2du);
-    float wait = (2.0 - slab) * 0.12 + weight * 0.105;
-    float crack = smoothstep(wait, 0.93 + 0.06 * weight, uLocaleLayer.z);
-    float cleave = crack * crack;
-    float bearing = (sector * 2.0 + 1.0) * tau / 6.0 + yaw;
-    float spin = (random(piece ^ 0xf53u) - 0.5) * 1.34 * cleave;
-    vec2 pivot = lean * vec2(cos(bearing) * radius * 0.65 * widthBuilt,
-      (slab + 0.5) / 3.0 * height * heightBuilt * cos(pitch));
-    profile = pivot + mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * (profile - pivot);
-    profile += vec2(cos(bearing) * (0.07 + 0.08 * weight), 0.050 + weight * 0.032) * crack;
-    profile.y -= cleave * (0.09 + 0.14 * weight);
-    profile += cleave * drift * (0.013 + 0.019 * phase);
-    light *= 1.0 - smoothstep(0.05, 1.0, crack);
-    softness += cleave * (0.0014 + weight * 0.0018);
+vec3 instrumentPose(bool microscope, float lane, float phase, vec2 drift, float aspect,
+    out float light, out float grain, out float softness) {
+  vec4 samplePoint = atlasPoint(microscope ? 1 : 2);
+  vec3 p = samplePoint.xyz;
+  float buildOrder;
+  vec2 center;
+  float scale;
+  float aspectFit = smoothstep(0.65, 1.65, aspect);
+  if (microscope) {
+    // The base and arm resolve first, then the optics. Keep the stage's
+    // negative space readable as the instrument gently turns in perspective.
+    buildOrder = clamp(p.y + 0.48, 0.0, 1.0);
+    p = turnY(p, -0.31 + 0.12 * sin(uTime * 0.13));
+    p.yz = rotatePlane(0.13) * p.yz;
+    center = vec2(mix(0.57, 0.80, aspectFit), 0.49);
+    scale = min(0.84, 0.98 * aspect);
+  } else {
+    int index = gl_InstanceID % 3;
+    float id = float(index);
+    buildOrder = clamp(0.33 + p.y * 0.44 + id * 0.095, 0.0, 1.0);
+    p = turnY(p, 0.40 * sin(uTime * 0.12 + id * 2.4));
+    p.xy = rotatePlane((index == 0 ? -0.21 : (index == 1 ? 0.51 : -0.88))
+      + 0.065 * sin(uTime * 0.18 + id)) * p.xy;
+    center = index == 0 ? vec2(mix(0.69, 0.80, aspectFit), 0.59)
+      : index == 1 ? vec2(0.39, 0.22) : vec2(0.19, 0.72);
+    center += vec2(0.010 * sin(uTime * 0.105 + id), 0.013 * cos(uTime * 0.13 + id));
+    scale = (index == 0 ? 0.44 : (index == 1 ? 0.24 : 0.19)) * min(1.0, aspect * 1.5);
   }
-  profile.x += crystal == 0 ? 0.0 : (crystal == 1 ? -0.077 : 0.065);
-  profile += drift * 0.005;
-  float fit = min(1.0, aspect * 1.45);
-  float center = mix(0.60, 0.73, smoothstep(0.65, 1.6, aspect));
-  return vec3(center + profile.x * fit / aspect, 0.026 + profile.y, sideView.y + shard * 0.021);
+  float start = buildOrder * 0.51 + 0.085 * lane;
+  float assembly = smoothstep(start, start + 0.39, uLocaleLayer.y);
+  float departure = smoothstep(0.48 * (1.0 - buildOrder) + 0.07 * phase, 1.0, uLocaleLayer.z);
+  float loose = (1.0 - assembly) + departure;
+  p.xy += loose * ((0.09 + 0.13 * lane) * drift + vec2(0.036 * sin(phase * tau), 0.07));
+  p.z += loose * 0.18 * (phase - 0.5);
+  p.xy += drift * (microscope ? 0.0025 : 0.0040);
+  light = assembly * (1.0 - departure) * samplePoint.w * (0.90 + 0.15 * phase);
+  grain = mix(0.68, 0.96, samplePoint.w) * (1.0 - 0.23 * departure);
+  softness = loose * 0.0023;
+  return vec3(center + p.xy * scale / vec2(aspect, 1.0), p.z * scale);
+}
+
+vec3 culturePose(float language, float aspect, vec2 drift, out float grain) {
+  const vec2 centers[6] = vec2[6](vec2(0.13,0.68), vec2(0.76,0.79), vec2(0.20,0.25),
+    vec2(0.88,0.34), vec2(0.49,0.16), vec2(0.48,0.77));
+  const float sizes[6] = float[6](0.137,0.118,0.125,0.096,0.086,0.094);
+  const float angles[6] = float[6](0.0,-0.43,0.58,0.9,0.56,-0.83);
+  int index = gl_InstanceID % 6;
+  float id = float(index);
+  vec4 samplePoint = atlasPoint(3);
+  vec3 p = samplePoint.xyz;
+  if (samplePoint.w > 1.15) {
+    float wave = sin(4.0*p.x + uTime*0.68 + id);
+    p.y += index % 3 == 1 ? wave * 0.16 * smoothstep(1.08, 1.95, abs(p.x))
+      : 0.028 * wave;
+  }
+  float clock = uTime * (0.066 + 0.006 * id) + id * 1.81;
+  p = turnY(p, (index % 3 == 0 ? clock : 0.47 * sin(clock)) + 0.47 * language);
+  p.xy = rotatePlane(angles[index] + 0.20 * sin(clock * 0.81) + (0.28 - 0.10*id)*language) * p.xy;
+  // Each organism swims on its own continuous path. Turning the page direction
+  // bends that path slightly without exchanging the organisms' screen positions.
+  vec2 center = centers[index] + vec2(0.026 * sin(clock + 0.5 * language),
+    0.031 * cos(clock * 0.79 - 0.62 * language));
+  float scale = sizes[index] * min(1.0, aspect * 1.46);
+  grain = 0.70 + 0.26 * samplePoint.w;
+  return vec3(center + (p.xy + drift * 0.015) * scale / vec2(aspect, 1.0), p.z * scale);
 }
 
 // The figures and crescents stay in the logo's original frame. Only the
@@ -480,22 +442,13 @@ vec4 formation(int chapter, uint seed, vec2 drift, out float light) {
     point = vec2(t, lane) + wander(seed, 0.070) * vec2(0.015 / aspect, 0.009);
     blur = (0.001 + phase * 0.006) * height;
   } else if (chapter == 7) {
-    // Three inclined orbital paths for Covered Countries.
-    float ring = floor(lane * 3.0);
-    float radius = 0.36 + ring * 0.085;
-    float angle = tau * t + uTime * (0.11 + ring * 0.024);
-    float reshape = smoothstep(0.06 * ring, 0.88 + 0.06 * ring, language);
-    float tilt = mix(-0.50 + ring * 0.46, 0.50 - ring * 0.46, reshape);
-    float opening = 0.50 + 0.18 * sin(reshape * tau * 0.5);
-    vec2 arc = vec2(cos(angle), opening * sin(angle)) * radius;
-    arc = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * arc;
-    point = vec2(0.50, 0.53) + (arc + drift * 0.018) / vec2(aspect, 1.0);
-    blur = (0.001 + 0.007 * (0.5 + 0.5 * sin(angle))) * height;
+    vec3 culture = culturePose(language, aspect, drift, grain);
+    point = culture.xy;
+    depth = culture.z;
+    blur = (0.0004 + abs(depth - 0.03) * 0.017) * height;
   } else {
-    vec3 model;
     float softness;
-    if (chapter == 8) model = serviceFrond(t, lane, phase, drift, aspect, light, grain, softness);
-    else model = disciplineCrystals(t, lane, phase, drift, aspect, light, softness);
+    vec3 model = instrumentPose(chapter == 8, lane, phase, drift, aspect, light, grain, softness);
     point = vec2(0.5 + uLocaleLayer.x * (model.x - 0.5), model.y);
     depth = model.z;
     blur = (0.00055 + abs(depth - 0.04) * 0.014 + softness) * height;
@@ -539,8 +492,7 @@ void main() {
     float formationLight = 1.0;
     vec4 mark = vec4(-1.0);
     if (chapter == 6 && uContactArea.z > 0.0) {
-      int width = textureSize(uContactAtlas, 0).x;
-      mark = texelFetch(uContactAtlas, ivec2(gl_InstanceID % width, gl_InstanceID / width), 0);
+      mark = atlasPoint(0);
     }
     if (flask) {
       vec3 flaskTone;
@@ -586,7 +538,7 @@ void main() {
   float warmth = variation * 0.33 * (1.0 - uComposition[0] - vLiquidPalette);
   vec3 sceneTone = mix(uParticleTone, vec3(1.0, 0.88, 0.63), warmth);
   vTone = mix(sceneTone * (1.0 - flaskWeight) + glassTone, markTone, markWeight);
-  // Fully sleeping grains and the unbuilt shaft need no fragment work.
+  // Fully sleeping grains and unassembled parts need no fragment work.
   gl_Position = opacity < 0.0001 ? vec4(2.0, 2.0, 0.0, 1.0)
     : vec4((shape.xy + vOffset) / uResolution * 2.0 - 1.0, 0.0, 1.0);
 }

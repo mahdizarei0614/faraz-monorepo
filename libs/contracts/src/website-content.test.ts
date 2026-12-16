@@ -33,6 +33,33 @@ describe('website content', () => {
       websiteText('تماس مستقیم', 'en', { 'phrase/تماس مستقیم': { en: '' } }),
     ).toBe('');
   });
+  it('keeps service modal overrides independent by service and language', () => {
+    const edits = {
+      'services/roadmap/contactLabel': { en: 'Discuss my roadmap' },
+      'services/roadmap/icon': { en: 'language' },
+    };
+    const roadmap = websiteContent('en', edits).services.find(
+      (s) => s.slug === 'roadmap',
+    );
+    expect(roadmap?.contactLabel).toBe('Discuss my roadmap');
+    expect(roadmap?.icon).toBe('language');
+    expect(
+      websiteContent('fa', edits).services.find((s) => s.slug === 'roadmap')
+        ?.icon,
+    ).toBe('roadmap');
+    expect(websiteContent('en', edits).services[0]?.contactLabel).toBe('');
+    const change = {
+      id: 'services/roadmap/icon',
+      locale: 'en',
+      previous: null,
+    };
+    expect(
+      contentChangeSchema.safeParse({ ...change, value: 'language' }).success,
+    ).toBe(true);
+    expect(
+      contentChangeSchema.safeParse({ ...change, value: 'unknown' }).success,
+    ).toBe(false);
+  });
   it('accepts known editorial fields and rejects executable links and unknown keys', () => {
     const parse = (id: string, value: string) =>
       contentChangeSchema.safeParse({ id, locale: 'fa', value, previous: null })

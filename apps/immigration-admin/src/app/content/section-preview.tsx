@@ -20,6 +20,7 @@ import {
 } from '@faraz/contracts';
 import { useAdminLocale } from '@/features/i18n/admin-locale';
 import { InlineField as Field, useFields } from './inline-field';
+import { ServiceCards } from './service-editor';
 import { editorLabel } from './editor-labels';
 
 export const sectionIds = [
@@ -182,12 +183,14 @@ function Contact() {
 }
 
 export function SectionPreview({
+  onSelectService,
   section,
   opportunities,
   page,
 }: {
   section: string;
   opportunities: Opportunity[];
+  onSelectService: (slug: string) => void;
   page: number;
 }) {
   const { lang, value } = useFields();
@@ -222,20 +225,7 @@ export function SectionPreview({
             intro="servicesIntro"
             eyebrow={phrase('تخصص، در هر قدم')}
           />
-          <div className="preview-cards">
-            {c.services.map((row) => (
-              <article className="preview-card" key={row.slug}>
-                <Field
-                  id={'services/' + row.slug + '/title'}
-                  appearance="card-title"
-                />
-                <Field id={'services/' + row.slug + '/description'} />
-                <Details>
-                  <Field id={'services/' + row.slug + '/imageTitle'} caption />
-                </Details>
-              </article>
-            ))}
-          </div>
+          <ServiceCards onSelect={onSelectService} />
         </>
       );
     case 'disciplines':

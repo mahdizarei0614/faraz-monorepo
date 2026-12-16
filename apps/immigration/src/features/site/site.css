@@ -81,62 +81,9 @@
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
 }
-.service-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.service-details section:target {
-  border-color: var(--gold);
-}
-.service-details section {
-  scroll-margin-block-start: 12px;
-}
-.service-details .pill-button {
-  margin-block-start: 10px;
-}
-.service-tile {
-  position: relative;
-  min-inline-size: 0;
-  padding: 18px 22px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: start;
-  gap: 8px 12px;
-  transition:
-    border-color 0.2s,
-    background 0.2s;
-}
-.service-tile:hover,
 .catalog-link:hover {
   background: var(--glass-sheen), #304d752e;
   border-color: #e8cc8b70;
-}
-.tile-index {
-  color: var(--gold);
-  font-size: 0.72rem;
-  padding-block-start: 4px;
-}
-.service-tile h3 {
-  margin: 0;
-  padding-inline-end: 15px;
-  font-size: 1.03rem;
-  line-height: 1.7;
-  font-weight: 600;
-}
-.service-tile p {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 0.83rem;
-  line-height: 1.8;
-  color: var(--muted-ink);
-}
-.tile-arrow {
-  position: absolute;
-  inset-inline-end: 14px;
-  inset-block-start: 16px;
-  color: var(--gold);
-  font-size: 0.9rem;
 }
 .catalog-search {
   min-inline-size: 0;
@@ -664,9 +611,6 @@
   .catalog-links {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .service-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .opportunity-grid {
     grid-template-columns: 1fr;
   }
@@ -686,25 +630,6 @@
   .catalog-link {
     padding: 10px 12px;
     font-size: 0.8rem;
-  }
-  .service-tile {
-    padding: 16px;
-    gap: 6px;
-  }
-  .service-tile h3 {
-    font-size: 0.88rem;
-  }
-  .service-tile p {
-    font-size: 0.76rem;
-  }
-  .tile-index {
-    display: none;
-  }
-  .tile-arrow {
-    display: none;
-  }
-  .service-tile h3 {
-    padding: 0;
   }
   .pathway-card {
     min-block-size: 0;
@@ -1340,12 +1265,6 @@
   }
 }
 @media (max-width: 720px) {
-  .services-section .service-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .services-section .service-tile {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .stories-section {
     padding-block: 22px;
   }

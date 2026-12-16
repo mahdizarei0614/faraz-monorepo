@@ -1,6 +1,11 @@
 const fa: Record<string, string> = {
   'Select a section, then click its text or images to edit.':
     'یک بخش را انتخاب کنید و برای ویرایش روی متن یا تصویر آن بزنید.',
+  'Edit service': 'ویرایش خدمت',
+  'Service card': 'کارت خدمت',
+  'Service details': 'جزئیات خدمت',
+  'Showing the card summary until you add a full description.':
+    'تا زمانی که توضیحات کامل را وارد کنید، خلاصهٔ کارت نمایش داده می‌شود.',
   'Website section': 'بخش سایت',
   'Content language': 'زبان محتوا',
   Compare: 'مقایسه',

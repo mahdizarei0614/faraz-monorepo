@@ -14,6 +14,7 @@ import {
   ConsultationLink,
 } from './site-parts';
 import { CatalogSearch } from './catalog-search';
+import { ServiceDescription } from './service-grid';
 import { ContactForm } from '../landing/contact-form';
 type Context = Partial<
   Pick<
@@ -52,21 +53,7 @@ export function CatalogContent({
         intro={c.servicesIntro}
         scene={sectionScenes.services}
       >
-        <div className="reading-copy service-details">
-          {c.services.map((service) => (
-            <section
-              key={service.slug}
-              id={service.slug}
-              tabIndex={-1}
-              aria-labelledby={`service-${service.slug}`}
-              className="glass-panel reading-panel"
-            >
-              <h2 id={`service-${service.slug}`}>{service.title}</h2>
-              <p>{service.description}</p>
-              <ConsultationLink context={{ service: service.slug }} />
-            </section>
-          ))}
-        </div>
+        <ServiceGrid catalog />
       </SitePage>
     );
   if (catalog === 'pathways')
@@ -130,7 +117,7 @@ export function CatalogContent({
         intro={<ContactIntro />}
         scene={sectionScenes.contact}
       >
-        <ContactPanel />
+        <ContactPanel serviceSlug={context.service} />
       </SitePage>
     );
   if (catalog === 'roadmap')
@@ -194,6 +181,7 @@ export function CatalogDetail({
     slug: string;
     title: string;
     description?: string;
+    fullDescription?: string;
     imageTitle?: string;
     imageDescription?: string;
     tags?: string[];
@@ -232,6 +220,9 @@ export function CatalogDetail({
         <div className="glass-panel reading-panel">
           {'imageTitle' in item && item.imageTitle !== item.title && (
             <h2>{item.imageTitle}</h2>
+          )}
+          {item.fullDescription?.trim() && (
+            <ServiceDescription text={item.fullDescription} />
           )}
           {'imageDescription' in item && (
             <>

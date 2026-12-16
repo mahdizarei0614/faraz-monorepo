@@ -18,3 +18,4 @@ export * from './catalog';
 export * from './site';
 export * from './website-copy';
 export * from './website-content';
+export * from './service-icons';

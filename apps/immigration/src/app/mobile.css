@@ -127,7 +127,6 @@
   }
 
   .hero .hero-copy > .formatted-copy,
-  .service-tile > .formatted-copy,
   .opportunities-section .section-heading > .formatted-copy {
     white-space: normal;
     text-align: start;
@@ -174,29 +173,7 @@
     min-block-size: 0;
     max-block-size: none;
     grid-auto-rows: max-content;
-    gap: 10px;
-  }
-
-  .services-section .service-tile {
-    padding-block: 14px;
-    padding-inline: 14px;
-    align-content: start;
-  }
-
-  .services-section .service-tile h3 {
-    padding-inline-end: 22px;
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .services-section .service-tile p {
-    font-size: 0.875rem;
-    line-height: 1.65;
-  }
-
-  .service-tile .tile-arrow {
-    display: block;
-    transform: scaleX(var(--inline-direction));
+    gap: 7px;
   }
 
   .catalog-section .catalog-preview {

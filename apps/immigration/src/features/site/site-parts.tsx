@@ -68,29 +68,8 @@ export function SitePage({
     </InnerPage>
   );
 }
-export function ServiceGrid() {
-  const { content: c, locale } = useLocale();
-  return (
-    <div className="service-grid" data-tour-scroll>
-      {c.services.map((s, i) => (
-        <Link
-          key={s.slug}
-          className="service-tile glass-panel"
-          href={`/services#${s.slug}`}
-        >
-          <span className="tile-index" aria-hidden="true">
-            {(i + 1).toLocaleString(locale, { minimumIntegerDigits: 2 })}
-          </span>
-          <h3>{s.title}</h3>
-          <p className="formatted-copy">{s.description}</p>
-          <span className="tile-arrow" aria-hidden="true">
-            ↗
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
+export { ServiceGrid } from './service-grid';
+
 export function PathwayGrid({ preview = false }: { preview?: boolean }) {
   const { content: c, t, locale } = useLocale();
   const grid = useRef<HTMLDivElement>(null);
@@ -222,7 +201,13 @@ export function ContactIntro() {
   );
 }
 
-export function ContactPanel({ preview = false }: { preview?: boolean }) {
+export function ContactPanel({
+  preview = false,
+  serviceSlug,
+}: {
+  preview?: boolean;
+  serviceSlug?: string;
+}) {
   const { content: c, t } = useLocale();
   const Heading = preview ? 'h3' : 'h2';
   return (
@@ -233,7 +218,12 @@ export function ContactPanel({ preview = false }: { preview?: boolean }) {
         <ContactChannels values={!preview} />
         <ConsultationLink />
       </div>
-      <ContactForm />
+      <ContactForm
+        context={serviceSlug ? { service: serviceSlug } : undefined}
+        subject={c.services
+          .find((item) => item.slug === serviceSlug)
+          ?.title.slice(0, 200)}
+      />
     </div>
   );
 }

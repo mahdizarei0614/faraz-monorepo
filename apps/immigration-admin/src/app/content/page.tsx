@@ -4,7 +4,12 @@ import { adminBlogApi } from '@/features/posts/blog-api';
 import { readAdminLocale } from '@/features/i18n/admin-locale.server';
 import { WebsiteEditor } from './website-editor';
 import './content.css';
-export default async function ContentPage() {
+export default async function ContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string | string[] }>;
+}) {
+  const { section } = await searchParams;
   const { t } = await readAdminLocale();
   const api = adminBlogApi();
   const [values, opportunities] = await Promise.all([
@@ -16,7 +21,11 @@ export default async function ContentPage() {
   return (
     <AdminShell active="content">
       {values ? (
-        <WebsiteEditor initial={values} opportunities={opportunities} />
+        <WebsiteEditor
+          initial={values}
+          initialSection={typeof section === 'string' ? section : undefined}
+          opportunities={opportunities}
+        />
       ) : (
         <>
           <h1>{t('Website content')}</h1>

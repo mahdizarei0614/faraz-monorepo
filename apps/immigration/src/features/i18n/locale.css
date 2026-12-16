@@ -65,9 +65,8 @@ html[lang='en'] .faq-answer h3 {
     padding-inline: 8px;
   }
   .section-links a:lang(en) {
-    white-space: normal;
+    white-space: nowrap;
     inline-size: max-content;
-    max-inline-size: 13.4ch;
     text-align: center;
     line-height: 1.18;
     padding-inline: 6px;
@@ -100,14 +99,6 @@ html[lang='en'] .faq-answer h3 {
   }
 }
 @media (max-width: 640px) {
-  .services-section .service-tile {
-    min-block-size: 76px;
-    align-content: center;
-  }
-  .services-section .service-tile h3 {
-    font-size: 0.86rem;
-    line-height: 1.6;
-  }
   .stories-section {
     position: relative;
   }
@@ -138,9 +129,6 @@ html[lang='en'] .faq-answer h3 {
 @media (min-width: 951px) and (max-height: 850px) {
   .services-section .eyebrow {
     display: none;
-  }
-  .services-section .service-tile {
-    padding: 14px 18px;
   }
 }
 @media (max-width: 640px) and (max-height: 740px) {

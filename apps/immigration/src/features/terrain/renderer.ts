@@ -451,6 +451,7 @@ export function createTerrainRenderer(
       playing = value;
       previous = undefined;
       if (!value) {
+        orientation.setDirection(document.documentElement.dir === 'rtl', false);
         settleCamera();
         settleScene();
         resetPointer();

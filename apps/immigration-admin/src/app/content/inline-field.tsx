@@ -4,6 +4,7 @@ import { Check, Pencil, ImagePlus, Undo2 } from 'lucide-react';
 import Image from 'next/image';
 import {
   catalogues,
+  serviceIcons,
   websiteFields,
   type ContentLocale,
   type WebsiteField,
@@ -44,6 +45,7 @@ export function InlineField({
   id,
   appearance = 'body',
   caption = false,
+  fallback,
 }: {
   id: string;
   appearance?:
@@ -59,6 +61,7 @@ export function InlineField({
     | 'logo'
     | 'tag';
   caption?: boolean;
+  fallback?: string;
 }) {
   const { lang, value, isChanged, edit, upload } = useFields();
   const { t, locale } = useAdminLocale();
@@ -71,17 +74,25 @@ export function InlineField({
     current = value(id, lang);
   const codeText = field.kind === 'link' || field.name === 'code';
   const options =
-    field.kind === 'region'
-      ? catalogues[lang].regions.map((r) => [
-          r.id,
-          value('regions/' + r.id + '/title', lang),
+    field.group === 'services' && field.name === 'icon'
+      ? Object.entries(serviceIcons).map(([key, preset]) => [
+          key,
+          preset[locale],
         ])
-      : field.kind === 'service'
-        ? catalogues[lang].services.map((s) => [
-            s.slug,
-            value('services/' + s.slug + '/title', lang),
+      : field.kind === 'region'
+        ? catalogues[lang].regions.map((r) => [
+            r.id,
+            value('regions/' + r.id + '/title', lang),
           ])
-        : undefined;
+        : field.kind === 'service'
+          ? catalogues[lang].services.map((s) => [
+              s.slug,
+              value('services/' + s.slug + '/title', lang),
+            ])
+          : undefined;
+  const displayedValue =
+    options?.find(([key]) => key === current)?.[1] ??
+    (fallback !== undefined && !current.trim() ? fallback : current);
   function close(cancel = false) {
     if (cancel) edit(id, lang, original.current);
     setEditing(false);
@@ -176,7 +187,8 @@ export function InlineField({
               aria-label={label}
               lang={lang}
               dir={codeText ? 'ltr' : undefined}
-              rows={1}
+              placeholder={fallback}
+              rows={field.name === 'fullDescription' ? 7 : 1}
               maxLength={20000}
               value={current}
               onChange={(e) => edit(id, lang, e.target.value)}
@@ -227,9 +239,7 @@ export function InlineField({
             />
           ) : (
             <span dir={codeText ? 'ltr' : undefined}>
-              {(options?.find(([key]) => key === current)?.[1] ?? current) || (
-                <i>{fieldTitle(field, locale)}</i>
-              )}
+              {displayedValue || <i>{fieldTitle(field, locale)}</i>}
             </span>
           )}
           <Pencil size={12} aria-hidden="true" className="edit-mark" />

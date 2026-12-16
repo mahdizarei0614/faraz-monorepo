@@ -32,6 +32,7 @@ import {
   fieldById,
   meaningfulTitle,
 } from './inline-field';
+import { ServiceEditorDialog, ServiceEditorSheet } from './service-editor';
 import { editorLabel } from './editor-labels';
 import {
   interfaceFields,
@@ -59,14 +60,20 @@ function setValue(
 export function WebsiteEditor({
   initial,
   opportunities,
+  initialSection,
 }: {
+  initialSection?: string;
   initial: ContentValues;
   opportunities: Opportunity[];
 }) {
   const { locale, t } = useAdminLocale();
   const [saved, setSaved] = useState(initial),
     [draft, setDraft] = useState<ContentValues>({});
-  const [section, setSection] = useState('hero'),
+  const [section, setSection] = useState(
+      initialSection && sectionIds.includes(initialSection)
+        ? initialSection
+        : 'hero',
+    ),
     [mode, setMode] = useState<Mode>(locale);
   const [page, setPage] = useState(0),
     [query, setQuery] = useState('');
@@ -74,6 +81,7 @@ export function WebsiteEditor({
     [error, setError] = useState('');
   const [busy, setBusy] = useState(false),
     [conflicts, setConflicts] = useState<Locator[]>([]);
+  const [service, setService] = useState<string | null>(null);
   const [jump, setJump] = useState<Locator | null>(null);
   const finder = useRef<HTMLDialogElement>(null),
     review = useRef<HTMLDialogElement>(null),
@@ -178,6 +186,11 @@ export function WebsiteEditor({
     finder.current?.close();
     review.current?.close();
     setSection(f.group);
+    setService(
+      f.group === 'services' && id.startsWith('services/')
+        ? id.split('/')[1]!
+        : null,
+    );
     if (mode !== 'both') setMode(lang);
     if (f.group === 'interface')
       setPage(Math.floor(interfaceFields.indexOf(f) / interfacePageSize));
@@ -276,6 +289,29 @@ export function WebsiteEditor({
     setQuery('');
     finder.current?.showModal();
   }
+  const languagePicker = (
+    <div
+      className="view-options"
+      role="group"
+      aria-label={t('Content language')}
+    >
+      {(['fa', 'en', 'both'] as const).map((v) => (
+        <button
+          type="button"
+          key={v}
+          lang={v === 'both' ? locale : v}
+          aria-pressed={mode === v}
+          onClick={() => setMode(v)}
+        >
+          {v === 'both' && <Columns2 size={14} />}{' '}
+          {v === 'fa' ? 'فارسی' : v === 'en' ? 'English' : t('Compare')}
+        </button>
+      ))}
+    </div>
+  );
+  function workspace(lang: ContentLocale) {
+    return { lang, value, isChanged, edit, upload };
+  }
   return (
     <section className="studio">
       <div className="studio-titlebar" ref={titlebar}>
@@ -347,24 +383,7 @@ export function WebsiteEditor({
           </span>
           <ChevronDown size={14} />
         </label>
-        <div
-          className="view-options"
-          role="group"
-          aria-label={t('Content language')}
-        >
-          {(['fa', 'en', 'both'] as const).map((v) => (
-            <button
-              type="button"
-              key={v}
-              lang={v === 'both' ? locale : v}
-              aria-pressed={mode === v}
-              onClick={() => setMode(v)}
-            >
-              {v === 'both' && <Columns2 size={14} />}{' '}
-              {v === 'fa' ? 'فارسی' : v === 'en' ? 'English' : t('Compare')}
-            </button>
-          ))}
-        </div>
+        {languagePicker}
         <button
           className="studio-find"
           type="button"
@@ -398,10 +417,9 @@ export function WebsiteEditor({
               disabled={busy}
               key={section}
             >
-              <FieldContext.Provider
-                value={{ lang, value, isChanged, edit, upload }}
-              >
+              <FieldContext.Provider value={workspace(lang)}>
                 <SectionPreview
+                  onSelectService={setService}
                   section={section}
                   opportunities={opportunities}
                   page={page}
@@ -410,6 +428,36 @@ export function WebsiteEditor({
             </fieldset>
           </article>
         ))}
+        {service && section === 'services' && (
+          <ServiceEditorDialog
+            controls={languagePicker}
+            changeCount={count}
+            onReview={() => {
+              setService(null);
+              review.current?.showModal();
+            }}
+            onDismiss={() => {
+              setService(null);
+              requestAnimationFrame(() => {
+                if (!canvas.current?.contains(document.activeElement)) {
+                  Array.from(
+                    canvas.current?.querySelectorAll<HTMLButtonElement>(
+                      '.service-edit-card',
+                    ) ?? [],
+                  )
+                    .find((button) => button.value === service)
+                    ?.focus({ preventScroll: true });
+                }
+              });
+            }}
+          >
+            {languages.map((lang) => (
+              <FieldContext.Provider key={lang} value={workspace(lang)}>
+                <ServiceEditorSheet slug={service} />
+              </FieldContext.Provider>
+            ))}
+          </ServiceEditorDialog>
+        )}
       </div>
       {section === 'interface' && (
         <div className="wire-pages">
