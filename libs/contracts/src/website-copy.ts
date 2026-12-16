@@ -1,3 +1,4 @@
+import { servicesCopy } from './services-copy';
 type Locale = 'fa' | 'en';
 export const catalogues = {
   fa: {
@@ -9,90 +10,7 @@ export const catalogues = {
       secondary: 'نقشه راه چطور ساخته می‌شود؟',
       sourceRefs: ['B017', 'B018', 'B019'],
     },
-    services: [
-      {
-        slug: 'consultation',
-        title: 'مشاوره تخصصی',
-        description:
-          'بررسی رشته، سوابق، هدف و محدودیت‌های شما\nبرای شناخت مسیرهای مناسب مهاجرت.',
-        imageTitle: 'مشاوره تخصصی',
-        sourceRef: 'B028.r2.c2',
-        imageRef: 'I02.001',
-      },
-      {
-        slug: 'roadmap',
-        title: 'مسیر ساز',
-        description:
-          'نقشه اختصاصی مقصد، رشته، فرصت‌ها و زمان‌بندی؛\nهمراه با مقاله متناسب با مسیر شما.',
-        imageTitle: 'مسیرساز',
-        sourceRef: 'B028.r3.c2',
-        imageRef: 'I02.002',
-      },
-      {
-        slug: 'full-process',
-        title: 'اجرای صفر تا صد پروسه',
-        description:
-          'همراهی در آماده‌سازی مدارک، اپلای،\nمصاحبه و مراحل اقدام تا پیش از سفر.',
-        imageTitle: 'اجرای صفر تا صد پروسه',
-        sourceRef: 'B028.r4.c2',
-        imageRef: 'I02.003',
-      },
-      {
-        slug: 'qualification-preparation',
-        title: 'پکیج معادل سازی مدرک',
-        description:
-          'آموزش تخصصی، منابع طبقه‌بندی‌شده\nو تمرین متناسب با آزمون کشور مقصد.',
-        imageTitle: 'آمادگی آزمون‌های معادل‌سازی',
-        sourceRef: 'B028.r5.c2',
-        imageRef: 'I02.004',
-      },
-      {
-        slug: 'registration',
-        title: 'رجیستری مدارک ثبت نام آزمون',
-        description:
-          'بررسی و ثبت مدارک در نهاد رسمی مقصد\nو انجام مراحل ثبت‌نام آزمون، در صورت نیاز.',
-        imageTitle: 'رجیستری مدارک و ثبت‌نام آزمون',
-        sourceRef: 'B028.r6.c2',
-        imageRef: 'I02.005',
-      },
-      {
-        slug: 'scientific-preparation',
-        title: 'پکیج رفع نواقص علمی',
-        description:
-          'شناسایی ضعف‌های رزومه و تقویت مهارت‌های\nعلمی و عملی متناسب با مسیر شما.',
-        imageTitle: 'پکیج رفع نواقص علمی',
-        sourceRef: 'B028.r7.c2',
-        imageRef: 'I02.006',
-      },
-      {
-        slug: 'language',
-        title: 'کلاس‌های زبان',
-        description:
-          'آموزش زبان و آمادگی آزمون متناسب با\nهدف تحصیلی، کاری یا کشور مقصد.',
-        imageTitle: 'کلاس‌های زبان',
-        sourceRef: 'B028.r8.c2',
-        imageRef: 'I02.007',
-      },
-      {
-        slug: 'portugal-residency',
-        title: 'اخذ اقامت در کم تر از ۶ ماه',
-        description:
-          'طراحی و راه‌اندازی کسب‌وکار در پرتغال\nو همراهی در مسیر ویزای کارآفرینی.',
-        imageTitle: 'اخذ اقامت در کمتر از ۶ ماه',
-        sourceRef: 'B028.r9.c2',
-        imageRef: 'I02.008',
-      },
-      {
-        slug: 'portugal-laboratory',
-        title: 'تاسیس آزمایشگاه بالینی در پرتغال',
-        description:
-          'همراهی در طراحی پروژه، مراحل مجوز،\nتجهیز و راه‌اندازی آزمایشگاه بالینی.',
-        imageTitle: 'تأسیس آزمایشگاه بالینی در پرتغال',
-        sourceRef: 'B028.r10.c2',
-        imageRef: 'I02.009',
-      },
-    ],
-    servicesIntro: 'خدمات تخصصی فراز، متناسب با رشته، هدف و شرایط مقصد شما.',
+    ...servicesCopy('fa'),
     disciplines: [
       {
         slug: 'medical-laboratory-sciences',
@@ -650,91 +568,7 @@ export const catalogues = {
       secondary: 'How is a roadmap built?',
       sourceRefs: ['B017', 'B018', 'B019'],
     },
-    services: [
-      {
-        slug: 'consultation',
-        title: 'Specialist consultation',
-        description:
-          'Review your discipline, experience, goals and constraints to identify suitable immigration pathways.',
-        imageTitle: 'Specialist consultation',
-        sourceRef: 'B028.r2.c2',
-        imageRef: 'I02.001',
-      },
-      {
-        slug: 'roadmap',
-        title: 'Your personal roadmap',
-        description:
-          'A tailored plan covering destinations, disciplines, opportunities and timing, with an article relevant to your pathway.',
-        imageTitle: 'Your personal roadmap',
-        sourceRef: 'B028.r3.c2',
-        imageRef: 'I02.002',
-      },
-      {
-        slug: 'full-process',
-        title: 'End-to-end support',
-        description:
-          'Support with documents, applications, interviews and the steps leading up to your departure.',
-        imageTitle: 'End-to-end support',
-        sourceRef: 'B028.r4.c2',
-        imageRef: 'I02.003',
-      },
-      {
-        slug: 'qualification-preparation',
-        title: 'Qualification equivalency preparation',
-        description:
-          'Specialist training, organized resources and practice tailored to your destination’s examinations.',
-        imageTitle: 'Qualification equivalency preparation',
-        sourceRef: 'B028.r5.c2',
-        imageRef: 'I02.004',
-      },
-      {
-        slug: 'registration',
-        title: 'Document registration and exam enrolment',
-        description:
-          'Review and register your documents with the destination’s official body and arrange examination enrolment when needed.',
-        imageTitle: 'Document registration and exam enrolment',
-        sourceRef: 'B028.r6.c2',
-        imageRef: 'I02.005',
-      },
-      {
-        slug: 'scientific-preparation',
-        title: 'Academic development',
-        description:
-          'Identify gaps in your profile and strengthen the scientific and practical skills your pathway requires.',
-        imageTitle: 'Academic development',
-        sourceRef: 'B028.r7.c2',
-        imageRef: 'I02.006',
-      },
-      {
-        slug: 'language',
-        title: 'Language classes',
-        description:
-          'Language learning and exam preparation tailored to your academic, professional or destination requirements.',
-        imageTitle: 'Language classes',
-        sourceRef: 'B028.r8.c2',
-        imageRef: 'I02.007',
-      },
-      {
-        slug: 'portugal-residency',
-        title: 'Residency in under 6 months',
-        description:
-          'Business planning and establishment in Portugal, with support through the entrepreneur visa pathway.',
-        imageTitle: 'Residency in under 6 months',
-        sourceRef: 'B028.r9.c2',
-        imageRef: 'I02.008',
-      },
-      {
-        slug: 'portugal-laboratory',
-        title: 'Establish a clinical laboratory in Portugal',
-        description:
-          'Support with project design, licensing, equipment and the establishment of a clinical laboratory.',
-        imageTitle: 'Establish a clinical laboratory in Portugal',
-        sourceRef: 'B028.r10.c2',
-        imageRef: 'I02.009',
-      },
-    ],
-    servicesIntro:
-      'Specialist Faraz services, tailored to your discipline, goals and destination.',
+    ...servicesCopy('en'),
     disciplines: [
       {
         slug: 'medical-laboratory-sciences',

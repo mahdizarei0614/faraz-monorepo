@@ -1,3 +1,4 @@
+import { servicesCopy } from './services-copy';
 // Based on Faraz Homepage.docx and the approved homepage revisions.
 // The original transcription is preserved in docs/content/source-reference.json.
 export const siteContent = {
@@ -9,90 +10,7 @@ export const siteContent = {
     secondary: 'نقشه راه چطور ساخته می‌شود؟',
     sourceRefs: ['B017', 'B018', 'B019'],
   },
-  services: [
-    {
-      slug: 'consultation',
-      title: 'مشاوره تخصصی',
-      description:
-        'بررسی رشته، سوابق، هدف و محدودیت‌های شما برای شناخت مسیرهای مناسب مهاجرت.',
-      imageTitle: 'مشاوره تخصصی',
-      sourceRef: 'B028.r2.c2',
-      imageRef: 'I02.001',
-    },
-    {
-      slug: 'roadmap',
-      title: 'مسیر ساز',
-      description:
-        'نقشه اختصاصی مقصد، رشته، فرصت‌ها و زمان‌بندی؛ همراه با مقاله متناسب با مسیر شما.',
-      imageTitle: 'مسیرساز',
-      sourceRef: 'B028.r3.c2',
-      imageRef: 'I02.002',
-    },
-    {
-      slug: 'full-process',
-      title: 'اجرای صفر تا صد پروسه',
-      description:
-        'همراهی در آماده‌سازی مدارک، اپلای، مصاحبه و مراحل اقدام تا پیش از سفر.',
-      imageTitle: 'اجرای صفر تا صد پروسه',
-      sourceRef: 'B028.r4.c2',
-      imageRef: 'I02.003',
-    },
-    {
-      slug: 'qualification-preparation',
-      title: 'پکیج معادل سازی مدرک',
-      description:
-        'آموزش تخصصی، منابع طبقه‌بندی‌شده و تمرین متناسب با آزمون کشور مقصد.',
-      imageTitle: 'آمادگی آزمون‌های معادل‌سازی',
-      sourceRef: 'B028.r5.c2',
-      imageRef: 'I02.004',
-    },
-    {
-      slug: 'registration',
-      title: 'رجیستری مدارک ثبت نام آزمون',
-      description:
-        'بررسی و ثبت مدارک در نهاد رسمی مقصد و انجام مراحل ثبت‌نام آزمون، در صورت نیاز.',
-      imageTitle: 'رجیستری مدارک و ثبت‌نام آزمون',
-      sourceRef: 'B028.r6.c2',
-      imageRef: 'I02.005',
-    },
-    {
-      slug: 'scientific-preparation',
-      title: 'پکیج رفع نواقص علمی',
-      description:
-        'شناسایی ضعف‌های رزومه و تقویت مهارت‌های علمی و عملی متناسب با مسیر شما.',
-      imageTitle: 'پکیج رفع نواقص علمی',
-      sourceRef: 'B028.r7.c2',
-      imageRef: 'I02.006',
-    },
-    {
-      slug: 'language',
-      title: 'کلاس‌های زبان',
-      description:
-        'آموزش زبان و آمادگی آزمون متناسب با هدف تحصیلی، کاری یا کشور مقصد.',
-      imageTitle: 'کلاس‌های زبان',
-      sourceRef: 'B028.r8.c2',
-      imageRef: 'I02.007',
-    },
-    {
-      slug: 'portugal-residency',
-      title: 'اخذ اقامت در کم تر از 6 ماه',
-      description:
-        'طراحی و راه‌اندازی کسب‌وکار در پرتغال و همراهی در مسیر ویزای کارآفرینی.',
-      imageTitle: 'اخذ اقامت در کم تر از 6 ماه',
-      sourceRef: 'B028.r9.c2',
-      imageRef: 'I02.008',
-    },
-    {
-      slug: 'portugal-laboratory',
-      title: 'تاسیس آزمایشگاه بالینی در پرتغال',
-      description:
-        'همراهی در طراحی پروژه، مراحل مجوز، تجهیز و راه‌اندازی آزمایشگاه بالینی.',
-      imageTitle: 'تأسیس آزمایشگاه بالینی در پرتغال',
-      sourceRef: 'B028.r10.c2',
-      imageRef: 'I02.009',
-    },
-  ],
-  servicesIntro: 'خدمات تخصصی فراز، متناسب با رشته، هدف و شرایط مقصد شما.',
+  ...servicesCopy('fa'),
   disciplines: [
     {
       slug: 'medical-laboratory-sciences',

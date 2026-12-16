@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { servicesHref } from '../landing/homepage-navigation';
 import { serviceIcons } from '@faraz/contracts';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from '../i18n/locale-provider';
@@ -25,10 +27,11 @@ function ServiceIcon({ icon }: { icon: string }) {
 
 export function ServiceGrid({ catalog = false }: { catalog?: boolean }) {
   const { content, t } = useLocale();
+  const from = useSearchParams().get('from');
   const id = useId();
   const grid = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
   const service = content.services.find((item) => item.slug === slug);
 
@@ -39,11 +42,13 @@ export function ServiceGrid({ catalog = false }: { catalog?: boolean }) {
       const hash = location.hash.slice(1);
       const button =
         catalog &&
-        Array.from(grid.current?.querySelectorAll('button') ?? []).find(
-          (item) => item.value === hash,
-        );
+        Array.from(
+          grid.current?.querySelectorAll<HTMLAnchorElement>(
+            'a[data-service]',
+          ) ?? [],
+        ).find((item) => item.dataset.service === hash);
       if (button) trigger.current = button;
-      setSlug(button ? button.value : null);
+      setSlug(button ? hash : null);
     }
     followLocation();
     window.addEventListener('hashchange', followLocation);
@@ -78,27 +83,73 @@ export function ServiceGrid({ catalog = false }: { catalog?: boolean }) {
 
   return (
     <>
-      <div className="service-grid" ref={grid} data-tour-scroll>
-        {content.services.map((item) => (
-          <button
-            type="button"
-            className="service-tile glass-panel"
-            key={item.slug}
-            value={item.slug}
-            aria-haspopup="dialog"
-            aria-controls={id}
-            aria-label={item.title}
-            onClick={(event) => {
-              trigger.current = event.currentTarget;
-              setSlug(item.slug);
-            }}
-          >
-            <ServiceIcon icon={item.icon} />
-            <span className="service-tile-title">{item.title}</span>
-            <span className="service-open-arrow" aria-hidden="true" />
-            <span className="service-summary">{item.description}</span>
-          </button>
-        ))}
+      <div
+        ref={grid}
+        className={catalog ? 'service-catalog-groups' : 'service-grid'}
+        data-tour-scroll
+      >
+        {catalog
+          ? [
+              {
+                title: content.servicesPage.title,
+                services: content.services.slice(0, 3),
+              },
+              {
+                title: content.servicesPage.preparationTitle,
+                services: content.services.slice(3, 7),
+              },
+              {
+                title: content.servicesPage.portugalTitle,
+                services: content.services.slice(7),
+              },
+            ].map((group, index) => (
+              <section className="service-catalog-group" key={index}>
+                <h2>{group.title}</h2>
+                <div className="service-grid">
+                  {group.services.map((item) => (
+                    <Link
+                      className="service-tile glass-panel"
+                      key={item.slug}
+                      data-service={item.slug}
+                      href={servicesHref(from, item.slug)}
+                    >
+                      <ServiceIcon icon={item.icon} />
+                      <span className="service-tile-title">{item.title}</span>
+                      <span className="service-summary">
+                        {item.description}
+                      </span>
+                      <span className="service-tile-action">
+                        {content.servicesPage.cardAction}{' '}
+                        <span
+                          className="service-open-arrow"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))
+          : content.services.map((item) => (
+              <button
+                type="button"
+                className="service-tile glass-panel"
+                key={item.slug}
+                value={item.slug}
+                aria-haspopup="dialog"
+                aria-controls={id}
+                aria-label={item.title}
+                onClick={(event) => {
+                  trigger.current = event.currentTarget;
+                  setSlug(item.slug);
+                }}
+              >
+                <ServiceIcon icon={item.icon} />
+                <span className="service-tile-title">{item.title}</span>
+                <span className="service-open-arrow" aria-hidden="true" />
+                <span className="service-summary">{item.description}</span>
+              </button>
+            ))}
       </div>
       <dialog
         ref={dialog}
@@ -155,6 +206,7 @@ export function ServiceGrid({ catalog = false }: { catalog?: boolean }) {
               aria-labelledby={id + '-title'}
             >
               <h2 id={id + '-title'}>{service.title}</h2>
+              <p className="service-caption">{service.caption}</p>
               <ServiceDescription
                 text={service.fullDescription.trim() || service.description}
               />

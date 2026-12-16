@@ -1,6 +1,8 @@
 const fa: Record<string, string> = {
   'Select a section, then click its text or images to edit.':
     'یک بخش را انتخاب کنید و برای ویرایش روی متن یا تصویر آن بزنید.',
+  'Publish only accounts you have permission to share. Both a quote and a full name are required to display an account.':
+    'فقط روایت‌هایی را منتشر کنید که برای انتشارشان اجازه دارید. هر روایت با ثبت متن و نام و نام خانوادگی نمایش داده می‌شود.',
   'Edit service': 'ویرایش خدمت',
   'Service card': 'کارت خدمت',
   'Service details': 'جزئیات خدمت',

@@ -47,9 +47,12 @@ it('lists the nine homepage destinations in editorial navigation order', () => {
   ]);
 });
 
-it('keeps both editorial lines for every Persian service and both contact introductions', () => {
-  for (const item of catalogues.fa.services)
-    expect(item.description.split('\n')).toHaveLength(2);
+it('preserves the supplied service summaries and both lines of the contact introductions', () => {
+  expect(
+    catalogues.fa.services.find(
+      (item) => item.slug === 'scientific-preparation',
+    )?.description,
+  ).toBe('همراهی و منتورینگ در تهیه مقاله علمی متناسب با هدف بین‌المللی شما.');
   for (const catalogue of Object.values(catalogues))
     expect(catalogue.contact.intro.split('\n')).toHaveLength(2);
 });

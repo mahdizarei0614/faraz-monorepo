@@ -38,6 +38,7 @@ export function ServiceCards({
         const changed = [
           'title',
           'description',
+          'caption',
           'fullDescription',
           'contactLabel',
           'imageTitle',
@@ -155,6 +156,7 @@ export function ServiceEditorSheet({ slug }: { slug: string }) {
           <ServiceMark icon={icon} />
           <strong>{title}</strong>
         </div>
+        <Field id={prefix + 'caption'} caption />
         <Field id={prefix + 'fullDescription'} caption fallback={summary} />
         {!value(prefix + 'fullDescription', lang).trim() && (
           <small className="service-fallback-note">

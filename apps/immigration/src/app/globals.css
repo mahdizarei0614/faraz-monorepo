@@ -198,6 +198,16 @@ html[data-locale-changing] .toolbar-glass {
   white-space: nowrap;
 }
 
+.section-links a:has(.nav-link-symbol) {
+  gap: 0.3em;
+}
+
+.nav-link-symbol {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+}
+
 .section-links a:hover,
 .section-links a[aria-current='location'],
 .section-links a[aria-current='page'] {

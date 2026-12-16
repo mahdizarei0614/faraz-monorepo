@@ -86,7 +86,9 @@
     font-size: 0.875rem;
   }
 
-  .section-nav .section-links a[aria-current='location'] {
+  .section-nav
+    .section-links
+    a:is([aria-current='location'], [aria-current='page']) {
     color: #ffe4ab;
     border-color: #e4c38470;
     background: #ceaa5d1f;
@@ -157,23 +159,9 @@
   }
 
   .landing-tour[data-active-section]
-    > :is(.services-section, .catalog-section) {
-    align-content: center;
-    grid-template-rows: auto minmax(0, max-content);
-    padding-block: clamp(14px, 3svh, 32px);
-  }
-
-  .landing-tour[data-active-section]
     > :is(.catalog-section, .opportunities-section) {
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding-block: clamp(14px, 3svh, 32px);
-  }
-
-  .services-section .service-grid {
-    min-block-size: 0;
-    max-block-size: none;
-    grid-auto-rows: max-content;
-    gap: 7px;
   }
 
   .catalog-section .catalog-preview {

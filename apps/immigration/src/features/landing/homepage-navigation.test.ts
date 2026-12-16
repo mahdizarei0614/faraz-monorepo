@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homepageReturnHref } from './homepage-navigation';
+import { homepageReturnHref, servicesHref } from './homepage-navigation';
 import { sections, sectionScenes } from './sections';
 
 it('gives every homepage chapter its own particle scene', () => {
@@ -14,7 +14,7 @@ describe('inner-page returns land on the full homepage', () => {
   it.each([
     ['/pathways/study', '/#pathways'],
     ['/pathways', '/#pathways'],
-    ['/services/consultation', '/#services'],
+    ['/services', '/#overview'],
     ['/disciplines/genetics', '/#disciplines'],
     ['/countries/canada', '/#countries'],
     ['/opportunities/example', '/#opportunities'],
@@ -37,4 +37,21 @@ describe('inner-page returns land on the full homepage', () => {
       expect(sections.some(({ id }) => `#${id}` === url.hash)).toBe(true);
     },
   );
+});
+
+it('keeps Services outside the landing sequence and carries valid origins across service pages', () => {
+  expect(sections.map(({ id }) => id).slice(0, 2)).toEqual([
+    'overview',
+    'disciplines',
+  ]);
+  expect(sections.map(({ visualScene }) => visualScene)).not.toContain(
+    sectionScenes.services,
+  );
+  expect(servicesHref('countries')).toBe('/services?from=countries');
+  expect(servicesHref('countries', 'roadmap')).toBe(
+    '/services/roadmap?from=countries',
+  );
+  expect(homepageReturnHref('/services', 'countries')).toBe('/#countries');
+  expect(servicesHref('services')).toBe('/services');
+  expect(homepageReturnHref('/services', '//example.org')).toBe('/#overview');
 });

@@ -60,6 +60,7 @@ const hiddenKeys = new Set([
 ]);
 const groups: Record<string, string> = {
   servicesIntro: 'services',
+  servicesPage: 'services',
   disciplineHeadings: 'disciplines',
   disciplineSearch: 'disciplines',
   disciplinesIntro: 'disciplines',

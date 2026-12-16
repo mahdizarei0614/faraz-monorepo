@@ -221,11 +221,58 @@ export function SectionPreview({
       return (
         <>
           <Heading
-            title={phrase('خدمات')}
+            title="servicesPage/title"
             intro="servicesIntro"
             eyebrow={phrase('تخصص، در هر قدم')}
           />
           <ServiceCards onSelect={onSelectService} />
+          <Details label={value('servicesPage/title', lang)}>
+            <Field id="servicesPage/paragraphs" caption />
+            <Field id="servicesPage/statsLabel" appearance="label" />
+            <Field id="servicesPage/statsTitle" appearance="card-title" />
+            <div className="preview-cards">
+              {c.servicesPage.stats.map(({ id }) => (
+                <div key={id} className="preview-card">
+                  <Field
+                    id={'servicesPage/stats/' + id + '/value'}
+                    appearance="card-title"
+                  />
+                  <Field id={'servicesPage/stats/' + id + '/label'} />
+                </div>
+              ))}
+            </div>
+            <Field id="servicesPage/preparationTitle" caption />
+            <Field id="servicesPage/portugalTitle" caption />
+            <Field
+              id="servicesPage/cardAction"
+              appearance="secondary"
+              caption
+            />
+            <Field id="servicesPage/closingLabel" appearance="label" />
+            <Field id="servicesPage/closingTitle" appearance="card-title" />
+            <Field id="servicesPage/closingText" />
+            <Field id="servicesPage/closingAction" appearance="primary" />
+          </Details>
+          <Details label={value('servicesPage/experiencesTitle', lang)}>
+            <Field id="servicesPage/experiencesTitle" appearance="card-title" />
+            <p>
+              {t(
+                'Publish only accounts you have permission to share. Both a quote and a full name are required to display an account.',
+              )}
+            </p>
+            {c.servicesPage.experiences.map(({ id }) => (
+              <div className="preview-card" key={id}>
+                <Field
+                  id={'servicesPage/experiences/' + id + '/quote'}
+                  caption
+                />
+                <Field
+                  id={'servicesPage/experiences/' + id + '/author'}
+                  caption
+                />
+              </div>
+            ))}
+          </Details>
         </>
       );
     case 'disciplines':

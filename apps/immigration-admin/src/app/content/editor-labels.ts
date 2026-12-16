@@ -44,6 +44,20 @@ const names: Record<string, [string, string]> = {
   href: ['Contact link', 'پیوند تماس'],
   follow: ['Footer message', 'پیام پابرگ'],
   consultation: ['Consultation heading', 'عنوان مشاوره'],
+  statsLabel: ['Statistics section label', 'برچسب بخش آمار'],
+  statsTitle: ['Statistics heading', 'عنوان بخش آمار'],
+  label: ['Label', 'برچسب'],
+  experiencesTitle: ['Experiences heading', 'عنوان بخش تجربه‌ها'],
+  closingLabel: ['Consultation section label', 'برچسب بخش مشاوره'],
+  closingTitle: ['Consultation invitation heading', 'عنوان دعوت به مشاوره'],
+  closingText: ['Consultation invitation', 'متن دعوت به مشاوره'],
+  closingAction: ['Consultation button', 'دکمهٔ درخواست مشاوره'],
+  caption: ['Service illustration caption', 'زیرنویس تصویر خدمت'],
+  preparationTitle: ['Preparation group heading', 'عنوان گروه آمادگی'],
+  portugalTitle: ['Portugal group heading', 'عنوان گروه پرتغال'],
+  cardAction: ['Service card link', 'پیوند کارت خدمت'],
+  quote: ['Approved quote', 'متن تأییدشدهٔ روایت'],
+  author: ['Full name', 'نام و نام خانوادگی'],
   servicesIntro: ['Services introduction', 'معرفی خدمات'],
   disciplinesIntro: ['Disciplines introduction', 'معرفی رشته‌ها'],
   disciplineSearch: ['Search placeholder', 'راهنمای جست‌وجو'],
@@ -63,6 +77,8 @@ export function editorLabel(id: string, locale: ContentLocale) {
   return names[id]?.[locale === 'fa' ? 1 : 0] ?? id;
 }
 export function fieldTitle(field: WebsiteField, locale: ContentLocale) {
+  if (field.id.startsWith('servicesPage/stats/') && field.name === 'value')
+    return locale === 'fa' ? 'عدد نمایشی' : 'Displayed figure';
   if (field.group === 'services' && field.name === 'description')
     return locale === 'fa' ? 'خلاصهٔ کارت' : 'Card summary';
   return field.group === 'interface'

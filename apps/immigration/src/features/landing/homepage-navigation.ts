@@ -1,6 +1,5 @@
-import type { SectionId } from './sections';
+import { sections, type SectionId } from './sections';
 const sectionByRoute: Readonly<Record<string, SectionId>> = {
-  services: 'services',
   disciplines: 'disciplines',
   about: 'about',
   pathways: 'pathways',
@@ -12,13 +11,24 @@ const sectionByRoute: Readonly<Record<string, SectionId>> = {
   consultation: 'contact',
 };
 
-export function homepageSectionForPath(pathname: string): SectionId {
+export function servicesHref(from?: string | null, slug?: string) {
+  const origin = sections.find(({ id }) => id === from)?.id;
+  const path = slug ? '/services/' + encodeURIComponent(slug) : '/services';
+  return origin && origin !== 'overview' ? path + '?from=' + origin : path;
+}
+
+export function homepageSectionForPath(
+  pathname: string,
+  from?: string | null,
+): SectionId {
   const route = pathname.split(/[?#]/)[0]?.split('/').filter(Boolean)[0] ?? '';
+  if (route === 'services')
+    return sections.find(({ id }) => id === from)?.id ?? 'overview';
   return Object.hasOwn(sectionByRoute, route)
     ? (sectionByRoute[route] ?? 'overview')
     : 'overview';
 }
 
-export function homepageReturnHref(pathname: string) {
-  return `/#${homepageSectionForPath(pathname)}`;
+export function homepageReturnHref(pathname: string, from?: string | null) {
+  return `/#${homepageSectionForPath(pathname, from)}`;
 }

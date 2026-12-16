@@ -2,13 +2,16 @@ import { gsap } from 'gsap';
 import { snapshotElement } from '../motion/element-snapshot';
 
 const title =
-  'h1, .section-heading h2, .knowledge-articles > h2, .reading-copy > section > h2';
+  'h1, .section-heading h2, .knowledge-articles > h2, .reading-copy > section > h2, .service-catalog-group > h2';
 const copy =
-  '.hero-copy > p, .section-heading > p, .page-heading > p, .blog-page-header > p, .page-intro, .blog-empty, .status-page > p, .status-page > time';
+  '.hero-copy > p, .section-heading > p, .page-heading > p, .blog-page-header > p, .page-intro, .blog-empty, .status-page > p, .status-page > time, .services-introduction > p';
 const panels = [
   '.homepage-return',
   '.pill-button',
   '.service-tile',
+  '.services-stats',
+  '.service-invitation',
+  '.service-quotes figure',
   '.catalog-link',
   '.pathway-card',
   '.opportunity-card',

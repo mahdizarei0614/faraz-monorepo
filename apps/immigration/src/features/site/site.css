@@ -1255,7 +1255,6 @@
 
 /* Long cards scroll inside their tour section on smaller viewports. */
 @media (max-width: 950px) {
-  .services-section .service-grid,
   #opportunities .opportunity-grid {
     max-block-size: max(200px, calc(100svh - 340px));
     overflow-y: auto;

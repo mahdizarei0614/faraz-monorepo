@@ -10,7 +10,6 @@ import { StoryPicker } from '../features/landing/story-picker';
 import { LandingTour } from '../features/landing/landing-tour';
 import { CatalogSearch } from '../features/site/catalog-search';
 import {
-  ServiceGrid,
   PathwayGrid,
   ContactPanel,
   ContactIntro,
@@ -43,19 +42,6 @@ export function HomeContent({
             </Link>
           </div>
         </div>
-      ),
-    },
-    services: {
-      className: 'landing-section services-section',
-      content: (
-        <>
-          <div className="section-heading">
-            <p className="eyebrow">{t('تخصص، در هر قدم')}</p>
-            <h2 id="services-heading">{t('خدمات')}</h2>
-            <p>{c.servicesIntro}</p>
-          </div>
-          <ServiceGrid />
-        </>
       ),
     },
     disciplines: {

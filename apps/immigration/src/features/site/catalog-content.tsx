@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { servicesHref } from '../landing/homepage-navigation';
 import type { EnquiryInput, Opportunity } from '@faraz/contracts';
 import { sectionScenes } from '../landing/sections';
 import { useLocale } from '../i18n/locale-provider';
@@ -14,6 +16,7 @@ import {
   ConsultationLink,
 } from './site-parts';
 import { CatalogSearch } from './catalog-search';
+import { ServicesPage } from './services-page';
 import { ServiceDescription } from './service-grid';
 import { ContactForm } from '../landing/contact-form';
 type Context = Partial<
@@ -46,16 +49,7 @@ export function CatalogContent({
     consultation: c.contact.consultation,
     roadmap: c.roadmap.title,
   };
-  if (catalog === 'services')
-    return (
-      <SitePage
-        title={titles[catalog] ?? c.hero.title}
-        intro={c.servicesIntro}
-        scene={sectionScenes.services}
-      >
-        <ServiceGrid catalog />
-      </SitePage>
-    );
+  if (catalog === 'services') return <ServicesPage />;
   if (catalog === 'pathways')
     return (
       <SitePage
@@ -177,11 +171,14 @@ export function CatalogDetail({
   slug: string;
 }) {
   const { content: c, t } = useLocale();
+  const from = useSearchParams().get('from');
   type DetailItem = {
     slug: string;
     title: string;
     description?: string;
     fullDescription?: string;
+    caption?: string;
+    contactLabel?: string;
     imageTitle?: string;
     imageDescription?: string;
     tags?: string[];
@@ -221,6 +218,7 @@ export function CatalogDetail({
           {'imageTitle' in item && item.imageTitle !== item.title && (
             <h2>{item.imageTitle}</h2>
           )}
+          {item.caption && <p className="service-caption">{item.caption}</p>}
           {item.fullDescription?.trim() && (
             <ServiceDescription text={item.fullDescription} />
           )}
@@ -260,13 +258,22 @@ export function CatalogDetail({
               )}
             </p>
           )}
-          <ConsultationLink context={{ [contextKey]: slug }}>
-            {catalog === 'disciplines'
-              ? t('بررسی مسیر من در این رشته')
-              : catalog === 'countries'
-                ? t('بررسی مسیر من در این کشور')
-                : c.contact.consultation}
-          </ConsultationLink>
+          {catalog === 'services' ? (
+            <Link
+              className="pill-button pill-primary"
+              href={{ pathname: '/contact', query: { service: slug } }}
+            >
+              {item.contactLabel?.trim() || t('ارتباط با ما')}
+            </Link>
+          ) : (
+            <ConsultationLink context={{ [contextKey]: slug }}>
+              {catalog === 'disciplines'
+                ? t('بررسی مسیر من در این رشته')
+                : catalog === 'countries'
+                  ? t('بررسی مسیر من در این کشور')
+                  : c.contact.consultation}
+            </ConsultationLink>
+          )}
         </div>
         {(catalog === 'countries' || catalog === 'disciplines') && (
           <section>
@@ -284,7 +291,10 @@ export function CatalogDetail({
         )}
         <div className="page-return-row">
           <HomepageReturnLink />
-          <Link className="pill-button pill-secondary" href={`/${catalog}`}>
+          <Link
+            className="pill-button pill-secondary"
+            href={catalog === 'services' ? servicesHref(from) : `/${catalog}`}
+          >
             {t('مشاهده همه موارد')}{' '}
             <span className="return-arrow" aria-hidden="true">
               ↗

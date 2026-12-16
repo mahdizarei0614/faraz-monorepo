@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { content, t } = await readWebsiteLocale();
   const key = (await params).catalog;
   const localized: Record<string, string> = {
+    services: content.servicesPage.title,
     about: content.about.title,
     contact: content.contact.title,
     roadmap: content.roadmap.title,
