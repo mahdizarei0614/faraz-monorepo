@@ -2,10 +2,11 @@ import 'reflect-metadata';
 import { Logger, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { API_PREFIX, API_VERSION } from '@faraz/contracts';
+import { API_PREFIX, API_VERSION, systemHealthSchema } from '@faraz/contracts';
 import { AppModule } from './app.module';
 import { readApiConfig } from './config/env';
+import { startMemorySamples } from './config/memory-samples';
+import { SystemController } from './system/system.controller';
 
 async function bootstrap() {
   const config = readApiConfig();
@@ -23,6 +24,19 @@ async function bootstrap() {
   });
 
   if (config.docsEnabled) {
+    // Keep this import dynamic in the Nest production bundle.
+    const { ApiOkResponse, ApiTags, DocumentBuilder, SwaggerModule } =
+      await import(/* webpackIgnore: true */ '@nestjs/swagger');
+    const controller = SystemController.prototype;
+    ApiTags('System')(SystemController);
+    ApiOkResponse({
+      description: 'The API process is accepting requests.',
+      standardSchema: systemHealthSchema,
+    })(
+      controller,
+      'getHealth',
+      Object.getOwnPropertyDescriptor(controller, 'getHealth')!,
+    );
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Faraz API')
       .setVersion(API_VERSION)
@@ -34,6 +48,7 @@ async function bootstrap() {
 
   await app.listen(config.port, config.host);
   Logger.log(`Listening on ${await app.getUrl()}`, 'Faraz API');
+  startMemorySamples();
 }
 
 bootstrap().catch((error: unknown) => {

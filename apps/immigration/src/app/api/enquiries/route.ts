@@ -1,6 +1,21 @@
-import { BlogApiError, submitEnquiry } from '@faraz/api-client';
+import {
+  BlogApiError,
+  boundedRequestBody,
+  RequestBodyTooLargeError,
+  submitEnquiry,
+} from '@faraz/api-client';
 import { enquiryInputSchema } from '@faraz/contracts';
 import { publicBlogApi } from '../../../features/blog/blog-api';
+
+const enquiryMaxLength = 24_000;
+
+function enquiryTooLong() {
+  return Response.json(
+    { message: 'پیام بیش از حد طولانی است.' },
+    { status: 413 },
+  );
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get('origin');
   // Next standalone builds its request URL from the internal listening address.
@@ -22,16 +37,13 @@ export async function POST(request: Request) {
         { status: 403 },
       );
   }
-  const text = await request.text();
-  if (text.length > 24000)
-    return Response.json(
-      { message: 'پیام بیش از حد طولانی است.' },
-      { status: 413 },
-    );
   let body: unknown;
   try {
+    const text = await boundedRequestBody(request, enquiryMaxLength * 4).text();
+    if (text.length > enquiryMaxLength) return enquiryTooLong();
     body = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) return enquiryTooLong();
     return Response.json({ message: 'درخواست نامعتبر است.' }, { status: 400 });
   }
   const input = enquiryInputSchema.safeParse(body);

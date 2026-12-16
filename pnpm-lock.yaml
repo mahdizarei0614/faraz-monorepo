@@ -103,7 +103,10 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       raw-loader:
         specifier: 4.0.2
-        version: 4.0.2(webpack@5.112.2)
+        version: 4.0.2(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2)))
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@24.19.2)
 
   apps/immigration-admin:
     dependencies:
@@ -4795,8 +4798,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.5':
     optionalDependencies:
@@ -6839,6 +6841,15 @@ snapshots:
 
   minimist@1.2.8: {}
 
+  minimizer-webpack-plugin@5.14.0(sharp@0.35.5(@types/node@24.19.2))(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2))):
+    dependencies:
+      jest-worker: 27.5.1
+      schema-utils: 4.8.3(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2)))
+      terser: 5.51.2
+      webpack: 5.112.2(sharp@0.35.5(@types/node@24.19.2))
+    optionalDependencies:
+      sharp: 0.35.5(@types/node@24.19.2)
+
   minimizer-webpack-plugin@5.14.0(webpack@5.112.2):
     dependencies:
       jest-worker: 27.5.1
@@ -7144,11 +7155,11 @@ snapshots:
       iconv-lite: 0.7.3
       unpipe: 1.0.0
 
-  raw-loader@4.0.2(webpack@5.112.2):
+  raw-loader@4.0.2(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2))):
     dependencies:
       loader-utils: 2.0.4
       schema-utils: 3.3.0
-      webpack: 5.112.2
+      webpack: 5.112.2(sharp@0.35.5(@types/node@24.19.2))
 
   react-dom@19.3.1(react@19.3.1):
     dependencies:
@@ -7269,6 +7280,15 @@ snapshots:
       ajv: 6.15.0
       ajv-keywords: 3.5.2(ajv@6.15.0)
 
+  schema-utils@4.8.3(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2))):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.112.2(sharp@0.35.5(@types/node@24.19.2))
+
   schema-utils@4.8.3(webpack@5.112.2):
     dependencies:
       '@types/json-schema': 7.0.15
@@ -7343,7 +7363,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 24.19.2
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:
@@ -7689,6 +7708,43 @@ snapshots:
       mime-db: 1.54.0
       minimizer-webpack-plugin: 5.14.0(webpack@5.112.2)
       schema-utils: 4.8.3(webpack@5.112.2)
+      tapable: 2.3.4
+      watchpack: 2.6.4
+      webpack-sources: 3.7.0
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@napi-rs/image'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - imagemin
+      - lightningcss
+      - postcss
+      - sharp
+      - svgo
+      - uglify-js
+
+  webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2)):
+    dependencies:
+      '@types/estree': 1.0.10
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      browserslist: 4.29.6
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.27.0
+      es-module-lexer: 2.3.2
+      events: 3.3.0
+      graceful-fs: 4.2.12
+      mime-db: 1.54.0
+      minimizer-webpack-plugin: 5.14.0(sharp@0.35.5(@types/node@24.19.2))(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2)))
+      schema-utils: 4.8.3(webpack@5.112.2(sharp@0.35.5(@types/node@24.19.2)))
       tapable: 2.3.4
       watchpack: 2.6.4
       webpack-sources: 3.7.0

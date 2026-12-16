@@ -1,24 +1,31 @@
-import { BlogApiError, uploadBlogImage } from '@faraz/api-client';
+import {
+  BlogApiError,
+  boundedRequestBody,
+  RequestBodyTooLargeError,
+  uploadBlogImage,
+} from '@faraz/api-client';
 import { BLOG_IMAGE_MAX_BYTES, BLOG_IMAGE_TYPES } from '@faraz/contracts';
+import type { NextRequest } from 'next/server';
+import { adminAuthFailure } from '@/features/auth/admin-auth';
 import { adminBlogApi } from '@/features/posts/blog-api';
 
-export async function POST(request: Request) {
+function uploadResponse(body: unknown, status: number) {
+  return Response.json(body, {
+    status,
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
+}
+
+export async function POST(request: NextRequest) {
+  const failure = adminAuthFailure(request);
+  if (failure) return failure;
+
   if (request.headers.get('sec-fetch-site') === 'cross-site') {
-    return Response.json(
-      { message: 'Upload images from the editor.' },
-      { status: 403 },
-    );
+    return uploadResponse({ message: 'Upload images from the editor.' }, 403);
   }
   const limit = BLOG_IMAGE_MAX_BYTES + 65_536;
-  if (Number(request.headers.get('content-length')) > limit) {
-    return Response.json(
-      { message: 'Select an image under 5 MB.' },
-      { status: 413 },
-    );
-  }
-
   try {
-    const data = await request.formData();
+    const data = await boundedRequestBody(request, limit).formData();
     const file = data.get('file');
     if (
       !(file instanceof File) ||
@@ -26,25 +33,23 @@ export async function POST(request: Request) {
       !file.size ||
       file.size > BLOG_IMAGE_MAX_BYTES
     ) {
-      return Response.json(
+      return uploadResponse(
         { message: 'Choose a JPEG, PNG or WebP image under 5 MB.' },
-        { status: 400 },
+        400,
       );
     }
     const upload = new FormData();
     upload.set('file', file);
-    return Response.json(await uploadBlogImage(adminBlogApi(), upload), {
-      status: 201,
-    });
+    return uploadResponse(await uploadBlogImage(adminBlogApi(), upload), 201);
   } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return uploadResponse({ message: 'Select an image under 5 MB.' }, 413);
+    }
     if (error instanceof BlogApiError)
-      return Response.json(
-        { message: error.message },
-        { status: error.status },
-      );
-    return Response.json(
+      return uploadResponse({ message: error.message }, error.status);
+    return uploadResponse(
       { message: 'Could not upload this image. Try again.' },
-      { status: 502 },
+      502,
     );
   }
 }

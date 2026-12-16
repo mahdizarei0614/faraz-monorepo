@@ -18,6 +18,8 @@ import {
 } from '@faraz/contracts';
 import { demoPosts } from './demo-posts';
 
+const summaryContent = "json_remove(content, '$.blocks', '$.english.blocks')";
+
 @Injectable()
 export class BlogStore implements OnModuleDestroy {
   private readonly db: DatabaseSync;
@@ -52,23 +54,25 @@ export class BlogStore implements OnModuleDestroy {
   }
 
   listPublished(limit: number) {
-    return this.db
+    const rows = this.db
       .prepare(
-        "SELECT content FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id LIMIT ?",
+        `SELECT ${summaryContent} AS content FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id LIMIT ?`,
       )
-      .all(limit)
-      .map((row) =>
-        blogPostSummarySchema.parse(JSON.parse(String(row.content))),
-      );
+      .iterate(limit);
+    return Array.from(rows, (row) =>
+      blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+    );
   }
 
   listAll() {
-    return this.db
-      .prepare('SELECT content FROM blog_posts ORDER BY updated_at DESC, id')
-      .all()
-      .map((row) =>
-        blogPostSummarySchema.parse(JSON.parse(String(row.content))),
-      );
+    const rows = this.db
+      .prepare(
+        `SELECT ${summaryContent} AS content FROM blog_posts ORDER BY updated_at DESC, id`,
+      )
+      .iterate();
+    return Array.from(rows, (row) =>
+      blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+    );
   }
 
   findPublished(slug: string) {

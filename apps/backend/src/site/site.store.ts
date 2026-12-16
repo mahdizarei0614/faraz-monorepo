@@ -75,7 +75,7 @@ export class SiteStore implements OnModuleDestroy {
     const values: ContentValues = {};
     for (const row of this.db
       .prepare('SELECT field, locale, value FROM website_content')
-      .all()) {
+      .iterate()) {
       (values[String(row.field)] ??= {})[row.locale === 'fa' ? 'fa' : 'en'] =
         String(row.value);
     }

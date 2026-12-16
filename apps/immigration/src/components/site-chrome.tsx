@@ -1,9 +1,9 @@
 'use client';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteNavigation } from './site-navigation';
 import { LanguageSwitch, useLocale } from '../features/i18n/locale-provider';
+import { SiteImage } from '../features/images/site-image';
 export function SiteChrome({ children }: { children: ReactNode }) {
   const { locale, t, content } = useLocale();
   const phone = content.contact.channels.find(({ href }) =>
@@ -29,7 +29,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
               className="brand"
               aria-label={t('صفحه اصلی فراز')}
             >
-              <Image
+              <SiteImage
                 className="brand-symbol"
                 src={content.images.headerLogo}
                 alt=""
@@ -53,7 +53,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="footer-bar">
           <Link href={content.links.home} className="footer-brand">
-            <Image
+            <SiteImage
               className="brand-symbol"
               src={content.images.footerLogo}
               alt=""

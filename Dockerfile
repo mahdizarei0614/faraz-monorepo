@@ -34,7 +34,7 @@ COPY --from=immigration-build --chown=node:node /workspace/apps/immigration/.nex
 COPY --from=immigration-build --chown=node:node /workspace/apps/immigration/public/ ./apps/immigration/public/
 USER node
 EXPOSE 3000
-CMD ["node", "apps/immigration/server.js"]
+CMD ["node", "--max-semi-space-size=8", "apps/immigration/server.js"]
 
 FROM base AS immigration-admin
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3001
@@ -54,7 +54,7 @@ COPY --from=backend-build --chown=node:node /backend-runtime/node_modules/ ./nod
 COPY --from=backend-build --chown=node:node /workspace/apps/backend/dist/ ./dist/
 USER node
 EXPOSE 3333
-CMD ["node", "--enable-source-maps", "dist/main.js"]
+CMD ["node", "--max-semi-space-size=4", "--enable-source-maps", "dist/main.js"]
 
 # Railway builds the final stage. Compose selects its runtime targets directly.
 FROM ${FARAZ_DOCKER_TARGET} AS railway

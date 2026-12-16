@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { sections, type SectionId } from '../features/landing/sections';
 import type { Opportunity } from '@faraz/contracts';
 import { useLocale } from '../features/i18n/locale-provider';
-import Image from 'next/image';
+import { SiteImage } from '../features/images/site-image';
 import Link from 'next/link';
 import { FaqSpheres } from '../features/landing/faq-spheres';
 import { StoryPicker } from '../features/landing/story-picker';
@@ -179,7 +179,7 @@ export function HomeContent({
           </div>
           <div className="story-card">
             <div className="story-photo">
-              <Image
+              <SiteImage
                 src={c.images.journey}
                 alt={c.about.journeyAlt}
                 fill

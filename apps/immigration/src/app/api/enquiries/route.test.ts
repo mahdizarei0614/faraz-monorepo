@@ -1,11 +1,9 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { submitEnquiry } from '@faraz/api-client';
 import { POST } from './route';
-vi.mock('@faraz/api-client', () => ({
+vi.mock('@faraz/api-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@faraz/api-client')>()),
   submitEnquiry: vi.fn(),
-  BlogApiError: class extends Error {
-    status = 502;
-  },
 }));
 const payload = {
   requestId: '8b17c985-f09a-4cf6-8933-6e5bdd01a2ee',
@@ -44,6 +42,15 @@ it('rejects cross-origin, invalid-origin and invalid-field requests without savi
   expect((await POST(request('https://unrelated.example'))).status).toBe(403);
   expect((await POST(request('null'))).status).toBe(403);
   expect((await POST(request('http://localhost:3000', {}))).status).toBe(400);
+  expect(submitEnquiry).not.toHaveBeenCalled();
+});
+it('enforces the enquiry limit for both decoded text and larger requests', async () => {
+  expect(
+    (await POST(request(undefined, { message: 'م'.repeat(24_001) }))).status,
+  ).toBe(413);
+  expect(
+    (await POST(request(undefined, { message: 'م'.repeat(50_000) }))).status,
+  ).toBe(413);
   expect(submitEnquiry).not.toHaveBeenCalled();
 });
 it('does not report success when backend persistence fails', async () => {
