@@ -1463,6 +1463,7 @@ body:has(.terrain-canvas[data-ready='true']) .contact-emblem {
   max-inline-size: none;
 }
 .opportunities-section .segmented-control,
+.opportunities-section .empty-panel,
 .opportunities-section .opportunity-grid {
   margin-block-end: var(--opportunity-space);
 }
@@ -1553,6 +1554,15 @@ body:has(.terrain-canvas[data-ready='true']) .contact-emblem {
   }
 }
 @media (max-height: 700px), (max-width: 720px) {
+  .opportunities-section .empty-panel {
+    min-block-size: min(30svh, 210px);
+    padding: 16px;
+    gap: 10px;
+  }
+  .opportunities-section .empty-panel p {
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
   .landing-tour > .opportunities-section {
     padding-block: clamp(8px, 5svh - 22px, 24px);
     --opportunity-space: clamp(7px, 3svh - 11px, 16px);
