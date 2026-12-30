@@ -1,6 +1,11 @@
 'use server';
 
-import { BlogApiError, deleteBlogPost, saveBlogPost } from '@faraz/api-client';
+import {
+  importKnowledge,
+  BlogApiError,
+  deleteBlogPost,
+  saveBlogPost,
+} from '@faraz/api-client';
 import {
   blogPostInputSchema,
   blogRevisionSchema,
@@ -51,6 +56,26 @@ export async function removePost(id: string, revision: number) {
         error instanceof BlogApiError
           ? error.message
           : 'Could not delete the post. Try again.',
+    };
+  }
+}
+
+export async function uploadKnowledge(
+  source: string,
+  start: string,
+  daily: number,
+) {
+  try {
+    const result = await importKnowledge(adminBlogApi(), {
+      source,
+      start,
+      daily,
+    });
+    revalidatePath('/posts');
+    return result;
+  } catch (error) {
+    return {
+      error: error instanceof BlogApiError ? error.message : 'Import failed.',
     };
   }
 }

@@ -87,3 +87,18 @@ export async function publishWebsiteValues(
     contentValuesSchema,
   );
 }
+
+export async function importOpportunities(
+  api: BlogApi,
+  filename: string,
+  source: string,
+) {
+  return readJson(
+    await request(api, 'site/admin/opportunities/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename, source }),
+    }),
+    z.object({ count: z.number(), featured: z.number() }),
+  );
+}

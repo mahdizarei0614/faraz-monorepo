@@ -77,7 +77,7 @@ export function AdminShell({
             },
             {
               id: 'posts',
-              label: 'Blog posts',
+              label: 'Knowledge Hub',
               href: '/posts',
               Icon: Newspaper,
             },

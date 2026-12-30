@@ -4,6 +4,9 @@ import {
   BLOG_ROUTE,
   BLOG_ADMIN_ROUTE,
   blogImageIdSchema,
+  feedSchema,
+  type FeedQuery,
+  type KnowledgeBatch,
   blogPostSchema,
   blogPostSummarySchema,
   type BlogPostInput,
@@ -60,6 +63,15 @@ export async function getPublishedPosts(api: BlogApi, limit?: number) {
   );
 }
 
+export async function getRelatedPosts(api: BlogApi, slug: string) {
+  return readJson(
+    await request(
+      api,
+      BLOG_ROUTE + '/posts/' + encodeURIComponent(slug) + '/related',
+    ),
+    z.array(blogPostSummarySchema),
+  );
+}
 export async function getPublishedPost(api: BlogApi, slug: string) {
   const response = await request(
     api,
@@ -145,4 +157,28 @@ export async function proxyBlogImage(api: BlogApi, id: string) {
   } catch {
     return new Response(null, { status: 502 });
   }
+}
+
+export async function getKnowledgeFeed(api: BlogApi, query: FeedQuery) {
+  const params = new URLSearchParams({ ...query, page: String(query.page) });
+  return readJson(
+    await request(api, BLOG_ROUTE + '/feed?' + params),
+    feedSchema,
+  );
+}
+export async function getCases(api: BlogApi) {
+  return readJson(
+    await request(api, BLOG_ROUTE + '/cases'),
+    z.array(blogPostSummarySchema),
+  );
+}
+export async function importKnowledge(api: BlogApi, batch: KnowledgeBatch) {
+  return readJson(
+    await request(api, BLOG_ADMIN_ROUTE + '/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(batch),
+    }),
+    z.object({ count: z.number() }),
+  );
 }

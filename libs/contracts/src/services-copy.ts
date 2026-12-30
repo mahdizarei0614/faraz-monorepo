@@ -11,8 +11,8 @@ const services = [
     en: {
       title: 'Specialist consultation',
       description:
-        'We review your field, background and goals to identify the paths you can pursue.',
-      caption: 'Understand your circumstances and possible paths',
+        'Discuss study and work options with a specialist in your field.',
+      caption: 'A 45-minute review of your options',
     },
   },
   {
@@ -24,10 +24,10 @@ const services = [
       caption: 'طراحی نقشه اختصاصی مسیر شما',
     },
     en: {
-      title: 'Personal roadmap',
+      title: 'Personal application plan',
       description:
-        'A roadmap tailored to your case, covering destinations, opportunities, preparation needs and timing.',
-      caption: 'A roadmap designed for your path',
+        'Compare destinations and follow a timetable tailored to your goals.',
+      caption: 'Your goals, options and timetable',
     },
   },
   {
@@ -39,10 +39,10 @@ const services = [
       caption: 'همراهی در مراحل اقدام',
     },
     en: {
-      title: 'End-to-end application support',
+      title: 'End-to-end support',
       description:
-        'Support with preparing applications and working through the steps of your chosen path.',
-      caption: 'Support through the application process',
+        'Get help from your first application through to settling in.',
+      caption: 'From your first application to arrival',
     },
   },
   {
@@ -53,10 +53,10 @@ const services = [
       caption: 'آمادگی برای آزمون‌های معادل‌سازی',
     },
     en: {
-      title: 'Qualification equivalency preparation package',
+      title: 'Recognition exam preparation',
       description:
-        'Academic preparation for qualification equivalency exams in your destination country.',
-      caption: 'Prepare for equivalency exams',
+        'Prepare for your professional exam with guided study and practice tests.',
+      caption: 'A course built around your exam',
     },
   },
   {
@@ -68,10 +68,10 @@ const services = [
       caption: 'ثبت مدارک و نام‌نویسی آزمون',
     },
     en: {
-      title: 'Document registration and exam enrolment',
+      title: 'Credentials and exam booking',
       description:
-        'Register your documents with the relevant authorities at your destination and complete exam enrolment.',
-      caption: 'Document registration and exam sign-up',
+        'Submit your qualifications for review and register for exams.',
+      caption: 'Registration and recognition',
     },
   },
   {
@@ -83,10 +83,10 @@ const services = [
       caption: 'منتورینگ و تقویت علمی',
     },
     en: {
-      title: 'Academic gap support package',
+      title: 'Research mentoring',
       description:
-        'Support and mentoring as you prepare a scientific paper that fits your international goals.',
-      caption: 'Mentoring and academic development',
+        'Work with a mentor on a research project and prepare a paper.',
+      caption: 'From a research question to submission',
     },
   },
   {
@@ -97,10 +97,10 @@ const services = [
       caption: 'آمادگی زبان برای مقصد',
     },
     en: {
-      title: 'Language classes',
+      title: 'Language courses',
       description:
-        'Language preparation tailored to your study plans, career plans or destination country.',
-      caption: 'Language preparation for your destination',
+        'Prepare for IELTS, TOEFL or daily life at work and university.',
+      caption: 'Private lessons and exam preparation',
     },
   },
   {
@@ -112,10 +112,10 @@ const services = [
       caption: 'راه‌اندازی کسب‌وکار در پرتغال',
     },
     en: {
-      title: 'Obtain residency in under 6 months',
+      title: 'Residence in Portugal',
       description:
-        'Explore entrepreneurship and starting a business in Portugal, beyond obtaining residency.',
-      caption: 'Start a business in Portugal',
+        'Explore the D2 residence route for entrepreneurs and their families.',
+      caption: 'The D2 entrepreneur route',
     },
   },
   {
@@ -127,10 +127,10 @@ const services = [
       caption: 'طراحی و پیشبرد مسیر راه‌اندازی آزمایشگاه',
     },
     en: {
-      title: 'Set up a clinical laboratory in Portugal',
+      title: 'Open a laboratory in Portugal',
       description:
-        'Support with planning and taking the steps to establish a clinical laboratory in Portugal.',
-      caption: 'Plan and work towards opening a laboratory',
+        'Plan your investment, licensing and launch with a specialist team.',
+      caption: 'Feasibility, approvals and operations',
     },
   },
 ];
@@ -173,46 +173,46 @@ const page = {
     closingAction: 'درخواست مشاوره تخصصی',
   },
   en: {
-    title: 'Faraz specialist services',
+    title: 'How Faraz can help',
     paragraphs: [
-      'The international path for professionals in laboratory sciences and the basic life sciences is different from typical immigration routes. Each destination has its own academic and professional requirements, from how qualifications are recognized and what it takes to enter a profession to the skills expected for study, research or work. Even two people with the same qualification may therefore need different paths.',
-      'Faraz has worked in education and academic development in laboratory sciences and the basic life sciences since 1374 in the Iranian calendar. Since 1398 in that calendar, the Faraz International Department has applied this specialist knowledge to assessing and advancing academic and professional paths. We review your field, background, skills and goals alongside your destination’s requirements to identify a path you can pursue and where you may need Faraz’s services.',
+      'Two graduates with the same degree can face different requirements abroad. A university may look closely at a research proposal, while a clinical employer may need evidence of professional registration. Your destination and the work you want to do determine what to prepare.',
+      'Faraz has taught laboratory and life sciences since 1995. When our International Department opened in 2019, we brought that experience to the practical work of applying abroad. We review your field, qualifications and goals against the requirements of each destination and help you choose the support you need.',
     ],
     statsLabel: 'Faraz at a glance',
     statsTitle:
-      'Faraz has supported professionals in laboratory sciences and the basic life sciences in more than 3,100 cases of international study and employment.',
+      'More than 3,100 study and employment cases in laboratory and life sciences.',
     stats: [
       {
         id: 'study',
         value: '1,200+',
-        label: 'Study cases',
+        label: 'Study applications',
       },
       {
         id: 'work',
         value: '1,900+',
-        label: 'Employment cases',
+        label: 'Employment applications',
       },
       {
         id: 'since',
-        value: '1374',
-        label: 'Faraz began its specialist work (Iranian calendar)',
+        value: '1995',
+        label: 'Year Faraz was founded (1374 in Iran)',
       },
     ],
     experiencesTitle: 'Experiences with Faraz',
     preparationTitle: 'Academic and professional preparation',
     portugalTitle: 'Specialist services in Portugal',
-    cardAction: 'Explore this service',
+    cardAction: 'View details',
     closingLabel: 'Faraz International Department',
-    closingTitle: 'Every case has its own starting point.',
+    closingTitle: 'Which service fits your plans?',
     closingText:
-      'We review your academic and professional circumstances to identify which Faraz services fit your path.',
+      'Tell us about your qualifications, experience and goals. We’ll help you decide where to begin.',
     closingAction: 'Request a specialist consultation',
   },
 };
 
 const introductions = {
   fa: 'وقتی رشته تخصصی است، مسیر بین‌المللی آن هم شناخت تخصصی می‌خواهد.',
-  en: 'A specialist field calls for specialist knowledge of its international paths.',
+  en: 'Choose the support you need for the next step in your studies or career.',
 };
 
 export function servicesCopy(locale: 'fa' | 'en') {

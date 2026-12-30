@@ -7,7 +7,9 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "paths": {
+      "@faraz/guides": ["./libs/contracts/src/guides.ts"],
       "@faraz/contracts": ["./libs/contracts/src/index.ts"],
       "@faraz/api-client": ["./libs/api-client/src/index.ts"],
       "@faraz/system": ["./libs/system/src/index.ts"]

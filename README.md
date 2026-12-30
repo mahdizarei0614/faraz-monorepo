@@ -50,13 +50,15 @@ configured password.
 To redeploy one service from this directory, use
 `railway up --project <project-id> --environment production --service <service>`.
 
-## Manage the blog
+## Manage content
 
-Open [Blog posts in the admin](http://127.0.0.1:3001/posts) to create, preview,
-publish, edit, or delete a post. The [public archive](http://127.0.0.1:3000/blog)
-shows published posts. The home carousel shows the latest nine.
+Use [Website content](http://127.0.0.1:3001/content) for homepage cards, navigation, forms and shared labels. Under **Detail pages**, choose a category, page and section to edit the full article, including images, questions, sources and search metadata. Each service card also opens its full page in the editor.
 
-The backend seeds nine example posts on the first startup. The Docker volume
+Open the [roadmap example](http://127.0.0.1:3001/content?section=guides&guide=services/roadmap) and select **Compare** to edit the two languages side by side. Review and publish the changes together. Edits override only the selected fields. The original Persian and English versions live in `libs/contracts/src/guides.fa.json` and `libs/contracts/src/guides.en.json`.
+
+The [Knowledge Hub editor](http://127.0.0.1:3001/posts) manages articles, translations and approved case studies. The homepage carousel opens [regional article lists](http://127.0.0.1:3000/blog). Only published content whose release time has arrived appears in public results.
+
+See [editorial publishing](docs/knowledge-hub.md) and [opportunity imports](docs/opportunity-management.md) for CSV formats and scheduling. The Docker volume
 `blog-data` holds the SQLite database and uploaded images across container
 rebuilds. For local development the database is in `apps/backend/.data`, or in
 the directory specified by `BLOG_DATA_DIR`.

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import icon from './faraz-icon.webp';
 import { AdminLocaleProvider } from '@/features/i18n/admin-locale';
 import {
   readAdminLocale,
@@ -10,6 +11,7 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await readAdminLocale();
   return {
+    icons: { icon: icon.src },
     title: {
       default: t('Faraz Immigration Admin'),
       template: '%s · ' + t('Faraz Immigration Admin'),

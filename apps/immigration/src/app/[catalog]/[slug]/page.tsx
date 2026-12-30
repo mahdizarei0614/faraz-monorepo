@@ -1,35 +1,38 @@
-import { siteContent as c } from '@faraz/contracts';
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogDetail } from '../../../features/site/catalog-content';
-
 import { readWebsiteLocale } from '../../../features/i18n/site-content.server';
+import { GuidePage } from '../../../features/guides/guide-page';
+import {
+  getGuide,
+  guideMeta,
+  disciplineOpenings,
+} from '../../../features/guides/guide.server';
+import { roadmapSteps } from '../../../features/guides/guide-types';
 type Props = { params: Promise<{ catalog: string; slug: string }> };
-function lookup(
-  catalog: string,
-  slug: string,
-  items: Record<
-    'services' | 'countries' | 'disciplines' | 'pathways',
-    readonly { slug: string; title: string }[]
-  > = c,
-) {
-  if (catalog === 'services')
-    return items.services.find((s) => s.slug === slug);
-  if (catalog === 'pathways')
-    return items.pathways.find((s) => s.slug === slug);
-  if (catalog === 'countries')
-    return items.countries.find((s) => s.slug === slug);
-  if (catalog === 'disciplines')
-    return items.disciplines.find((s) => s.slug === slug);
-  return undefined;
-}
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props) {
   const { catalog, slug } = await params;
-  const { content, t } = await readWebsiteLocale();
-  return { title: lookup(catalog, slug, content)?.title ?? t('فراز') };
+  const { locale, content: c } = await readWebsiteLocale();
+  const title =
+    catalog === 'roadmap'
+      ? c.roadmap.spheres[roadmapSteps.findIndex((step) => step === slug)]
+          ?.title
+      : [...c.countries, ...c.disciplines, ...c.services, ...c.pathways].find(
+          (entry) => entry.slug === slug,
+        )?.title;
+  return guideMeta(catalog + '/' + slug, locale, title ?? c.hero.title);
 }
 export default async function Page({ params }: Props) {
   const { catalog, slug } = await params;
-  if (!lookup(catalog, slug)) notFound();
-  return <CatalogDetail catalog={catalog} slug={slug} />;
+  const guide = await getGuide(catalog + '/' + slug);
+  if (!guide) notFound();
+  return (
+    <GuidePage
+      key={catalog + '/' + slug}
+      data={guide}
+      base={catalog}
+      slug={slug}
+      openings={
+        catalog === 'disciplines' ? await disciplineOpenings(guide.fa) : []
+      }
+    />
+  );
 }

@@ -29,11 +29,13 @@ describe('website content', () => {
     expect(
       websiteContent('en', { 'about/subjects': { en: 'A\nB' } }).about.subjects,
     ).toEqual(['A', 'B']);
+    expect(websiteText('کشور', 'en', {})).toBe('Country');
+    expect(websiteText('تعداد کشورها', 'en', {})).toBe('countries');
     expect(
       websiteText('تماس مستقیم', 'en', { 'phrase/تماس مستقیم': { en: '' } }),
     ).toBe('');
   });
-  it('keeps service modal overrides independent by service and language', () => {
+  it('keeps service page overrides independent by service and language', () => {
     const edits = {
       'services/roadmap/contactLabel': { en: 'Discuss my roadmap' },
       'services/roadmap/icon': { en: 'language' },

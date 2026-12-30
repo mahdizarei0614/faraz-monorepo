@@ -41,6 +41,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3001
 WORKDIR /app
 COPY --from=immigration-admin-build --chown=node:node /workspace/apps/immigration-admin/.next/standalone/ ./
 COPY --from=immigration-admin-build --chown=node:node /workspace/apps/immigration-admin/.next/static/ ./apps/immigration-admin/.next/static/
+COPY --from=immigration-admin-build --chown=node:node /workspace/apps/immigration/public/guides/ ./apps/immigration-admin/public/guides/
 USER node
 EXPOSE 3001
 CMD ["node", "apps/immigration-admin/server.js"]

@@ -1,0 +1,216 @@
+.knowledge-hub {
+  --navy: #0c192c;
+  --accent: #b9975b;
+  --rule: #e1e6ef;
+  min-inline-size: 0;
+}
+.hub-masthead {
+  padding: clamp(20px, 3.8vw, 48px);
+  background: var(--navy);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 22px;
+  margin-block: 22px;
+}
+.hub-masthead h1,
+.hub-reader h1 {
+  font-size: clamp(1.7rem, 3.4vw, 3.15rem);
+  line-height: 1.42;
+  margin: 0;
+}
+.hub-masthead p {
+  color: #dcbf89;
+  margin-block: 6px 0;
+}
+.hub-paper {
+  background: white;
+  color: var(--navy);
+  padding: clamp(18px, 4vw, 54px);
+  border-radius: 26px;
+  overflow-wrap: anywhere;
+  margin-block-start: 24px;
+  color-scheme: light;
+}
+.hub-paper[aria-busy='true'] {
+  opacity: 0.75;
+}
+.hub-paper h2 {
+  font-size: clamp(1.27rem, 2vw, 1.7rem);
+  margin-block: 1.5em 0.6em;
+}
+.hub-filters {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hub-filters label {
+  flex: 1 1 170px;
+  min-inline-size: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.hub-filters input,
+.hub-filters select,
+.hub-filters button,
+.hub-more {
+  color: inherit;
+  font: inherit;
+  min-inline-size: 0;
+  inline-size: 100%;
+  border-radius: 14px;
+  border: 1px solid #cbd4df;
+  padding-inline: 14px;
+  block-size: 48px;
+  background: #fafbfc;
+}
+.hub-filters button,
+.hub-more {
+  cursor: pointer;
+  inline-size: auto;
+  background: var(--navy);
+  color: white;
+  padding-inline: 26px;
+  border: 0;
+}
+.hub-more {
+  display: block;
+  margin-inline: auto;
+  margin-block-start: 24px;
+}
+.hub-clear {
+  margin-block-start: 16px;
+  color: #77561c;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+.hub-empty {
+  padding-block: 4em;
+  text-align: center;
+}
+.hub-empty a,
+.hub-crumbs a,
+.hub-paper .blog-article-body a {
+  color: #77561c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hub-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 17%) 1fr;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 26px);
+  border-block-start: 1px solid var(--rule);
+  padding-block: 20px;
+  color: var(--navy);
+}
+.hub-lead {
+  grid-template-columns: 40% 1fr;
+  border: 0;
+  background: #f5f7fa;
+  border-radius: 20px;
+  padding: 16px;
+}
+.hub-row h3 {
+  font-size: clamp(1.04rem, 1.8vw, 1.3rem);
+  margin-block: 0.25em;
+  line-height: 1.5;
+}
+.hub-lead h3 {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+.hub-row:hover h3 {
+  color: #8c6327;
+}
+.hub-row p {
+  margin: 0;
+  line-height: 1.75;
+}
+.hub-row time,
+.hub-dates {
+  font-size: 0.84rem;
+  color: #516073;
+}
+.hub-paper .blog-cover {
+  border-radius: 14px;
+  aspect-ratio: 16/10;
+  overflow: clip;
+}
+.hub-paper .hub-meta {
+  color: #77571c;
+  font-size: 0.9rem;
+}
+.hub-reader {
+  max-inline-size: 1080px;
+}
+.hub-reader .blog-article-body {
+  color: #23344a;
+  line-height: 1.95;
+  margin-block-start: 24px;
+}
+.hub-reader .blog-article-body :is(h2, h3) {
+  color: var(--navy);
+  line-height: 1.5;
+}
+.hub-reader .blog-article-body :is(blockquote, cite, figcaption) {
+  color: #735421;
+}
+.hub-reader aside {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 22px;
+}
+.hub-reader article > .blog-cover {
+  max-block-size: 380px;
+}
+.hub-dates,
+.hub-crumbs {
+  display: flex;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-block: 12px 24px;
+}
+.knowledge-table {
+  overflow: auto;
+}
+.knowledge-table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+.knowledge-table :is(th, td) {
+  border: 1px solid var(--rule);
+  padding: 10px 16px;
+  text-align: start;
+}
+.knowledge-table th {
+  background: #edf2f7;
+}
+@media (max-width: 720px) {
+  .hub-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub-row {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+  .hub-row .blog-cover {
+    order: 2;
+    aspect-ratio: 1;
+  }
+  .hub-lead {
+    grid-template-columns: 1fr;
+  }
+  .hub-lead .blog-cover {
+    order: 0;
+    aspect-ratio: 16/9;
+  }
+  .hub-row .hub-meta,
+  .hub-row time {
+    font-size: 0.76rem;
+  }
+  .hub-paper {
+    border-radius: 18px;
+  }
+}

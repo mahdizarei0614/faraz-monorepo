@@ -164,11 +164,13 @@ export function ContactForm({
                 {t(label)}
                 <select name={name} defaultValue={context[name] ?? ''}>
                   <option value="">{t('انتخاب کنید')}</option>
-                  {items.map((item) => (
-                    <option key={item.slug} value={item.slug}>
-                      {item.title}
-                    </option>
-                  ))}
+                  {items
+                    .filter((item) => item.slug !== 'saudi-arabia')
+                    .map((item) => (
+                      <option key={item.slug} value={item.slug}>
+                        {item.title}
+                      </option>
+                    ))}
                 </select>
               </label>
             ))}

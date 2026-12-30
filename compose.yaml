@@ -62,7 +62,7 @@ services:
     restart: unless-stopped
     environment:
       API_DOCS_ENABLED: 'true'
-      SITE_DEMO_OPPORTUNITIES: 'true'
+      SITE_INITIAL_OPPORTUNITIES: 'true'
       BLOG_ADMIN_PASSWORD: ${BLOG_ADMIN_PASSWORD:-}
     volumes:
       - blog-data:/app/data

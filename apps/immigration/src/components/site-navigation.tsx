@@ -95,14 +95,17 @@ export function SiteNavigation() {
         {[{ id: 'overview', fa: 'خانه', en: 'Home' }, ...navigation].map(
           ({ id }) => {
             const isServices = id === 'services';
-            const NavLink = onHome && !isServices ? 'a' : Link;
-            const href = isServices
-              ? servicesHref(
-                  onHome
-                    ? active
-                    : homepageSectionForPath(pathname, search.get('from')),
-                )
-              : `${onHome ? '' : '/'}#${id}`;
+            const direct = id === 'opportunities';
+            const NavLink = onHome && !isServices && !direct ? 'a' : Link;
+            const href = direct
+              ? '/opportunities'
+              : isServices
+                ? servicesHref(
+                    onHome
+                      ? active
+                      : homepageSectionForPath(pathname, search.get('from')),
+                  )
+                : `${onHome ? '' : '/'}#${id}`;
             const label = content.navigation[id];
             return (
               <li
@@ -112,18 +115,20 @@ export function SiteNavigation() {
                 <NavLink
                   href={href}
                   aria-current={
-                    isServices && inServices
-                      ? pathname === '/services'
-                        ? 'page'
-                        : 'location'
-                      : onHome && active === id
-                        ? 'location'
-                        : undefined
+                    direct && pathname === '/opportunities'
+                      ? 'page'
+                      : isServices && inServices
+                        ? pathname === '/services'
+                          ? 'page'
+                          : 'location'
+                        : onHome && active === id
+                          ? 'location'
+                          : undefined
                   }
                   onClick={() => setOpen(false)}
                 >
                   {label}
-                  {isServices && (
+                  {(isServices || direct) && (
                     <svg
                       className="nav-link-symbol"
                       viewBox="0 0 24 24"

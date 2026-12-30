@@ -1,6 +1,21 @@
 import type { ContentLocale, WebsiteField } from '@faraz/contracts';
 const names: Record<string, [string, string]> = {
+  guides: ['Detail pages', 'صفحات داخلی'],
+  seo: ['Search result title', 'عنوان در موتور جست‌وجو'],
+  alt: ['Alternative text', 'متن جایگزین تصویر'],
+  image: ['Image', 'تصویر'],
+  paragraph: ['Text', 'متن'],
+  source: ['Source title', 'عنوان منبع'],
+  sub: ['Subheading', 'زیرعنوان'],
+  q: ['Question', 'پرسش'],
+  a: ['Answer', 'پاسخ'],
+  cell: ['Table cell', 'خانه جدول'],
+  eyebrow: ['Section label', 'برچسب بخش'],
+  lead: ['Introduction', 'متن معرفی'],
   hero: ['Homepage introduction', 'معرفی صفحهٔ اصلی'],
+  regular: ['Standard wait time', 'زمان انتظار عادی'],
+  vip: ['Priority wait time', 'زمان انتظار ویژه'],
+  capacity: ['Course availability', 'ظرفیت دوره'],
   services: ['Services', 'خدمات'],
   disciplines: ['Disciplines', 'رشته‌ها'],
   countries: ['Countries', 'کشورها'],
@@ -18,7 +33,10 @@ const names: Record<string, [string, string]> = {
   description: ['Description', 'توضیحات'],
   icon: ['Service icon', 'نماد خدمت'],
   contactLabel: ['Contact button text', 'متن دکمهٔ تماس'],
-  fullDescription: ['Full service description', 'توضیحات کامل خدمت'],
+  fullDescription: [
+    'Optional introduction below the heading',
+    'متن تکمیلی زیر معرفی خدمت',
+  ],
   intro: ['Introduction', 'معرفی'],
   subtitle: ['Subtitle', 'زیرعنوان'],
   primary: ['Primary button', 'دکمهٔ اصلی'],
@@ -77,6 +95,8 @@ export function editorLabel(id: string, locale: ContentLocale) {
   return names[id]?.[locale === 'fa' ? 1 : 0] ?? id;
 }
 export function fieldTitle(field: WebsiteField, locale: ContentLocale) {
+  if (field.group === 'guides' && field.kind === 'link')
+    return locale === 'fa' ? 'پیوند' : 'Link';
   if (field.id.startsWith('servicesPage/stats/') && field.name === 'value')
     return locale === 'fa' ? 'عدد نمایشی' : 'Displayed figure';
   if (field.group === 'services' && field.name === 'description')

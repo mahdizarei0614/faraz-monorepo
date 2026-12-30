@@ -8,16 +8,19 @@ import {
   ChevronDown,
   Mail,
   BookOpen,
+  FilePenLine,
   BriefcaseBusiness,
 } from 'lucide-react';
 import {
   catalogues,
   navigation,
+  roadmapSteps,
   opportunityText,
   websiteFields,
   websitePhraseId,
   type Opportunity,
 } from '@faraz/contracts';
+import { guideKeys } from '@faraz/guides';
 import { useAdminLocale } from '@/features/i18n/admin-locale';
 import { InlineField as Field, useFields } from './inline-field';
 import { ServiceCards } from './service-editor';
@@ -28,6 +31,7 @@ export const sectionIds = [
   ...navigation.map((n) =>
     n.id === 'faq' ? 'roadmap' : n.id === 'blog' ? 'knowledge' : n.id,
   ),
+  'guides',
   'navigation',
   'images',
   'links',
@@ -93,7 +97,27 @@ function HeroIllustration() {
     </div>
   );
 }
-function Catalogue({ section }: { section: 'countries' | 'disciplines' }) {
+type GuideAction = { openGuide: (page: string) => void };
+function EditPage({ page, openGuide }: GuideAction & { page: string }) {
+  const { locale } = useAdminLocale();
+  const { lang, value } = useFields();
+  if (!guideKeys.includes(page)) return null;
+  const action = locale === 'fa' ? 'ویرایش صفحه' : 'Edit page';
+  return (
+    <button
+      type="button"
+      className="studio-link edit-detail-page"
+      aria-label={action + ' · ' + value('guides/' + page + '/title', lang)}
+      onClick={() => openGuide(page)}
+    >
+      <FilePenLine size={14} aria-hidden="true" /> {action}
+    </button>
+  );
+}
+function Catalogue({
+  section,
+  openGuide,
+}: GuideAction & { section: 'countries' | 'disciplines' }) {
   const { lang } = useFields();
   const countries = section === 'countries';
   return (
@@ -122,6 +146,10 @@ function Catalogue({ section }: { section: 'countries' | 'disciplines' }) {
                   <Field id={prefix + 'region'} caption />
                 </Details>
               )}
+              <EditPage
+                page={section + '/' + item.slug}
+                openGuide={openGuide}
+              />
             </article>
           );
         })}
@@ -184,11 +212,13 @@ function Contact() {
 
 export function SectionPreview({
   onSelectService,
+  openGuide,
   section,
   opportunities,
   page,
 }: {
   section: string;
+  openGuide: GuideAction['openGuide'];
   opportunities: Opportunity[];
   onSelectService: (slug: string) => void;
   page: number;
@@ -277,7 +307,7 @@ export function SectionPreview({
       );
     case 'disciplines':
     case 'countries':
-      return <Catalogue section={section} />;
+      return <Catalogue section={section} openGuide={openGuide} />;
     case 'pathways':
       return (
         <>
@@ -298,6 +328,7 @@ export function SectionPreview({
                   />
                   <Field id={'pathways/' + row.slug + '/imageTags'} caption />
                 </Details>
+                <EditPage page={'pathways/' + row.slug} openGuide={openGuide} />
               </article>
             ))}
           </div>
@@ -319,6 +350,10 @@ export function SectionPreview({
                 <Details>
                   <Field id={'roadmap/spheres/' + i + '/service'} caption />
                 </Details>
+                <EditPage
+                  page={'roadmap/' + roadmapSteps[i]}
+                  openGuide={openGuide}
+                />
               </article>
             ))}
           </div>
@@ -380,7 +415,7 @@ export function SectionPreview({
           <Field id={phrase('مشاهده بیشتر')} appearance="secondary" />
           <Link className="studio-link" href="/posts">
             <BookOpen size={15} />
-            {t('Blog posts')} <ArrowUpRight size={14} />
+            {t('Knowledge Hub')} <ArrowUpRight size={14} />
           </Link>
         </>
       );
@@ -416,6 +451,7 @@ export function SectionPreview({
             </div>
           </div>
           <Field id={phrase('فراز را بیشتر بشناسید')} appearance="secondary" />
+          <EditPage page="about" openGuide={openGuide} />
           <Details>
             <Field id="about/imageParagraph" caption />
             <Field id="about/subjects" caption />

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { homepageReturnHref, servicesHref } from './homepage-navigation';
+import {
+  homepageReturnHref,
+  homepageServiceHref,
+  serviceReturnHref,
+  servicesHref,
+} from './homepage-navigation';
 import { sections, sectionScenes } from './sections';
 
 it('gives every homepage chapter its own particle scene', () => {
@@ -39,12 +44,13 @@ describe('inner-page returns land on the full homepage', () => {
   );
 });
 
-it('keeps Services outside the landing sequence and carries valid origins across service pages', () => {
-  expect(sections.map(({ id }) => id).slice(0, 2)).toEqual([
+it('restores Services to the landing sequence and carries valid origins across service pages', () => {
+  expect(sections.map(({ id }) => id).slice(0, 3)).toEqual([
     'overview',
+    'services',
     'disciplines',
   ]);
-  expect(sections.map(({ visualScene }) => visualScene)).not.toContain(
+  expect(sections.map(({ visualScene }) => visualScene)).toContain(
     sectionScenes.services,
   );
   expect(servicesHref('countries')).toBe('/services?from=countries');
@@ -52,6 +58,23 @@ it('keeps Services outside the landing sequence and carries valid origins across
     '/services/roadmap?from=countries',
   );
   expect(homepageReturnHref('/services', 'countries')).toBe('/#countries');
-  expect(servicesHref('services')).toBe('/services');
+  expect(servicesHref('services')).toBe('/services?from=services');
   expect(homepageReturnHref('/services', '//example.org')).toBe('/#overview');
+});
+
+it('returns direct service cards to their chapter and catalogue cards to their catalogue', () => {
+  const direct = new URL(
+    homepageServiceHref('roadmap'),
+    'https://faraz.example',
+  );
+  expect(direct.pathname).toBe('/services/roadmap');
+  expect(
+    serviceReturnHref(
+      direct.searchParams.get('from'),
+      direct.searchParams.get('via'),
+    ),
+  ).toBe('/#services');
+  expect(serviceReturnHref('services', null)).toBe('/services?from=services');
+  expect(serviceReturnHref('countries', null)).toBe('/services?from=countries');
+  expect(serviceReturnHref(null, null)).toBe('/services');
 });

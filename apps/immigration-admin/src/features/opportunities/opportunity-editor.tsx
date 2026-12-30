@@ -47,6 +47,8 @@ export function OpportunityEditor({ initial }: { initial?: Opportunity }) {
       active: publication === 'active',
       hidden: publication === 'hidden',
       demo: values.demo === 'on',
+      featured: values.featured === 'on',
+      imported: initial?.imported ?? false,
       english: Object.fromEntries(
         Object.entries(values)
           .filter(([key, value]) => key.startsWith('en_') && value)
@@ -309,6 +311,14 @@ export function OpportunityEditor({ initial }: { initial?: Opportunity }) {
                 </div>
               </details>
             </div>
+            <label className="flex items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                name="featured"
+                defaultChecked={initial?.featured ?? false}
+              />
+              {locale === 'fa' ? 'نمایش در صفحه اصلی' : 'Feature on homepage'}
+            </label>
             <label className="flex items-center gap-3 text-sm">
               <input
                 type="checkbox"

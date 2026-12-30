@@ -12,9 +12,17 @@ import { getRequestLocale } from './request-locale';
 export const readWebsiteValues = cache(async (): Promise<ContentValues> =>
   getWebsiteValues(publicBlogApi()).catch(() => ({})),
 );
+// Guide edits are applied on the server to the individual page pair.
+export const readSharedWebsiteValues = cache(async (): Promise<ContentValues> =>
+  Object.fromEntries(
+    Object.entries(await readWebsiteValues()).filter(
+      ([id]) => !id.startsWith('guides/'),
+    ),
+  ),
+);
 export const readWebsiteLocale = cache(async () => {
   const [values, locale] = await Promise.all([
-    readWebsiteValues(),
+    readSharedWebsiteValues(),
     getRequestLocale(),
   ]);
   return {

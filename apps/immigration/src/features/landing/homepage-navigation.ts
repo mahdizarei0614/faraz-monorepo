@@ -17,6 +17,17 @@ export function servicesHref(from?: string | null, slug?: string) {
   return origin && origin !== 'overview' ? path + '?from=' + origin : path;
 }
 
+// A card on the landing page skips the catalogue, so Back should skip it too.
+export function homepageServiceHref(slug: string) {
+  return servicesHref('services', slug) + '&via=home';
+}
+
+export function serviceReturnHref(from: string | null, via: string | null) {
+  return via === 'home'
+    ? homepageReturnHref('/services', from)
+    : servicesHref(from);
+}
+
 export function homepageSectionForPath(
   pathname: string,
   from?: string | null,

@@ -29,6 +29,40 @@ function ArticleImage({
 
 export function BlogArticleBlock({ block }: { block: BlogBlock }) {
   switch (block.type) {
+    case 'table':
+      return (
+        <div className="knowledge-table overflow-x-auto">
+          <table>
+            <tbody>
+              {block.text.split('\n').map((row, i) => (
+                <tr key={i}>
+                  {row.split('|').map((cell, j) =>
+                    i ? (
+                      <td className="border p-2" key={j}>
+                        {cell.trim()}
+                      </td>
+                    ) : (
+                      <th className="border p-2" key={j}>
+                        {cell.trim()}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'link':
+      return (
+        <a
+          href={/^https?:\/\//i.test(block.url) ? block.url : undefined}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {block.text} ↗
+        </a>
+      );
     case 'heading': {
       const Heading = block.level === 2 ? 'h2' : 'h3';
       return block.text && <Heading>{block.text}</Heading>;

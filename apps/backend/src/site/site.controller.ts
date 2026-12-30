@@ -13,12 +13,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
-import {
-  contentChangesSchema,
-  enquiryInputSchema,
-  opportunityInputSchema,
-} from '@faraz/contracts';
+import { enquiryInputSchema, opportunityInputSchema } from '@faraz/contracts';
 import { BlogAdminGuard } from '../blog/blog.controller';
+import { editorChangesSchema } from '@faraz/guides';
 import { SiteStore } from './site.store';
 function validate<T>(schema: z.ZodType<T>, value: unknown) {
   const result = schema.safeParse(value);
@@ -49,7 +46,7 @@ export class PublicSiteController {
 export class AdminSiteController {
   constructor(@Inject(SiteStore) private readonly store: SiteStore) {}
   @Put('content') publish(@Body() body: unknown) {
-    return this.store.publish(validate(contentChangesSchema, body));
+    return this.store.publish(validate(editorChangesSchema, body));
   }
   @Get('opportunities') list() {
     return this.store.opportunities(true);
@@ -58,7 +55,20 @@ export class AdminSiteController {
     return this.store.opportunity(validate(z.uuid(), id), true);
   }
   @Post('opportunities') create(@Body() body: unknown) {
-    return this.store.create(validate(opportunityInputSchema, body));
+    const input = validate(opportunityInputSchema, body);
+    if (input.imported) throw new BadRequestException('Use CSV import.');
+    return this.store.create(input);
+  }
+  @Post('opportunities/import')
+  import(@Body() body: unknown) {
+    const { filename, source } = validate(
+      z.object({
+        filename: z.string().max(128),
+        source: z.string().max(800000),
+      }),
+      body,
+    );
+    return this.store.replaceOpportunities(filename, source);
   }
   @Put('opportunities/:id') update(
     @Param('id') id: string,

@@ -125,12 +125,17 @@ export function ServiceEditorDialog({
   );
 }
 
-export function ServiceEditorSheet({ slug }: { slug: string }) {
+export function ServiceEditorSheet({
+  slug,
+  openGuide,
+}: {
+  slug: string;
+  openGuide: () => void;
+}) {
   const { lang, value } = useFields();
   const { t } = useAdminLocale();
   const prefix = 'services/' + slug + '/';
   const title = value(prefix + 'title', lang);
-  const summary = value(prefix + 'description', lang);
   const icon = value(prefix + 'icon', lang);
   return (
     <section
@@ -150,6 +155,16 @@ export function ServiceEditorSheet({ slug }: { slug: string }) {
         <Field id={prefix + 'title'} appearance="card-title" caption />
         <Field id={prefix + 'description'} caption />
       </div>
+      <button
+        type="button"
+        className="studio-link guide-open"
+        onClick={openGuide}
+      >
+        {lang === 'fa'
+          ? 'ویرایش صفحه کامل این خدمت'
+          : 'Edit the full service page'}{' '}
+        ↗
+      </button>
       <h3>{t('Service details')}</h3>
       <div className="service-edit-detail">
         <div className="service-edit-detail-heading">
@@ -157,12 +172,7 @@ export function ServiceEditorSheet({ slug }: { slug: string }) {
           <strong>{title}</strong>
         </div>
         <Field id={prefix + 'caption'} caption />
-        <Field id={prefix + 'fullDescription'} caption fallback={summary} />
-        {!value(prefix + 'fullDescription', lang).trim() && (
-          <small className="service-fallback-note">
-            {t('Showing the card summary until you add a full description.')}
-          </small>
-        )}
+        <Field id={prefix + 'fullDescription'} caption />
         <div className="service-edit-action">
           <Field
             id={prefix + 'contactLabel'}
@@ -172,6 +182,44 @@ export function ServiceEditorSheet({ slug }: { slug: string }) {
           />
         </div>
       </div>
+      {slug === 'language' && (
+        <div className="service-edit-detail">
+          <strong>
+            {lang === 'fa'
+              ? 'ظرفیت دوره‌ها · مشترک بین دو زبان'
+              : 'Availability · shared across languages'}
+          </strong>
+          {[
+            'IELTS',
+            'TOEFL',
+            'German',
+            'French',
+            'Spanish',
+            'Portuguese',
+            'Chinese',
+            'Japanese',
+          ].map((course) => (
+            <div
+              className="flex items-center justify-between gap-3"
+              key={course}
+            >
+              <Field id={'courses/' + course + '/title'} appearance="label" />
+              <Field id={'courses/' + course + '/capacity'} />
+            </div>
+          ))}
+        </div>
+      )}
+      {slug === 'consultation' && (
+        <div className="service-edit-detail">
+          <strong>
+            {lang === 'fa'
+              ? 'زمان انتظار مشاوره عادی و ویژه'
+              : 'Standard and priority wait times'}
+          </strong>
+          <Field id="consultations/regular" />
+          <Field id="consultations/vip" />
+        </div>
+      )}
       <details className="preview-details">
         <summary>{t('Page details')}</summary>
         <div>

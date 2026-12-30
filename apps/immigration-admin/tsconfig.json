@@ -16,6 +16,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
+      "@faraz/guides": ["../../libs/contracts/src/guides.ts"],
       "@faraz/contracts": ["../../libs/contracts/src/index.ts"],
       "@faraz/api-client": ["../../libs/api-client/src/index.ts"]
     }

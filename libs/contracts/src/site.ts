@@ -34,7 +34,7 @@ const englishFields = z
     description: z.string().trim().max(12000),
   })
   .partial();
-const opportunityFields = z.object({
+export const opportunityFields = z.object({
   kind: z.enum(['academic', 'work']),
   title: z.string().trim().min(1).max(180),
   organization: z.string().trim().min(1).max(200),
@@ -60,12 +60,14 @@ const opportunityFields = z.object({
     .default(''),
   active: z.boolean().default(false),
   hidden: z.boolean().default(false),
+  featured: z.boolean().default(false),
+  imported: z.boolean().default(false),
   demo: z.boolean().default(false),
   english: englishFields.default({}),
 });
 export const opportunityInputSchema = opportunityFields.superRefine(
   (value, context) => {
-    if (!value.active) return;
+    if (!value.active || value.imported) return;
     if (!value.demo && !value.officialUrl)
       context.addIssue({
         code: 'custom',

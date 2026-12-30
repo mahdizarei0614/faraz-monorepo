@@ -7,6 +7,9 @@ export default defineConfig({
       '@faraz/api-client': fileURLToPath(
         new URL('./libs/api-client/src/index.ts', import.meta.url),
       ),
+      '@faraz/guides': fileURLToPath(
+        new URL('./libs/contracts/src/guides.ts', import.meta.url),
+      ),
       '@faraz/contracts': fileURLToPath(
         new URL('./libs/contracts/src/index.ts', import.meta.url),
       ),

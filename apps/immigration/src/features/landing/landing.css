@@ -387,7 +387,7 @@ html[data-tour-paging='true']
   --flask-height: calc(100svh - var(--nav-height) - 48px);
   position: absolute;
   inset-block-start: 24px;
-  inset-inline-end: calc((100% - 100vw) / 2 + 16px);
+  inset-inline-end: max(0px, calc((100% - 100vw) / 2 + 16px));
   inline-size: min(90%, calc(var(--flask-height) * 0.9));
   block-size: var(--flask-height);
   pointer-events: none;
@@ -779,7 +779,7 @@ body:has(.terrain-canvas[data-ready='true']) .faq-sphere-fallback {
 
   .opportunity-scene {
     inline-size: 82vw;
-    block-size: min(74svh, 600px);
+    block-size: min(74svh, 600px, var(--flask-height));
     inset-inline-end: 0;
   }
 

@@ -24,6 +24,37 @@ const links = {
 function defaults(locale: ContentLocale) {
   return {
     ...catalogues[locale],
+    courses: [
+      'IELTS',
+      'TOEFL',
+      'German',
+      'French',
+      'Spanish',
+      'Portuguese',
+      'Chinese',
+      'Japanese',
+    ].map((slug, i) => ({
+      slug,
+      title:
+        locale === 'fa'
+          ? [
+              'آیلتس',
+              'تافل',
+              'آلمانی',
+              'فرانسوی',
+              'اسپانیایی',
+              'پرتغالی',
+              'چینی',
+              'ژاپنی',
+            ][i]!
+          : slug,
+      capacity: i === 0 ? 1 : 0,
+    })),
+    consultations: {
+      regular:
+        locale === 'fa' ? 'زمان انتظار حدود ۱ تا ۲ ماه' : 'About 1–2 months',
+      vip: locale === 'fa' ? 'زمان انتظار حدود ۱ تا ۲ هفته' : 'About 1–2 weeks',
+    },
     services: catalogues[locale].services.map((service) => ({
       ...service,
       fullDescription: '',
@@ -59,6 +90,8 @@ const hiddenKeys = new Set([
   'imageRefs',
 ]);
 const groups: Record<string, string> = {
+  courses: 'services',
+  consultations: 'services',
   servicesIntro: 'services',
   servicesPage: 'services',
   disciplineHeadings: 'disciplines',
@@ -168,6 +201,7 @@ export const contentChangeSchema = z
       valid = catalogues.en.services.some((r) => r.slug === value);
     if (field.group === 'services' && field.name === 'icon')
       valid = Object.hasOwn(serviceIcons, value);
+    if (field.name === 'capacity') valid = /^[01]$/.test(value);
     if (field.name === 'code') valid = /^[A-Z]{2}$/.test(value);
     if (!valid)
       ctx.addIssue({
@@ -216,7 +250,9 @@ export function websiteText(
   values: ContentValues,
 ) {
   const id = websitePhraseId(text);
-  return (id && values[id]?.[locale]) ?? translate(text, locale);
+  // Explicit keys take precedence over aliases shared by several phrases.
+  if (id) return values[id]?.[locale] ?? fields.get(id)!.defaults[locale];
+  return translate(text, locale);
 }
 
 export function normalizeSearch(value: string) {

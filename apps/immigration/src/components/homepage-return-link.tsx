@@ -7,13 +7,14 @@ import { navigation } from '../features/i18n/messages';
 import {
   homepageSectionForPath,
   homepageReturnHref,
-  servicesHref,
+  serviceReturnHref,
 } from '../features/landing/homepage-navigation';
 
 export function HomepageReturnLink() {
   const pathname = usePathname();
   const { content, t } = useLocale();
-  const from = useSearchParams().get('from');
+  const query = useSearchParams();
+  const from = query.get('from');
   const serviceDetail = pathname.startsWith('/services/');
   const section = serviceDetail
     ? 'services'
@@ -26,7 +27,9 @@ export function HomepageReturnLink() {
     <Link
       className="blog-back homepage-return"
       href={
-        serviceDetail ? servicesHref(from) : homepageReturnHref(pathname, from)
+        serviceDetail
+          ? serviceReturnHref(from, query.get('via'))
+          : homepageReturnHref(pathname, from)
       }
     >
       <span className="return-arrow" aria-hidden="true">

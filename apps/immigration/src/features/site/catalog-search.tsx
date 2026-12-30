@@ -43,7 +43,9 @@ export function CatalogSearch({
               encodeURIComponent(t('بررسی رشته‌ای دیگر')),
           },
         ]
-      : [...items];
+      : items.filter(
+          (item) => base !== 'countries' || item.slug !== 'saudi-arabia',
+        );
   function results(value: string) {
     const term = normalizeSearch(value);
     const matches = catalog.filter((item) =>

@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
-import { catalogues, translate, navigation, directionFor } from './messages';
+import {
+  catalogues,
+  translate,
+  navigation,
+  directionFor,
+  digitsFor,
+} from './messages';
 it('has a translated counterpart for every supplied catalog record with stable identifiers', () => {
   for (const key of [
     'services',
@@ -65,4 +71,9 @@ it('keeps empty form fields empty when switching language', () => {
   expect(translate(paragraph ?? '', 'fa')).toContain(
     'بررسی‌های آماری داخلی فراز',
   );
+});
+
+it('displays numbers in the reading language, including chapter numbers and amounts', () => {
+  expect(digitsFor('01 ـ بررسی ١٢ و ۳۴', 'fa')).toBe('۰۱ ـ بررسی ۱۲ و ۳۴');
+  expect(digitsFor('۰۵. English ١٢', 'en')).toBe('05. English 12');
 });

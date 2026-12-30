@@ -1,3 +1,4 @@
+import { opportunityIsCurrent } from '@faraz/contracts';
 import { getOpportunities } from '@faraz/api-client';
 import { connection } from 'next/server';
 import { publicBlogApi } from '../features/blog/blog-api';
@@ -7,5 +8,12 @@ export default async function Home() {
   const opportunities = await getOpportunities(publicBlogApi()).catch(
     () => null,
   );
-  return <HomeContent opportunities={opportunities} />;
+  return (
+    <HomeContent
+      opportunities={
+        opportunities?.filter((e) => e.featured && opportunityIsCurrent(e)) ??
+        null
+      }
+    />
+  );
 }

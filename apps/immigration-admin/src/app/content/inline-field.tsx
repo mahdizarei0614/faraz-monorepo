@@ -5,11 +5,11 @@ import Image from 'next/image';
 import {
   catalogues,
   serviceIcons,
-  websiteFields,
   type ContentLocale,
   type WebsiteField,
 } from '@faraz/contracts';
 import { useAdminLocale } from '@/features/i18n/admin-locale';
+import { editorFields } from '@faraz/guides';
 import { fieldTitle } from './editor-labels';
 import headerPreview from './previews/faraz-mark.webp';
 import footerPreview from './previews/faraz-emblem.webp';
@@ -22,7 +22,7 @@ const previews: Record<string, string> = {
   '/images/faraz-journey.webp': journeyPreview.src,
   '/images/faraz-particle-globe.png': emblemPreview.src,
 };
-export const fieldById = new Map(websiteFields.map((f) => [f.id, f]));
+export const fieldById = new Map(editorFields.map((f) => [f.id, f]));
 export const allLanguages = ['fa', 'en'] as const;
 export type FieldWorkspace = {
   lang: ContentLocale;
@@ -74,22 +74,27 @@ export function InlineField({
     current = value(id, lang);
   const codeText = field.kind === 'link' || field.name === 'code';
   const options =
-    field.group === 'services' && field.name === 'icon'
-      ? Object.entries(serviceIcons).map(([key, preset]) => [
-          key,
-          preset[locale],
-        ])
-      : field.kind === 'region'
-        ? catalogues[lang].regions.map((r) => [
-            r.id,
-            value('regions/' + r.id + '/title', lang),
+    field.name === 'capacity'
+      ? [
+          ['1', locale === 'fa' ? 'ثبت‌نام باز' : 'Open'],
+          ['0', locale === 'fa' ? 'فهرست انتظار' : 'Waiting list'],
+        ]
+      : field.group === 'services' && field.name === 'icon'
+        ? Object.entries(serviceIcons).map(([key, preset]) => [
+            key,
+            preset[locale],
           ])
-        : field.kind === 'service'
-          ? catalogues[lang].services.map((s) => [
-              s.slug,
-              value('services/' + s.slug + '/title', lang),
+        : field.kind === 'region'
+          ? catalogues[lang].regions.map((r) => [
+              r.id,
+              value('regions/' + r.id + '/title', lang),
             ])
-          : undefined;
+          : field.kind === 'service'
+            ? catalogues[lang].services.map((s) => [
+                s.slug,
+                value('services/' + s.slug + '/title', lang),
+              ])
+            : undefined;
   const displayedValue =
     options?.find(([key]) => key === current)?.[1] ??
     (fallback !== undefined && !current.trim() ? fallback : current);
@@ -133,14 +138,16 @@ export function InlineField({
         >
           {field.kind === 'image' ? (
             <>
-              <Image
-                src={previews[current] ?? current}
-                alt={label}
-                width={280}
-                height={140}
-                className="edit-image"
-                unoptimized
-              />
+              {current && (
+                <Image
+                  src={previews[current] ?? current}
+                  alt={label}
+                  width={280}
+                  height={140}
+                  className="edit-image"
+                  unoptimized
+                />
+              )}
               <label className="change-image">
                 <ImagePlus size={14} />
                 {t('Change image')}
@@ -229,7 +236,7 @@ export function InlineField({
             setEditing(true);
           }}
         >
-          {field.kind === 'image' ? (
+          {field.kind === 'image' && current ? (
             <Image
               alt={label}
               src={previews[current] ?? current}

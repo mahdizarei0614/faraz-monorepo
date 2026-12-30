@@ -7,9 +7,9 @@ import './content.css';
 export default async function ContentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string | string[] }>;
+  searchParams: Promise<{ section?: string | string[]; guide?: string }>;
 }) {
-  const { section } = await searchParams;
+  const { section, guide } = await searchParams;
   const { t } = await readAdminLocale();
   const api = adminBlogApi();
   const [values, opportunities] = await Promise.all([
@@ -23,6 +23,7 @@ export default async function ContentPage({
       {values ? (
         <WebsiteEditor
           initial={values}
+          initialGuide={guide}
           initialSection={typeof section === 'string' ? section : undefined}
           opportunities={opportunities}
         />

@@ -1,7 +1,7 @@
 'use client';
 
 import { gsap } from 'gsap';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, ViewTransition, type ReactNode } from 'react';
 import { useTerrainScene } from '../terrain/terrain';
 import {
@@ -26,7 +26,6 @@ const touchPageGutter = 20;
 
 export function LandingTour({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const tour = useRef<HTMLElement>(null);
   const selectScene = useTerrainScene();
 
@@ -341,10 +340,6 @@ export function LandingTour({ children }: { children: ReactNode }) {
       // The App Router can retain a cached fragment and append the new
       // destination. Resolve the requested chapter before the first draw.
       const hash = location.hash.slice(location.hash.lastIndexOf('#'));
-      if (hash === '#services') {
-        router.replace('/services');
-        return;
-      }
       const index = hash ? indexFor(hash) : 0;
       if (index >= 0 && hash !== location.hash) {
         history.replaceState(null, '', hash);
@@ -431,7 +426,7 @@ export function LandingTour({ children }: { children: ReactNode }) {
       document.removeEventListener('click', handleLink, true);
       reducedMotion.removeEventListener('change', applyMotionPreference);
     };
-  }, [pathname, router, selectScene]);
+  }, [pathname, selectScene]);
 
   return (
     <ViewTransition default="none" enter="none" exit="route-surface">

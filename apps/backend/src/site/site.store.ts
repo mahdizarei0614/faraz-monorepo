@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  parseOpportunities,
   type ContentChange,
   type ContentValues,
   enquirySchema,
@@ -22,7 +23,10 @@ import {
   type Opportunity,
 } from '@faraz/contracts';
 
+import { guideField } from '@faraz/guides';
 import { demoOpportunities } from './demo-opportunities';
+import { localizeImport } from './opportunity-english';
+import { initialOpportunities } from './initial-opportunities';
 
 @Injectable()
 export class SiteStore implements OnModuleDestroy {
@@ -39,7 +43,24 @@ export class SiteStore implements OnModuleDestroy {
       CREATE TABLE IF NOT EXISTS website_content (field TEXT NOT NULL, locale TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(field,locale));
       CREATE TABLE IF NOT EXISTS site_seed_versions (version TEXT PRIMARY KEY);
     `);
-    if (process.env.SITE_DEMO_OPPORTUNITIES === 'true')
+    // Only upgrade an empty or demo-only installation. A later restart must never replace an editor's work.
+    const version = 'opportunities-2026-12-14';
+    if (
+      process.env.SITE_INITIAL_OPPORTUNITIES === 'true' &&
+      !this.db
+        .prepare('SELECT 1 FROM site_seed_versions WHERE version=?')
+        .get(version) &&
+      this.opportunities(true).every((item) => item.demo)
+    ) {
+      this.replaceOpportunities(
+        'FARAZ_Website_Source_Audit_2026-12-14.csv',
+        initialOpportunities,
+        version,
+      );
+    } else if (
+      process.env.SITE_INITIAL_OPPORTUNITIES !== 'true' &&
+      process.env.SITE_DEMO_OPPORTUNITIES === 'true'
+    )
       this.seedDemoOpportunities();
   }
   private seedDemoOpportunities() {
@@ -71,6 +92,33 @@ export class SiteStore implements OnModuleDestroy {
       throw error;
     }
   }
+  replaceOpportunities(filename: string, source: string, version?: string) {
+    let entries: OpportunityInput[];
+    try {
+      entries = parseOpportunities(filename, source);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid CSV.',
+      );
+    }
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.db.exec('DELETE FROM site_opportunities');
+      for (const entry of entries) this.create(entry);
+      if (version)
+        this.db
+          .prepare('INSERT INTO site_seed_versions VALUES (?)')
+          .run(version);
+      this.db.exec('COMMIT');
+      return {
+        count: entries.length,
+        featured: entries.filter((e) => e.featured).length,
+      };
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
   content(): ContentValues {
     const values: ContentValues = {};
     for (const row of this.db
@@ -97,8 +145,8 @@ export class SiteStore implements OnModuleDestroy {
         const saved = current.get(id, locale)?.value ?? null;
         if (saved === value) continue;
         if (
-          id.startsWith('images/') &&
           value?.startsWith('/blog/media/') &&
+          (id.startsWith('images/') || guideField(id)?.kind === 'image') &&
           !this.db
             .prepare('SELECT 1 FROM blog_images WHERE id=?')
             .get(value.slice('/blog/media/'.length))
@@ -125,7 +173,11 @@ export class SiteStore implements OnModuleDestroy {
         'SELECT content FROM site_opportunities ORDER BY updated_at DESC,id',
       )
       .all()
-      .map((row) => opportunitySchema.parse(JSON.parse(String(row.content))));
+      .map((row) =>
+        localizeImport(
+          opportunitySchema.parse(JSON.parse(String(row.content))),
+        ),
+      );
     return sortOpportunities(
       admin ? entries : entries.filter(opportunityIsVisible),
     );
@@ -135,7 +187,9 @@ export class SiteStore implements OnModuleDestroy {
       .prepare('SELECT content FROM site_opportunities WHERE id=?')
       .get(id);
     if (!row) throw new NotFoundException('Opportunity unavailable.');
-    const entry = opportunitySchema.parse(JSON.parse(String(row.content)));
+    const entry = localizeImport(
+      opportunitySchema.parse(JSON.parse(String(row.content))),
+    );
     if (!admin && !opportunityIsVisible(entry))
       throw new NotFoundException('Opportunity unavailable.');
     return entry;
@@ -153,7 +207,9 @@ export class SiteStore implements OnModuleDestroy {
     return entry;
   }
   update(id: string, input: OpportunityInput, revision: number) {
-    this.opportunity(id, true);
+    const current = this.opportunity(id, true);
+    if (input.imported !== current.imported)
+      throw new BadRequestException('Cannot change import status.');
     const entry = {
       ...input,
       id,

@@ -15,9 +15,7 @@ import {
 } from 'lucide-react';
 import {
   blogImagePath,
-  contentChangeSchema,
   normalizeSearch,
-  websiteFields,
   type ContentChange,
   type ContentLocale,
   type ContentValues,
@@ -25,6 +23,13 @@ import {
 } from '@faraz/contracts';
 import { useAdminLocale } from '@/features/i18n/admin-locale';
 import { Button } from '@/components/ui/button';
+import {
+  editorFields,
+  editorChangeSchema,
+  guideField,
+  guideKeys,
+} from '@faraz/guides';
+import { GuidePicker, GuidePreview, firstGuide } from './guide-editor';
 import { publish } from './actions';
 import {
   allLanguages,
@@ -61,7 +66,9 @@ export function WebsiteEditor({
   initial,
   opportunities,
   initialSection,
+  initialGuide,
 }: {
+  initialGuide?: string;
   initialSection?: string;
   initial: ContentValues;
   opportunities: Opportunity[];
@@ -75,6 +82,25 @@ export function WebsiteEditor({
         : 'hero',
     ),
     [mode, setMode] = useState<Mode>(locale);
+  const [guide, setGuide] = useState(
+    initialGuide && guideKeys.includes(initialGuide)
+      ? initialGuide
+      : 'services/consultation',
+  );
+  const [block, setBlock] = useState('header');
+  function selectGuide(key: string) {
+    setGuide(key);
+    setBlock('header');
+    setService(null);
+    setSection('guides');
+    requestAnimationFrame(() => {
+      const select = document.querySelector<HTMLSelectElement>(
+        '.guide-picker select',
+      );
+      select?.focus({ preventScroll: true });
+      select?.closest('.guide-picker')?.scrollIntoView({ block: 'nearest' });
+    });
+  }
   const [page, setPage] = useState(0),
     [query, setQuery] = useState('');
   const [message, setMessage] = useState(''),
@@ -117,7 +143,7 @@ export function WebsiteEditor({
   const count = changes.length;
   const term = normalizeSearch(query);
   const found = term
-    ? websiteFields
+    ? editorFields
         .filter((f) =>
           normalizeSearch(
             [
@@ -185,11 +211,21 @@ export function WebsiteEditor({
     const f = fieldById.get(id)!;
     finder.current?.close();
     review.current?.close();
+    const target = guideField(id);
+    if (target) {
+      setGuide(target.page);
+      setBlock(target.block);
+      if (!target.languages.includes(lang)) lang = target.languages[0]!;
+    }
     setSection(f.group);
     setService(
-      f.group === 'services' && id.startsWith('services/')
-        ? id.split('/')[1]!
-        : null,
+      id.startsWith('courses/')
+        ? 'language'
+        : id.startsWith('consultations/')
+          ? 'consultation'
+          : f.group === 'services' && id.startsWith('services/')
+            ? id.split('/')[1]!
+            : null,
     );
     if (mode !== 'both') setMode(lang);
     if (f.group === 'interface')
@@ -197,9 +233,22 @@ export function WebsiteEditor({
     setJump({ id, lang });
   }
   function edit(id: string, lang: ContentLocale, text: string) {
-    setDraft((old) =>
-      setValue(old, id, lang, text === original(id, lang) ? undefined : text),
-    );
+    setDraft((old) => {
+      const next = setValue(
+        old,
+        id,
+        lang,
+        text === original(id, lang) ? undefined : text,
+      );
+      if (!id.startsWith('courses/') || !id.endsWith('/capacity')) return next;
+      const other = lang === 'fa' ? 'en' : 'fa';
+      return setValue(
+        next,
+        id,
+        other,
+        text === original(id, other) ? undefined : text,
+      );
+    });
     setMessage('');
     setError('');
     if (text === original(id, lang))
@@ -235,7 +284,7 @@ export function WebsiteEditor({
       return;
     }
     const invalid = changes.find(
-      (c) => !contentChangeSchema.safeParse(c).success,
+      (c) => !editorChangeSchema.safeParse(c).success,
     );
     if (invalid) {
       goTo(invalid.id, invalid.locale);
@@ -383,6 +432,15 @@ export function WebsiteEditor({
           </span>
           <ChevronDown size={14} />
         </label>
+        {firstGuide(section) && (
+          <button
+            type="button"
+            className="studio-link"
+            onClick={() => selectGuide(firstGuide(section)!)}
+          >
+            {editorLabel('guides', locale)} <ArrowUpRight size={15} />
+          </button>
+        )}
         {languagePicker}
         <button
           className="studio-find"
@@ -394,6 +452,16 @@ export function WebsiteEditor({
           <span>{t('Find content')}</span>
         </button>
       </div>
+      {section === 'guides' && (
+        <GuidePicker
+          value={value}
+          page={guide}
+          block={block}
+          selectPage={selectGuide}
+          selectBlock={setBlock}
+          changed={(id) => !!draft[id]}
+        />
+      )}
       <div className="preview-deck" ref={canvas} data-compare={mode === 'both'}>
         {languages.map((lang) => (
           <article
@@ -418,12 +486,21 @@ export function WebsiteEditor({
               key={section}
             >
               <FieldContext.Provider value={workspace(lang)}>
-                <SectionPreview
-                  onSelectService={setService}
-                  section={section}
-                  opportunities={opportunities}
-                  page={page}
-                />
+                {section === 'guides' ? (
+                  <GuidePreview
+                    key={guide + ':' + block}
+                    page={guide}
+                    block={block}
+                  />
+                ) : (
+                  <SectionPreview
+                    onSelectService={setService}
+                    openGuide={selectGuide}
+                    section={section}
+                    opportunities={opportunities}
+                    page={page}
+                  />
+                )}
               </FieldContext.Provider>
             </fieldset>
           </article>
@@ -453,7 +530,10 @@ export function WebsiteEditor({
           >
             {languages.map((lang) => (
               <FieldContext.Provider key={lang} value={workspace(lang)}>
-                <ServiceEditorSheet slug={service} />
+                <ServiceEditorSheet
+                  slug={service}
+                  openGuide={() => selectGuide('services/' + service)}
+                />
               </FieldContext.Provider>
             ))}
           </ServiceEditorDialog>

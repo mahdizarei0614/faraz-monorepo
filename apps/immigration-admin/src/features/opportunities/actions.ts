@@ -1,6 +1,7 @@
 'use server';
 import {
   BlogApiError,
+  importOpportunities,
   saveOpportunity,
   deleteOpportunity,
 } from '@faraz/api-client';
@@ -41,6 +42,22 @@ export async function removeEntry(id: string, revision: number) {
         error instanceof BlogApiError
           ? error.message
           : 'Could not delete. Please try again.',
+    };
+  }
+}
+
+export async function uploadPositions(filename: string, source: string) {
+  try {
+    const { count } = await importOpportunities(
+      adminBlogApi(),
+      filename,
+      source,
+    );
+    revalidatePath('/opportunities');
+    return { count };
+  } catch (error) {
+    return {
+      error: error instanceof BlogApiError ? error.message : 'Import failed.',
     };
   }
 }

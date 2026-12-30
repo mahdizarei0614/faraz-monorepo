@@ -10,6 +10,11 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  type FeedQuery,
+  type KnowledgeBatch,
+  parseKnowledge,
+  siteContent,
+  type BlogPostSummary,
   blogPostSchema,
   blogPostSummarySchema,
   makeBlogSlug,
@@ -19,6 +24,11 @@ import {
 import { demoPosts } from './demo-posts';
 
 const summaryContent = "json_remove(content, '$.blocks', '$.english.blocks')";
+
+function publicRecord<T extends BlogPostSummary>(post: T): T {
+  if (post.editorial && !post.editorial.englishPublished) delete post.english;
+  return post;
+}
 
 @Injectable()
 export class BlogStore implements OnModuleDestroy {
@@ -53,14 +63,159 @@ export class BlogStore implements OnModuleDestroy {
     this.db.close();
   }
 
-  listPublished(limit: number) {
+  listPublished(limit: number, cases = false) {
     const rows = this.db
       .prepare(
-        `SELECT ${summaryContent} AS content FROM blog_posts WHERE status = 'published' ORDER BY published_at DESC, id LIMIT ?`,
+        `SELECT ${summaryContent} AS content FROM blog_posts WHERE status = 'published' AND published_at <= ? AND ${cases ? "json_extract(content,'$.editorial.caseStudy.approved')=1" : "json_extract(content,'$.editorial.caseStudy') IS NULL"} ORDER BY published_at DESC, id LIMIT ?`,
       )
-      .iterate(limit);
+      .iterate(new Date().toISOString(), limit);
     return Array.from(rows, (row) =>
-      blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+      publicRecord(
+        blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+      ),
+    );
+  }
+  // Filter and page summaries inside SQLite. Full article bodies stay on the server.
+  feed({ country, region, q, topic, page, locale }: FeedQuery) {
+    const en = locale === 'en';
+    const select = (field: string) =>
+      "json_extract(content,'$." + (en ? 'english.' : '') + field + "')";
+    const clauses = [
+      "status='published'",
+      'published_at<=?',
+      "json_extract(content,'$.editorial.caseStudy') IS NULL",
+    ];
+    const args: string[] = [new Date().toISOString()];
+    if (en)
+      clauses.push(
+        "coalesce(json_extract(content,'$.editorial.englishPublished'),1)=1",
+        'length(trim(' + select('title') + '))>0',
+      );
+    const countries = siteContent.countries.filter(
+      (c) =>
+        (!region || c.region === region) &&
+        (!country || c.slug === country) &&
+        c.slug !== 'saudi-arabia',
+    );
+    if (country || region) {
+      clauses.push(
+        "(EXISTS (SELECT 1 FROM json_each(content,'$.editorial.countries') WHERE value IN (SELECT value FROM json_each(?))) OR (? = '' AND coalesce(json_array_length(content,'$.editorial.countries'),0)=0 AND json_extract(content,'$.region')=?))",
+      );
+      args.push(JSON.stringify(countries.map((c) => c.slug)), country, region);
+    }
+    const category = "json_extract(content,'$.category')";
+    const label = en
+      ? 'coalesce(nullif(' + select('category') + ",'')," + category + ')'
+      : category;
+    const topics = this.db
+      .prepare(
+        'SELECT ' +
+          category +
+          ' AS id, min(' +
+          label +
+          ') AS label FROM blog_posts WHERE ' +
+          clauses.join(' AND ') +
+          ' AND ' +
+          category +
+          "<>'' GROUP BY 1 ORDER BY 2",
+      )
+      .all(...args);
+    if (topic) {
+      clauses.push(category + '=?');
+      args.push(topic);
+    }
+    if (q.trim()) {
+      clauses.push(
+        '(instr(lower(' +
+          select('title') +
+          '),?) OR instr(lower(' +
+          select('description') +
+          '),?) OR EXISTS(SELECT 1 FROM json_each(' +
+          select('blocks') +
+          ") AS b WHERE instr(lower(json_extract(b.value,'$.text')),?) OR instr(lower(json_extract(b.value,'$.caption')),?)))",
+      );
+      args.push(...Array<string>(4).fill(q.trim().toLowerCase()));
+    }
+    const sql =
+      'SELECT ' +
+      summaryContent +
+      ' AS content FROM blog_posts WHERE ' +
+      clauses.join(' AND ');
+    const order = ' ORDER BY published_at DESC,id';
+    const featuredRow = this.db
+      .prepare(
+        sql +
+          " AND json_extract(content,'$.editorial.featured')=1" +
+          order +
+          ' LIMIT 1',
+      )
+      .get(...args);
+    const parse = (row: { content?: unknown }) =>
+      publicRecord(
+        blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+      );
+    const featured = featuredRow ? parse(featuredRow) : null;
+    const rows = this.db
+      .prepare(sql + ' AND id<>?' + order + ' LIMIT ?')
+      .all(...args, featured?.id ?? '', page * 10 + 1);
+    return {
+      topics,
+      featured,
+      items: rows.slice(0, page * 10).map(parse),
+      more: rows.length > page * 10,
+    };
+  }
+
+  importKnowledge({ source, daily, start }: KnowledgeBatch) {
+    let batch;
+    try {
+      batch = parseKnowledge(source);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Invalid CSV.',
+      );
+    }
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      batch.forEach((input, index) =>
+        this.create(
+          input,
+          new Date(
+            Date.parse(start) + Math.floor(index / daily) * 86400000,
+          ).toISOString(),
+        ),
+      );
+      this.db.exec('COMMIT');
+      return { count: batch.length };
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  related(slug: string) {
+    const post = this.findPublished(slug);
+    const rows = this.db
+      .prepare(
+        `SELECT ${summaryContent} AS content FROM blog_posts
+     WHERE status='published' AND published_at<=? AND id<>?
+     AND json_extract(content,'$.editorial.caseStudy') IS NULL
+     AND ((?<>'' AND json_extract(content,'$.category')=?)
+       OR EXISTS (SELECT 1 FROM json_each(content,'$.editorial.countries')
+          WHERE value IN (SELECT value FROM json_each(?))))
+     ORDER BY published_at DESC,id LIMIT 8`,
+      )
+      .all(
+        new Date().toISOString(),
+        post.id,
+        post.category,
+        post.category,
+        JSON.stringify(post.editorial?.countries ?? []),
+      );
+    return rows.map((row) =>
+      publicRecord(
+        blogPostSummarySchema.parse(JSON.parse(String(row.content))),
+      ),
     );
   }
 
@@ -78,11 +233,11 @@ export class BlogStore implements OnModuleDestroy {
   findPublished(slug: string) {
     const row = this.db
       .prepare(
-        "SELECT content FROM blog_posts WHERE slug = ? AND status = 'published'",
+        "SELECT content FROM blog_posts WHERE slug = ? AND status = 'published' AND published_at<=? AND (json_extract(content,'$.editorial.caseStudy') IS NULL OR json_extract(content,'$.editorial.caseStudy.approved')=1)",
       )
-      .get(slug);
+      .get(slug, new Date().toISOString());
     if (!row) throw new NotFoundException('This post is unavailable.');
-    return blogPostSchema.parse(JSON.parse(String(row.content)));
+    return publicRecord(blogPostSchema.parse(JSON.parse(String(row.content))));
   }
 
   find(id: string) {
@@ -138,7 +293,7 @@ export class BlogStore implements OnModuleDestroy {
     }
   }
 
-  create(input: BlogPostInput) {
+  create(input: BlogPostInput, scheduled?: string) {
     this.checkImages(input);
     const id = randomUUID();
     const updatedAt = new Date().toISOString();
@@ -148,7 +303,8 @@ export class BlogStore implements OnModuleDestroy {
       slug: this.slugFor(input, id),
       revision: 1,
       updatedAt,
-      publishedAt: input.status === 'published' ? updatedAt : null,
+      publishedAt:
+        input.status === 'published' ? (scheduled ?? updatedAt) : null,
     };
     this.insert(post);
     return post;

@@ -8,6 +8,8 @@ import {
 } from '@faraz/contracts';
 import {
   AlignLeft,
+  Link2,
+  Table2,
   Heading,
   Image as ImageIcon,
   List,
@@ -20,6 +22,16 @@ import Image from 'next/image';
 import { fieldClass, Field, ImageField } from './editor-fields';
 
 export const blockTools = [
+  {
+    label: 'Link',
+    Icon: Link2,
+    create: (): BlogBlock => ({ type: 'link', text: '', url: '' }),
+  },
+  {
+    label: 'Table',
+    Icon: Table2,
+    create: (): BlogBlock => ({ type: 'table', text: '' }),
+  },
   {
     label: 'Heading',
     Icon: Heading,
@@ -111,6 +123,34 @@ export function BlockFields({
     </Field>
   );
   switch (block.type) {
+    case 'table':
+      return paragraph(
+        t('Separate columns with | and rows with a new line.'),
+        block.text,
+        (text) => onChange({ ...block, text }),
+        'A | B\n1 | 2',
+      );
+    case 'link':
+      return (
+        <div className="grid gap-3">
+          <Field label={t('Text')}>
+            <input
+              className={fieldClass}
+              value={block.text}
+              onChange={(e) => onChange({ ...block, text: e.target.value })}
+            />
+          </Field>
+          <Field label="URL">
+            <input
+              className={fieldClass}
+              dir="ltr"
+              type="url"
+              value={block.url}
+              onChange={(e) => onChange({ ...block, url: e.target.value })}
+            />
+          </Field>
+        </div>
+      );
     case 'heading':
       return (
         <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
@@ -284,6 +324,40 @@ function PreviewImage({
 
 export function PreviewBlock({ block }: { block: BlogBlock }) {
   switch (block.type) {
+    case 'table':
+      return (
+        <div className="knowledge-table overflow-x-auto">
+          <table>
+            <tbody>
+              {block.text.split('\n').map((row, i) => (
+                <tr key={i}>
+                  {row.split('|').map((cell, j) =>
+                    i ? (
+                      <td className="border p-2" key={j}>
+                        {cell.trim()}
+                      </td>
+                    ) : (
+                      <th className="border p-2" key={j}>
+                        {cell.trim()}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'link':
+      return (
+        <a
+          href={/^https?:\/\//i.test(block.url) ? block.url : undefined}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {block.text} ↗
+        </a>
+      );
     case 'heading': {
       const Heading = block.level === 2 ? 'h2' : 'h3';
       return (

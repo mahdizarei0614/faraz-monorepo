@@ -1,4 +1,4 @@
-import { getPublishedPost } from '@faraz/api-client';
+import { getRelatedPosts, getPublishedPost } from '@faraz/api-client';
 import { getRequestLocale } from '../../../features/i18n/request-locale';
 import { localizedPost, blogSlugSchema } from '@faraz/contracts';
 import type { Metadata } from 'next';
@@ -20,13 +20,22 @@ export async function generateMetadata({
 }: PostPageProps): Promise<Metadata> {
   const post = await readPost((await params).slug);
   if (!post) return {};
-  const { title, description } = localizedPost(post, await getRequestLocale());
-  return { title, description };
+  const lang = await getRequestLocale();
+  const { title, description } = localizedPost(post, lang);
+  const seo = lang === 'fa' ? post.editorial : post.english;
+  return {
+    title: seo?.seoTitle || title,
+    description: seo?.meta || description,
+    alternates: { canonical: '/blog/' + post.slug },
+  };
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {
   const post = await readPost((await params).slug);
   if (!post) notFound();
 
-  return <ArticleContent post={post} />;
+  const related = await getRelatedPosts(publicBlogApi(), post.slug).catch(
+    () => [],
+  );
+  return <ArticleContent post={post} related={related} />;
 }

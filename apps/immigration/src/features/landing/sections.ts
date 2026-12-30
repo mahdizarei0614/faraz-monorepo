@@ -1,7 +1,7 @@
 import { navigation } from '../i18n/messages';
 
 type DestinationId = 'overview' | (typeof navigation)[number]['id'];
-export type SectionId = Exclude<DestinationId, 'services'>;
+export type SectionId = DestinationId;
 
 export const sectionScenes = {
   overview: 0,
@@ -16,13 +16,12 @@ export const sectionScenes = {
   contact: 6,
 } as const satisfies Record<DestinationId, number>;
 
-export const sections = [
-  { id: 'overview' as const },
-  ...navigation.filter((item) => item.id !== 'services'),
-].map(({ id }) => ({
-  id,
-  visualScene: sectionScenes[id],
-}));
+export const sections = [{ id: 'overview' as const }, ...navigation].map(
+  ({ id }) => ({
+    id,
+    visualScene: sectionScenes[id],
+  }),
+);
 
 export const sectionChangeEvent = 'faraz-section-change';
 export const faqSphereChangeEvent = 'faraz-faq-sphere-change';

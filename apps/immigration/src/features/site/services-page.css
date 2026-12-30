@@ -51,8 +51,7 @@
   line-height: 1.3;
 }
 .services-stats dt,
-.service-invitation > p:not(.eyebrow),
-.service-caption {
+.service-invitation > p:not(.eyebrow) {
   color: var(--muted-ink);
 }
 .service-catalog-groups {

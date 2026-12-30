@@ -10,6 +10,7 @@ import { StoryPicker } from '../features/landing/story-picker';
 import { LandingTour } from '../features/landing/landing-tour';
 import { CatalogSearch } from '../features/site/catalog-search';
 import {
+  ServiceGrid,
   PathwayGrid,
   ContactPanel,
   ContactIntro,
@@ -42,6 +43,19 @@ export function HomeContent({
             </Link>
           </div>
         </div>
+      ),
+    },
+    services: {
+      className: 'landing-section services-section',
+      content: (
+        <>
+          <div className="section-heading">
+            <p className="eyebrow">{t('تخصص، در هر قدم')}</p>
+            <h2 id="services-heading">{t('خدمات')}</h2>
+            <p>{c.servicesIntro}</p>
+          </div>
+          <ServiceGrid />
+        </>
       ),
     },
     disciplines: {
@@ -77,7 +91,10 @@ export function HomeContent({
           </div>
           <CatalogSearch
             items={c.countries}
-            preview={c.countries.slice(0, 24).map((item) => item.slug)}
+            preview={c.countries
+              .filter((p) => p.slug !== 'saudi-arabia')
+              .slice(0, 24)
+              .map((item) => item.slug)}
             base="countries"
             label={c.countrySearch}
           />
@@ -120,7 +137,9 @@ export function HomeContent({
         <>
           <div className="section-heading">
             <h2 id="opportunities-heading">{c.opportunities.title}</h2>
-            <p className="formatted-copy">{c.opportunities.intro}</p>
+            <p className="formatted-copy opportunity-intro">
+              <strong>{c.opportunities.intro}</strong>
+            </p>
           </div>
           <div
             className="opportunity-scene"
@@ -128,12 +147,6 @@ export function HomeContent({
             aria-hidden="true"
           />
           <OpportunityList entries={opportunities} preview />
-          <Link
-            className="pill-button pill-secondary section-more"
-            href={c.links.opportunities}
-          >
-            {c.opportunities.action} ↗
-          </Link>
         </>
       ),
     },

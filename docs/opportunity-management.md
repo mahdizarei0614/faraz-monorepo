@@ -1,17 +1,29 @@
 # Opportunity management
 
-The admin Opportunities screen supports search, type filters, visibility totals and quick per-listing controls. The editor includes Persian fields and optional English translations.
+Open [Opportunities](http://localhost:3001/opportunities) and expand **Replace monthly listings from CSV**. Download the template or use the monthly source audit. Save as UTF-8 CSV using the filename `FARAZ_Website_Source_Audit_YYYY-MM-DD.csv` with a real date. The upload previews record and featured counts. **Confirm full replacement** replaces the entire list, including hidden and manually entered positions. Keep the previous CSV if you may need to restore it. An invalid upload leaves the existing list unchanged.
 
-- **Active**: visible first on the website; enquiries are accepted until the inclusive UTC deadline.
-- **Inactive**: remains visible below active listings, with applications closed. Detail pages offer a general enquiry about similar opportunities.
-- **Hidden**: excluded from public lists and returns 404 at its detail URL. Retained in admin for later editing or publication.
+## Monthly template
 
-Passed deadlines close applications automatically. Hidden and inactive records cannot be attached to new enquiries. Existing enquiry title snapshots remain intact. Updates and deletion require the current revision.
+```csv
+PositionTitle,InstitutionName,PositionType,Country,RequiredDegree,Amount,Deadline,IsFeatured
+```
 
-Real active listings require a description, an official HTTPS source and a review date. Clearly labelled demonstration listings can be used without inventing a real source or verification date.
+Use the Persian country name, internal slug or uppercase country code. Enter the monthly amount including currency. Use `YYYY-MM-DD` for the deadline or leave it blank. The optional fields `PositionTitleEN`, `InstitutionNameEN`, `RequiredDegreeEN` and `AmountEN` supply English copy. The five position types are
 
-## Local sample data
+- فول‌فاند ارشد
+- فول‌فاند دکتری
+- فول‌فاند پست‌داک
+- بالینی تمام‌وقت
+- صنعتی تمام‌وقت
 
-`pnpm docker:up` enables `SITE_DEMO_OPPORTUNITIES=true` on the local backend. The first start adds eight bilingual demonstration records: four active, two inactive and two hidden. The sample IDs and seed version are stable, so restarts preserve edits and deletions rather than recreating the samples. Other records are untouched.
+The audit format uses `MonthlyAmount`, `Currency` and `DeadlineGregorian` instead of `Amount` and `Deadline`. It accepts an optional `RequiredDegree`. The importer discards internal evidence, source URLs and spreadsheet row numbers. The degree filter uses only the supplied degree text. Missing data displays as unspecified.
 
-The seed is opt-in; Railway does not receive sample data unless its backend is explicitly configured with that environment variable.
+## Visibility
+
+- Active, unexpired listings appear in the [full directory](http://localhost:3000/opportunities). Deadlines include the entire UTC date.
+- `IsFeatured=1` also shows a current listing on the homepage under study or jobs. Use `0` for directory only.
+- Inactive and expired positions remain available to editors. Hidden entries are also excluded from public API results.
+- Cards take applicants straight to a consultation. Replacing a listing preserves its title in existing enquiries.
+- Manually activated listings require a description, a review date and a verified source. A validated monthly import uses the supplied audit fields.
+
+Local Compose sets `SITE_INITIAL_OPPORTUNITIES=true`. The December audit loads once on an empty or demo-only database. Existing authored listings take precedence. The bundled data contains only public fields. Other environments can import the file from the editor. The old `SITE_DEMO_OPPORTUNITIES` option is reserved for isolated tests.

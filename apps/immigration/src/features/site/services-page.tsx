@@ -1,17 +1,17 @@
 'use client';
-import { useId, useRef } from 'react';
+import { useRef } from 'react';
+import { digitsFor } from '../i18n/messages';
 import { useLocale } from '../i18n/locale-provider';
-import { ContactForm } from '../landing/contact-form';
+import { ServiceConsultation } from './service-consultation';
 import { sectionScenes } from '../landing/sections';
 import { SitePage } from './site-parts';
 import { ServiceGrid } from './service-grid';
 import './services-page.css';
 
 export function ServicesPage() {
-  const { content, t } = useLocale();
+  const { content, locale } = useLocale();
   const page = content.servicesPage;
   const dialog = useRef<HTMLDialogElement>(null);
-  const formTitle = useId();
   const quotes = page.experiences.filter(
     (entry) => entry.quote.trim() && entry.author.trim(),
   );
@@ -36,7 +36,7 @@ export function ServicesPage() {
               <div key={stat.id}>
                 <dt>{stat.label}</dt>
                 <dd>
-                  <bdi dir="ltr">{stat.value}</bdi>
+                  <bdi dir="ltr">{digitsFor(stat.value, locale)}</bdi>
                 </dd>
               </div>
             ))}
@@ -70,31 +70,7 @@ export function ServicesPage() {
           </button>
         </section>
       </div>
-      <dialog
-        ref={dialog}
-        className="service-dialog"
-        aria-labelledby={formTitle}
-        onClick={(event) => {
-          if (event.target === dialog.current) dialog.current.close();
-        }}
-      >
-        <div className="service-dialog-panel">
-          <header className="service-dialog-header">
-            <h2 id={formTitle}>{page.closingAction}</h2>
-            <button
-              type="button"
-              className="service-dialog-close"
-              aria-label={t('بستن')}
-              onClick={() => dialog.current?.close()}
-            >
-              ×
-            </button>
-          </header>
-          <div className="service-dialog-reading">
-            <ContactForm consultation />
-          </div>
-        </div>
-      </dialog>
+      <ServiceConsultation dialog={dialog} title={page.closingAction} />
     </SitePage>
   );
 }

@@ -22,6 +22,13 @@ export function numberFor(
     useGrouping: false,
   }).format(value);
 }
+// Localize embedded digits without losing leading zeroes or altering stored values.
+export function digitsFor(text: string, locale: Locale) {
+  const digits = locale === 'fa' ? '۰۱۲۳۴۵۶۷۸۹' : '0123456789';
+  return text.replace(/[0-9٠-٩۰-۹]/g, (digit) =>
+    digits.charAt(digit.charCodeAt(0) % 16),
+  );
+}
 export function dateFor(value: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',

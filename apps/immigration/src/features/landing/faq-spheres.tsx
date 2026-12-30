@@ -2,10 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from '../i18n/locale-provider';
+import { roadmapSteps } from '../guides/guide-types';
+import { useRouter } from 'next/navigation';
 import { faqSphereChangeEvent } from './sections';
 export function FaqSpheres() {
   const { content: siteContent, t } = useLocale();
   const [active, setActive] = useState<number>();
+  const router = useRouter();
   const lastPointer = useRef('');
   useEffect(() => {
     window.dispatchEvent(new Event(faqSphereChangeEvent));
@@ -45,8 +48,8 @@ export function FaqSpheres() {
                 if (e.currentTarget.matches(':focus-visible')) setActive(index);
               }}
               onClick={(e) => {
-                if (e.detail > 0 && lastPointer.current === 'mouse') {
-                  setActive(index);
+                if (e.detail === 0 || lastPointer.current === 'mouse' || open) {
+                  router.push('/roadmap/' + roadmapSteps[index]);
                 } else {
                   setActive(open ? undefined : index);
                 }
@@ -65,7 +68,7 @@ export function FaqSpheres() {
             >
               <h3>{sphere.title}</h3>
               <p>{sphere.description}</p>
-              <Link href={`/services/${sphere.service}`}>
+              <Link href={'/roadmap/' + roadmapSteps[index]}>
                 {t('مشاهده جزئیات')} <span aria-hidden="true">↗</span>
               </Link>
             </div>

@@ -4,6 +4,8 @@ import { useAdminLocale } from '@/features/i18n/admin-locale';
 import {
   blogImagePath,
   makeBlogSlug,
+  knowledgeTopics,
+  newEditorial,
   type BlogBlock,
   type BlogPost,
   type BlogPostInput,
@@ -27,6 +29,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { PublicationFields } from './publication-fields';
 import { removePost, savePost } from './actions';
 import { Field, fieldClass, ImageField } from './editor-fields';
 import {
@@ -48,6 +51,10 @@ function detailsFor(post?: BlogPost): PostDetails {
     category: post?.category ?? '',
     region: post?.region ?? '',
     reviewedAt: post?.reviewedAt ?? null,
+    editorial: post?.editorial ?? {
+      ...newEditorial(),
+      englishPublished: !!post?.english?.title && !!post.english.blocks?.length,
+    },
   };
 }
 
@@ -65,6 +72,11 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
   function englishDetails(post?: BlogPost) {
     return {
       title: post?.english?.title ?? '',
+      kind: post?.english?.kind ?? '',
+      author: post?.english?.author ?? '',
+      analysis: post?.english?.analysis ?? '',
+      seoTitle: post?.english?.seoTitle ?? '',
+      meta: post?.english?.meta ?? '',
       description: post?.english?.description ?? '',
       category: post?.english?.category ?? '',
       cover: post?.english?.cover ?? null,
@@ -195,7 +207,12 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
         setEnglish(englishDetails(result.post));
         setDirty(false);
         setMessage({
-          text: status === 'draft' ? t('Draft saved') : t('Post published'),
+          text:
+            status === 'archived'
+              ? t('Archived')
+              : status === 'draft'
+                ? t('Draft saved')
+                : t('Post published'),
         });
         if (!record)
           router.replace(`/posts/${result.post.id}`, { scroll: false });
@@ -253,7 +270,11 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   : 'bg-[#f1eadb] text-[#72581c]'
               }
             >
-              {published ? t('Published') : t('Draft')}
+              {published
+                ? t('Published')
+                : record?.status === 'archived'
+                  ? t('Archived')
+                  : t('Draft')}
             </Badge>
             {dirty && (
               <span className="text-xs text-muted-foreground">
@@ -345,8 +366,28 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   className="aspect-video w-full rounded-lg object-cover"
                 />
               )}
+              <p>
+                {[
+                  details.category,
+                  language === 'en' ? english.kind : base.editorial?.kind,
+                  language === 'en' ? english.author : base.editorial?.author,
+                  base.editorial?.eventDate,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
               {blocks.map(({ key, block }) => (
                 <PreviewBlock key={key} block={block} />
+              ))}
+              <p className="whitespace-pre-line">
+                {language === 'en'
+                  ? english.analysis
+                  : base.editorial?.analysis}
+              </p>
+              {base.editorial?.sources.map((s, i) => (
+                <p key={i}>
+                  {s.title} · <bdi>{s.url}</bdi>
+                </p>
               ))}
             </Card>
           ) : (
@@ -364,9 +405,31 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   />
                 </Field>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <datalist id="topics">
+                    {(language === 'fa'
+                      ? knowledgeTopics
+                      : [
+                          'Immigration law',
+                          'Visas and residence',
+                          'Education and research',
+                          'Employment',
+                          'Laboratory sciences',
+                          'Professional recognition',
+                          'Finance',
+                          'Cost of living',
+                          'Healthcare',
+                          'Language',
+                          'Settlement',
+                          'Family',
+                        ]
+                    ).map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </datalist>
                   <Field label={t('Category')}>
                     <input
                       className={fieldClass}
+                      list="topics"
                       value={details.category}
                       maxLength={100}
                       dir="auto"
@@ -381,6 +444,7 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   <Field label={t('Region')}>
                     <select
                       className={fieldClass}
+                      disabled={!!base.editorial?.countries.length}
                       value={details.region}
                       onChange={(e) =>
                         changeDetails({
@@ -420,6 +484,21 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
                   />
                 </Field>
               </Card>
+              <PublicationFields
+                value={base.editorial!}
+                change={(patch) =>
+                  changeDetails({
+                    editorial: { ...base.editorial!, ...patch },
+                    ...(patch.countries?.length ? { region: '' } : {}),
+                  })
+                }
+                translation={language === 'en' ? english : undefined}
+                changeTranslation={(patch) => {
+                  setEnglish((old) => ({ ...old, ...patch }));
+                  setDirty(true);
+                  setMessage(null);
+                }}
+              />
               <div className="flex items-center justify-between px-0.5 pt-1">
                 <h2 className="text-lg font-semibold tracking-tight">
                   {t('Article content')}
@@ -556,6 +635,16 @@ export function PostEditor({ initial }: { initial?: BlogPost }) {
               </p>
             )}
           </Card>
+          {record && record.status !== 'archived' && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => save('archived')}
+            >
+              {t('Archive')}
+            </Button>
+          )}
           {record && (
             <Button
               type="button"

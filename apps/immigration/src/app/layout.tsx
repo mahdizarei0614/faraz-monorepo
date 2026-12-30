@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { LocaleProvider } from '../features/i18n/locale-provider';
 import { getRequestLocale } from '../features/i18n/request-locale';
 import {
-  readWebsiteValues,
+  readSharedWebsiteValues,
   readWebsiteLocale,
 } from '../features/i18n/site-content.server';
 import { directionFor } from '../features/i18n/messages';
@@ -18,6 +18,13 @@ import { TerrainProvider } from '../features/terrain/terrain';
 export async function generateMetadata(): Promise<Metadata> {
   const { content: c, t } = await readWebsiteLocale();
   return {
+    icons: { icon: '/images/faraz-emblem.webp' },
+    metadataBase: new URL(
+      process.env.SITE_URL ||
+        (process.env.RAILWAY_PUBLIC_DOMAIN
+          ? 'https://' + process.env.RAILWAY_PUBLIC_DOMAIN
+          : 'http://localhost:3000'),
+    ),
     title: {
       default: c.hero.title,
       template: `%s · ${t('فراز')}`,
@@ -40,7 +47,7 @@ export default async function RootLayout({
       <body>
         <LocaleProvider
           initialLocale={locale}
-          values={await readWebsiteValues()}
+          values={await readSharedWebsiteValues()}
         >
           <TerrainProvider>
             <SiteChrome>{children}</SiteChrome>

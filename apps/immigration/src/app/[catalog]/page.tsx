@@ -1,7 +1,10 @@
 import { siteContent as c, opportunityIsCurrent } from '@faraz/contracts';
-import { getOpportunity } from '@faraz/api-client';
+import { AboutCases } from '../../features/blog/knowledge-content';
+import { getCases, getOpportunity } from '@faraz/api-client';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { GuidePage } from '../../features/guides/guide-page';
+import { getGuide, guideMeta } from '../../features/guides/guide.server';
 import { CatalogContent } from '../../features/site/catalog-content';
 import { publicBlogApi } from '../../features/blog/blog-api';
 
@@ -21,8 +24,9 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { content, t } = await readWebsiteLocale();
+  const { content, t, locale } = await readWebsiteLocale();
   const key = (await params).catalog;
+  if (key === 'about') return guideMeta('about', locale, content.about.title);
   const localized: Record<string, string> = {
     services: content.servicesPage.title,
     about: content.about.title,
@@ -34,7 +38,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params, searchParams }: Props) {
   const { catalog } = await params;
-  if (!titles[catalog]) notFound();
+  if (!Object.hasOwn(titles, catalog)) notFound();
+  if (catalog === 'about')
+    return (
+      <GuidePage
+        data={(await getGuide('about'))!}
+        base="about"
+        slug="about"
+        openings={[]}
+      >
+        <AboutCases cases={await getCases(publicBlogApi()).catch(() => [])} />
+      </GuidePage>
+    );
   const search = await searchParams;
   const query = (name: string) =>
     typeof search[name] === 'string' ? (search[name] as string) : '';

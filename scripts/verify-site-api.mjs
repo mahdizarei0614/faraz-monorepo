@@ -26,6 +26,7 @@ async function start() {
       API_PORT: String(port),
       BLOG_DATA_DIR: directory,
       BLOG_ADMIN_PASSWORD: password,
+      SITE_INITIAL_OPPORTUNITIES: 'false',
       SITE_DEMO_OPPORTUNITIES: seedDemos ? 'true' : 'false',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -75,6 +76,34 @@ try {
   await call('site/admin/opportunities', { auth: false, status: 401 });
   await call('site/admin/enquiries', { auth: false, status: 401 });
   assert.deepEqual(await call('blog/posts'), []);
+  const id = 'guides/services/roadmap/sections/0/title';
+  const edit = {
+    id,
+    locale: 'en',
+    previous: null,
+    value: 'Editing a roadmap section',
+  };
+  const publish = (change, status = 200) =>
+    call('site/admin/content', { method: 'PUT', body: [change], status });
+  await publish(edit);
+  assert.deepEqual((await call('site/content', { auth: false }))[id], {
+    en: edit.value,
+  });
+  await publish({ ...edit, value: 'An older draft' }, 409);
+  await publish(
+    { ...edit, id: 'guides/services/roadmap/sections/999/title' },
+    400,
+  );
+  await publish(
+    {
+      ...edit,
+      id: 'guides/services/roadmap/image',
+      value: '/blog/media/' + randomUUID(),
+    },
+    400,
+  );
+  await publish({ ...edit, previous: edit.value, value: null });
+  assert.equal((await call('site/content'))[id], undefined);
   const input = {
     kind: 'academic',
     title: 'Isolated QA position',
@@ -246,6 +275,155 @@ try {
     7,
     'Deleted demos must not respawn',
   );
+  // Replacement must be all-or-nothing. Use this isolated database for destructive checks.
+  const imports = 'site/admin/opportunities/import';
+  const filename = 'FARAZ_Website_Source_Audit_2026-12-14.csv';
+  const source =
+    'PositionTitle,InstitutionName,PositionType,Country,RequiredDegree,Amount,Deadline,IsFeatured\r\n"Clinical, QA",QA Lab,بالینی تمام‌وقت,DE,Genetics,5000 EUR,2099-01-01,1';
+  await call(imports, {
+    method: 'POST',
+    auth: false,
+    status: 401,
+    body: { filename, source },
+  });
+  await call(imports, {
+    method: 'POST',
+    status: 400,
+    body: { filename, source: source + '\ninvalid' },
+  });
+  assert.equal((await call('site/admin/opportunities')).length, 7);
+  await call(imports, {
+    method: 'POST',
+    status: 201,
+    body: { filename, source },
+  });
+  const positions = await call('site/opportunities');
+  assert.equal(positions.length, 1);
+  assert.equal(positions[0].title, 'Clinical, QA');
+  assert.equal(positions[0].requirements, 'Genetics');
+  assert.equal(positions[0].featured, true);
+  await call(imports, {
+    method: 'POST',
+    status: 400,
+    body: { filename, source: source.replace('Genetics', 'bad"quotes') },
+  });
+  assert.deepEqual(await call('site/opportunities'), positions);
+
+  const editorial = {
+    countries: ['canada', 'germany'],
+    featured: true,
+    author: 'Editorial',
+    kind: 'Report',
+    seoTitle: '',
+    meta: '',
+    analysis: '',
+    eventDate: null,
+    sources: [],
+    englishPublished: false,
+  };
+  const inputPost = {
+    ...draft,
+    editorial,
+    english: {
+      title: 'Hidden translation',
+      blocks: [{ type: 'text', text: 'private' }],
+    },
+  };
+  const save = (body, status = 201) =>
+    call('blog/admin/posts', { method: 'POST', status, body });
+  await save(
+    {
+      ...inputPost,
+      blocks: [{ type: 'link', url: 'javascript:foo', text: 'Unsafe' }],
+    },
+    400,
+  );
+  await save(
+    {
+      ...inputPost,
+      editorial: {
+        ...editorial,
+        caseStudy: {
+          goal: 'Goal',
+          outcome: 'Outcome',
+          discipline: 'Test',
+          steps: 'QA',
+          approved: false,
+        },
+      },
+    },
+    400,
+  );
+  const published = await save(inputPost);
+  assert.equal((await call('blog/posts/qa-test')).english, undefined);
+  await save({ ...inputPost, slug: 'a-draft', status: 'draft' });
+  await save({ ...inputPost, slug: 'archived', status: 'archived' });
+  for (const slug of ['a-draft', 'archived'])
+    await call('blog/posts/' + slug, { status: 404 });
+  for (const [region, country] of [
+    ['north-america', 'canada'],
+    ['europe', 'germany'],
+  ]) {
+    const feed = await call(
+      'blog/feed?locale=fa&region=' +
+        region +
+        '&country=' +
+        country +
+        '&q=body&topic=' +
+        encodeURIComponent('راهنما'),
+    );
+    assert.equal(feed.featured.id, published.id);
+    assert.equal(feed.featured.english, undefined);
+    assert.deepEqual(feed.items, []);
+  }
+  for (const scope of [
+    'locale=fa&country=singapore',
+    'locale=en',
+    'locale=fa&q=private',
+    'locale=fa&region=asia',
+  ]) {
+    const feed = await call('blog/feed?' + scope);
+    assert.equal(feed.featured, null);
+    assert.deepEqual(feed.items, []);
+  }
+  const schedule = {
+    start: new Date(Date.now() - 5000).toISOString(),
+    daily: 1,
+    source:
+      'Slug,Title,Summary,Body,Countries,Topic,Type,Author\nfirst,One,Intro,Full text,CA|DE,Study,News,Test\nsecond,Two,Intro,Full text,CA,Study,News,Test',
+  };
+  await call('blog/admin/import', {
+    method: 'POST',
+    status: 401,
+    auth: false,
+    body: schedule,
+  });
+  await call('blog/admin/import', {
+    method: 'POST',
+    status: 201,
+    body: schedule,
+  });
+  await call('blog/posts/second', { status: 404 });
+  await call('blog/posts/second/related', { status: 404 });
+  assert.deepEqual(
+    (await call('blog/posts/qa-test/related')).map((p) => p.slug),
+    ['first'],
+  );
+  assert.equal((await call('blog/posts/first')).title, 'One');
+  assert.equal(
+    (await call('blog/feed?locale=fa&country=canada')).items.length,
+    1,
+  );
+  await call('blog/admin/import', {
+    method: 'POST',
+    status: 409,
+    body: { ...schedule, source: schedule.source.replace('first,', 'third,') },
+  });
+  assert.ok(!(await call('blog/admin/posts')).some((p) => p.slug === 'third'));
+  console.log(
+    'PASS: atomic imports, scheduled publication, cross-region articles, private translations, consent and safe links.',
+  );
+
   console.log(
     'PASS: authentication, validation, active-first ordering, visible inactive and private hidden listings, idempotent demo seeding, revision conflicts, idempotent submissions, restart persistence, title snapshots and blog metadata.',
   );

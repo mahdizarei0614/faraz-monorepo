@@ -1,4 +1,5 @@
 'use client';
+import { digitsFor } from '../i18n/messages';
 import { useLocale } from '../i18n/locale-provider';
 import { ContactIcon } from './contact-icon';
 import { consultationHref } from '@faraz/contracts';
@@ -229,7 +230,7 @@ export function ContactPanel({
 }
 
 function ContactChannels({ values }: { values: boolean }) {
-  const { content: c, t } = useLocale();
+  const { content: c, t, locale } = useLocale();
   return (
     <nav
       className={`contact-channels ${values ? 'with-values' : ''}`}
@@ -247,7 +248,7 @@ function ContactChannels({ values }: { values: boolean }) {
         >
           <ContactIcon href={channel.href} />
           <span>{channel.title}</span>
-          {values && <bdi>{channel.value}</bdi>}
+          {values && <bdi dir="ltr">{digitsFor(channel.value, locale)}</bdi>}
           <span aria-hidden="true">↗</span>
         </a>
       ))}

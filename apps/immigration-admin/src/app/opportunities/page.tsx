@@ -2,6 +2,7 @@ import { readAdminLocale } from '@/features/i18n/admin-locale.server';
 import { getOpportunities } from '@faraz/api-client';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { CsvUpload } from '@/components/csv-upload';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { adminBlogApi } from '@/features/posts/blog-api';
@@ -34,6 +35,7 @@ export default async function Page() {
           </Link>
         </Button>
       </header>
+      <CsvUpload mode="opportunities" />
       <OpportunityManager entries={entries} />
     </>
   );

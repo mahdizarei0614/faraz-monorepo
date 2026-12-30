@@ -451,7 +451,7 @@ export const catalogues = {
       {
         id: 'gulf',
         title: 'کشورهای حوزه خلیج فارس',
-        count: 4,
+        count: 3,
         sourceRef: 'Derived grouping of countries in B076',
       },
       {
@@ -464,7 +464,7 @@ export const catalogues = {
     opportunities: {
       title: 'فرصت‌های تحصیلی و کاری',
       intro:
-        'فرصت‌های منتخب تحصیل، پژوهش و کار\nدر علوم آزمایشگاهی، زیست‌علوم پایه و رشته‌های مرتبط را بررسی کنید.',
+        'فرصت‌های شغلی و تحصیلی فعال که هم‌اکنون تیم تخصصی فراز می‌تواند با تضمین حصول نتیجه برای شما اقدام کند.',
       empty:
         'در حال حاضر پوزیشن فعالی در این بخش نمایش داده نمی‌شود. می‌توانید بررسی فرصت‌های متناسب با رزومه خود را درخواست کنید.',
       emptyAction: 'بررسی پوزیشن‌های متناسب با رزومه من',
@@ -563,9 +563,9 @@ export const catalogues = {
     hero: {
       title: 'Faraz International Department',
       description:
-        'The first and only specialist immigration institute\nfor laboratory professionals and the basic life sciences community',
-      primary: 'Explore my pathway',
-      secondary: 'How is a roadmap built?',
+        'The first and only immigration institute dedicated to\nlaboratory and basic life science professionals',
+      primary: 'Review my options',
+      secondary: 'How does planning work?',
       sourceRefs: ['B017', 'B018', 'B019'],
     },
     ...servicesCopy('en'),
@@ -637,7 +637,7 @@ export const catalogues = {
       },
       {
         slug: 'hematology-and-transfusion',
-        title: 'Hematology and transfusion science',
+        title: 'Haematology and transfusion science',
         sourceRef: 'B037',
       },
       {
@@ -687,42 +687,41 @@ export const catalogues = {
       },
     ],
     disciplinesIntro:
-      'Find your discipline and explore its international standing, academic and professional considerations, and relevant Faraz services.',
+      'Find your field to compare study options, career paths and professional requirements abroad.',
     disciplineSearch: 'Search for your discipline',
     disciplineHeadings: [
-      'International standing of the discipline',
+      'Your field around the world',
       'Key immigration considerations',
-      'How Faraz supports graduates in this discipline',
+      'How Faraz can help',
     ],
     about: {
       journeyAlt:
-        'Faraz began in 1374 in the Iranian calendar, focusing on laboratory sciences. It offered postgraduate entrance exam courses and expanded to all laboratory and basic life sciences disciplines. The International Department opened in 1398. Today Faraz has five specialist departments and offers more than 92 services.',
-      title: 'About Faraz International Department',
-      subtitle:
-        'More than three decades alongside laboratory and basic life sciences professionals',
+        'Faraz began teaching laboratory sciences in 1995 (1374 in the Iranian calendar). Postgraduate exam courses grew into five departments and more than 92 services. The International Department opened in 2019 (1398).',
+      title: 'About Faraz International',
+      subtitle: 'More than 30 years in laboratory and life sciences',
       tabs: [
         {
           title: 'The Faraz story',
           paragraphs: [
-            'Faraz Institute was founded in 1374 in the Iranian calendar (1995–96) by Dr. Babak Bolboli to provide specialist services to the laboratory sciences community. It began with postgraduate entrance examination courses and later expanded into a wide range of specialist services across laboratory and basic life sciences disciplines. Today, Faraz operates through five specialist departments and more than 92 services dedicated to the academic, educational and professional development of this community.',
+            'Dr Babak Bolboli founded Faraz in 1995 (1374 in the Iranian calendar). Our first courses helped laboratory science graduates prepare for postgraduate entrance exams. Today, five specialist departments offer more than 92 services across laboratory and basic life sciences.',
           ],
         },
         {
           title: 'International Department',
           paragraphs: [
-            'Faraz International Department was established in 1398 in the Iranian calendar (2019–20) in response to a significant challenge facing laboratory and basic life sciences professionals seeking to move abroad. The breadth of these disciplines, together with differences in education systems, qualification equivalency, professional registration and access to employment in different countries, makes their pathways substantially different even from those of other medical sciences graduates. Without a thorough understanding of each discipline and destination, this complexity can lead to unsuitable choices, substantial expense and rejected applications.',
-            'Faraz’s internal review of applications made before the department was established found that nearly eight out of every ten applications in the reviewed cases had been rejected. Recognizing this challenge and the need for change led to a department focused on specialist understanding of disciplines, careful assessment of applicants and individually designed academic and professional pathways. Drawing on the institute’s scientific experience, the department began its work to reduce mistakes along the immigration journey and improve applicants’ chances of success.',
+            'In 2019 (1398 in the Iranian calendar), we opened the International Department. Our students were finding that the same qualification could lead to very different study and work options from one country to the next. Degree recognition, professional registration and recruitment each had their own requirements.',
+            'In our internal review of cases before the department opened, nearly eight in ten applications had been unsuccessful. We set out to help applicants spot obstacles earlier by matching their experience and goals to the requirements of a specific course, role and destination.',
           ],
         },
         {
           title: 'Our philosophy',
           paragraphs: [
-            'At Faraz, each person’s pathway is assessed and designed around their discipline, academic and professional experience, abilities and personal goals. We aim to make the opportunities, limitations and consequences of each choice clear, aligning a person’s academic or professional pathway with both their circumstances today and the future they envision. Our ambition goes beyond delivering a successful service in the present: we want its value to remain meaningful in people’s academic and professional lives even ten years later, so they continue to remember Faraz positively.',
+            'We start with the work you want to be doing in ten years. Then we compare your options against your qualifications, experience and circumstances today. We explain the opportunities, costs and limitations of each choice so you can decide which steps are worth taking.',
           ],
         },
       ],
       imageParagraph:
-        'Faraz began by developing education, sharing knowledge and providing access to new approaches in laboratory and basic life sciences. With more than three decades of experience, it continues to support the scientific community through specialist education, international scientific collaboration and knowledge-led solutions.',
+        'Faraz began with specialist teaching in laboratory sciences. Today our work also connects students and professionals with research, further study and international colleagues.',
       subjects: [
         'Laboratory Methods',
         'Molecular Biology',
@@ -734,14 +733,14 @@ export const catalogues = {
         slug: 'study',
         title: 'Study abroad',
         description:
-          'Further study, research and applications matched to your discipline and academic background.',
+          'Compare postgraduate programmes, research groups and funding in your field.',
         tags: [
           'Discipline and university',
           'Academic applications',
           'Profile development',
         ],
         imageDescription:
-          'University admission and support along your journey to study abroad.',
+          'From choosing a university to accepting an offer and preparing to move.',
         imageTags: ['University admission', 'Student visa', 'Family support'],
         sourceRef: 'B064.r2',
         imageRef: 'I05',
@@ -750,14 +749,14 @@ export const catalogues = {
         slug: 'work',
         title: 'Work abroad',
         description:
-          'Explore job opportunities and the qualification and professional requirements of your destination.',
+          'Match your experience to job titles, recognition requirements and vacancies abroad.',
         tags: [
           'Job opportunities',
-          'Qualification equivalency',
+          'Credential recognition',
           'Professional registration',
         ],
         imageDescription:
-          'Assess your professional circumstances, prepare your documents and receive support through the work visa process.',
+          'Review your qualifications, prepare your documents and plan a work visa application.',
         imageTags: ['Specialist assessment', 'Job offer', 'Work visa'],
         sourceRef: 'B064.r3',
         imageRef: 'I05',
@@ -766,14 +765,14 @@ export const catalogues = {
         slug: 'portugal-laboratory',
         title: 'Clinical laboratory in Portugal',
         description:
-          'Explore the establishment of a clinical laboratory and its specialist requirements in Portugal.',
+          'Assess the investment, team and approvals needed to open a clinical laboratory in Portugal.',
         tags: [
           'Project structure',
           'Professional requirements',
           'Facility licensing',
         ],
         imageDescription:
-          'Specialist advice, licensing assistance and support throughout the establishment of a laboratory in Portugal.',
+          'From feasibility and licensing to planning the opening of your laboratory.',
         imageTags: [
           'Legal permits',
           'Setup and equipment',
@@ -1002,7 +1001,7 @@ export const catalogues = {
       },
     ],
     countriesIntro:
-      'Choose a destination and explore its related academic and professional pathways.',
+      'Choose a country to compare study and work options, professional registration and the local requirements for your field.',
     countrySearch: 'Search for your destination',
     regions: [
       {
@@ -1026,7 +1025,7 @@ export const catalogues = {
       {
         id: 'gulf',
         title: 'Gulf countries',
-        count: 4,
+        count: 3,
         sourceRef: 'Derived grouping of countries in B076',
       },
       {
@@ -1039,59 +1038,59 @@ export const catalogues = {
     opportunities: {
       title: 'Study and work opportunities',
       intro:
-        'Explore selected study, research and employment opportunities\nin laboratory sciences, basic life sciences and related disciplines.',
+        'Browse current openings for laboratory and life science professionals. The Faraz team can help you assess your fit and prepare an application.',
       empty:
-        'There are currently no active opportunities in this category. You can request an assessment of opportunities suited to your background.',
-      emptyAction: 'Find opportunities suited to my background',
+        'There are no open positions in this category at the moment. Ask us to review your background and suggest other options.',
+      emptyAction: 'Help me find a suitable opening',
       action: 'View all opportunities',
     },
     roadmap: {
-      title: 'A roadmap before the journey',
+      title: 'Your application roadmap',
       intro:
-        'Open each sphere to explore the areas assessed in your Faraz roadmap.',
-      imageIntro: 'Four specialist choices for your pathway',
+        'Explore the four stages, from comparing your options to submitting an application.',
+      imageIntro: 'Four stages of your plan',
       spheres: [
         {
-          title: 'Understand your pathway',
+          title: 'Explore your options',
           description:
-            'Review your circumstances, goals and constraints to identify the pathways worth pursuing.',
+            'Review your background, priorities and constraints to decide which routes to explore.',
           service: 'consultation',
           sourceRef: 'B099.r2',
         },
         {
-          title: 'Design your roadmap',
+          title: 'Build your plan',
           description:
-            'Explore destinations, opportunities, preparation and timing in a plan tailored to your circumstances.',
+            'Compare destinations and opportunities, then put the steps on a timetable.',
           service: 'roadmap',
           sourceRef: 'B099.r3',
         },
         {
-          title: 'Prepare with purpose',
+          title: 'Get ready',
           description:
-            'Develop the scientific skills, language ability and professional qualifications your chosen pathway requires.',
+            'Build your research experience, prepare for language tests and meet professional requirements.',
           service: 'qualification-preparation',
           sourceRef: 'B099.r4',
         },
         {
           title: 'Put the plan into action',
           description:
-            'Receive specialist support from preparing documents and applications to following each stage of the process.',
+            'Prepare documents, submit applications and follow up with universities or employers.',
           service: 'full-process',
           sourceRef: 'B099.r5',
         },
       ],
     },
     knowledge: {
-      title: 'Knowledge bank',
+      title: 'Guides and insights',
       intro:
-        'Specialist guides to study and career choices\nin laboratory and basic life sciences.',
+        'Practical guides to studying and working abroad\nfor laboratory and life science professionals.',
       action: 'Explore destinations',
     },
     contact: {
-      title: 'Contact Faraz International Department',
-      imageTitle: 'Connect with Faraz International Department',
+      title: 'Contact Faraz International',
+      imageTitle: 'Stay in touch with Faraz',
       intro:
-        'Contact Faraz for guidance or updates on an existing case.\nFor a specialist assessment of your circumstances, submit a consultation request.',
+        'Send us a question or ask for an update on your case.\nTo discuss your qualifications and options with an adviser, request a consultation.',
       consultation: 'Book a specialist consultation',
       channels: [
         {
@@ -1185,11 +1184,11 @@ export const phrasePairs: [string, string, string][] = [
     'اولین و تنها مؤسسه مهاجرتی تخصصی ویژه آزمایشگاهیان و فعالان زیست‌علوم پایه',
     'The first and only specialist immigration institute for laboratory professionals and the basic life sciences community',
   ],
-  ['مسیر من را بررسی کنید', 'مسیر من را بررسی کنید', 'Explore my pathway'],
+  ['مسیر من را بررسی کنید', 'مسیر من را بررسی کنید', 'Review my options'],
   [
     'نقشه راه چطور ساخته می‌شود؟',
     'نقشه راه چطور ساخته می‌شود؟',
-    'How is a roadmap built?',
+    'How does planning work?',
   ],
   ['مشاوره تخصصی', 'مشاوره تخصصی', 'Specialist consultation'],
   [
@@ -1215,7 +1214,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'پکیج معادل سازی مدرک',
     'پکیج معادل سازی مدرک',
-    'Qualification equivalency preparation',
+    'Credential recognition preparation',
   ],
   [
     'آموزش تخصصی، منابع طبقه‌بندی‌شده و تمرین متناسب با آزمون کشور مقصد.',
@@ -1225,7 +1224,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'آمادگی آزمون‌های معادل‌سازی',
     'آمادگی آزمون‌های معادل‌سازی',
-    'Qualification equivalency preparation',
+    'Credential recognition preparation',
   ],
   [
     'رجیستری مدارک ثبت نام آزمون',
@@ -1311,7 +1310,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'هماتولوژی و علوم انتقال خون',
     'هماتولوژی و علوم انتقال خون',
-    'Hematology and transfusion science',
+    'Haematology and transfusion science',
   ],
   ['ویروس‌شناسی پزشکی', 'ویروس‌شناسی پزشکی', 'Medical virology'],
   ['قارچ‌شناسی پزشکی', 'قارچ‌شناسی پزشکی', 'Medical mycology'],
@@ -1329,7 +1328,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'رشته خود را پیدا کنید و درباره جایگاه بین‌المللی آن، نکات مهم مسیر تحصیلی و حرفه‌ای، و خدمات مرتبط فراز بخوانید.',
     'رشته خود را پیدا کنید و درباره جایگاه بین‌المللی آن، نکات مهم مسیر تحصیلی و حرفه‌ای، و خدمات مرتبط فراز بخوانید.',
-    'Find your discipline and explore its international standing, academic and professional considerations, and relevant Faraz services.',
+    'Find your field to compare study options, career paths and professional requirements abroad.',
   ],
   [
     'رشته خود را جست‌وجو کنید',
@@ -1339,7 +1338,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'جایگاه بین‌المللی رشته',
     'جایگاه بین‌المللی رشته',
-    'International standing of the discipline',
+    'Your field around the world',
   ],
   [
     'نکات مهم درباره مهاجرت رشته',
@@ -1349,45 +1348,45 @@ export const phrasePairs: [string, string, string][] = [
   [
     'فراز برای فارغ‌التحصیلان آن رشته چه می‌کند؟',
     'فراز برای فارغ‌التحصیلان آن رشته چه می‌کند؟',
-    'How Faraz supports graduates in this discipline',
+    'How Faraz can help',
   ],
   [
     'درباره دپارتمان بین الملل فراز',
     'درباره دپارتمان بین الملل فراز',
-    'About Faraz International Department',
+    'About Faraz International',
   ],
   [
     'بیش از سه دهه همراه علوم آزمایشگاهی و زیست‌علوم پایه',
     'بیش از سه دهه همراه علوم آزمایشگاهی و زیست‌علوم پایه',
-    'More than three decades alongside laboratory and basic life sciences professionals',
+    'More than 30 years in laboratory and life sciences',
   ],
   ['داستان فراز', 'داستان فراز', 'The Faraz story'],
   [
     'مؤسسه فراز در سال ۱۳۷۴ به بنیان‌گذاری دکتر بابک بلبلی و با هدف ارائه خدمات تخصصی به فعالان حوزه علوم آزمایشگاهی آغاز به کار کرد. فعالیت این مجموعه ابتدا با برگزاری دوره‌های آمادگی آزمون‌های تحصیلات تکمیلی شکل گرفت و در سال‌های بعد، با توسعه دامنه فعالیت‌ها، به ارائه خدمات تخصصی متنوع در تمامی رشته‌ها و گرایش‌های علوم آزمایشگاهی و زیست‌علوم پایه گسترش یافت. امروزه مؤسسه فراز با پنج دپارتمان تخصصی و بیش از ۹۲ خدمت متنوع، به‌صورت اختصاصی در مسیر توسعه علمی، آموزشی و حرفه‌ای فعالان این حوزه‌ها فعالیت می‌کند.',
     'مؤسسه فراز در سال ۱۳۷۴ به بنیان‌گذاری دکتر بابک بلبلی و با هدف ارائه خدمات تخصصی به فعالان حوزه علوم آزمایشگاهی آغاز به کار کرد. فعالیت این مجموعه ابتدا با برگزاری دوره‌های آمادگی آزمون‌های تحصیلات تکمیلی شکل گرفت و در سال‌های بعد، با توسعه دامنه فعالیت‌ها، به ارائه خدمات تخصصی متنوع در تمامی رشته‌ها و گرایش‌های علوم آزمایشگاهی و زیست‌علوم پایه گسترش یافت. امروزه مؤسسه فراز با پنج دپارتمان تخصصی و بیش از ۹۲ خدمت متنوع، به‌صورت اختصاصی در مسیر توسعه علمی، آموزشی و حرفه‌ای فعالان این حوزه‌ها فعالیت می‌کند.',
-    'Faraz Institute was founded in 1374 in the Iranian calendar (1995–96) by Dr. Babak Bolboli to provide specialist services to the laboratory sciences community. It began with postgraduate entrance examination courses and later expanded into a wide range of specialist services across laboratory and basic life sciences disciplines. Today, Faraz operates through five specialist departments and more than 92 services dedicated to the academic, educational and professional development of this community.',
+    'Dr Babak Bolboli founded Faraz in 1995 (1374 in the Iranian calendar). Our first courses helped laboratory science graduates prepare for postgraduate entrance exams. Today, five specialist departments offer more than 92 services across laboratory and basic life sciences.',
   ],
   ['دپارتمان بین‌المللی', 'دپارتمان بین الملل', 'International Department'],
   [
     'در سال ۱۳۹۸، دپارتمان بین الملل فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
     'در سال ۱۳۹۸، دپارتمان بین الملل فراز در پاسخ به یکی از چالش‌های جدی مهاجرت فعالان علوم آزمایشگاهی و زیست‌علوم پایه شکل گرفت. گستردگی رشته‌ها و گرایش‌های تخصصی این حوزه، در کنار تفاوت نظام‌های آموزشی، شیوه‌های معادل‌سازی مدارک، الزامات ثبت حرفه‌ای و شرایط ورود به بازار کار در کشورهای مختلف، باعث شده است که مسیر مهاجرت این گروه حتی با سایر رشته‌های علوم پزشکی نیز تفاوت‌های اساسی داشته باشد. پیچیدگی‌هایی که بدون شناخت عمیق ساختار هر رشته و الزامات کشور مقصد، می‌توانند به انتخاب مسیرهای نادرست، صرف هزینه‌های سنگین و در نهایت رد درخواست‌ها منجر شوند.',
-    'Faraz International Department was established in 1398 in the Iranian calendar (2019–20) in response to a significant challenge facing laboratory and basic life sciences professionals seeking to move abroad. The breadth of these disciplines, together with differences in education systems, qualification equivalency, professional registration and access to employment in different countries, makes their pathways substantially different even from those of other medical sciences graduates. Without a thorough understanding of each discipline and destination, this complexity can lead to unsuitable choices, substantial expense and rejected applications.',
+    'In 2019 (1398 in the Iranian calendar), we opened the International Department. Our students were finding that the same qualification could lead to very different study and work options from one country to the next. Degree recognition, professional registration and recruitment each had their own requirements.',
   ],
   [
     'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین الملل فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
     'بررسی‌های آماری داخلی فراز از اقدامات مهاجرتی پیش از تأسیس این دپارتمان نشان می‌داد که در میان پرونده‌های بررسی‌شده، نزدیک به ۸ مورد از هر ۱۰ اقدام با رد درخواست مواجه شده بود. شناسایی این چالش و ضرورت تغییر چنین روندی، مبنای شکل‌گیری دپارتمانی شد که به‌جای پیروی از الگوهای عمومی مهاجرت، بر شناخت تخصصی رشته‌ها، ارزیابی دقیق شرایط متقاضیان و طراحی مسیرهای اختصاصی تحصیلی و حرفه‌ای تمرکز دارد. دپارتمان بین الملل فراز با تکیه بر پیشینه علمی و تخصصی مؤسسه، فعالیت خود را با هدف کاهش خطاهای مسیر مهاجرت و افزایش شانس موفقیت متقاضیان این حوزه آغاز کرد.',
-    'Faraz’s internal review of applications made before the department was established found that nearly eight out of every ten applications in the reviewed cases had been rejected. Recognizing this challenge and the need for change led to a department focused on specialist understanding of disciplines, careful assessment of applicants and individually designed academic and professional pathways. Drawing on the institute’s scientific experience, the department began its work to reduce mistakes along the immigration journey and improve applicants’ chances of success.',
+    'In our internal review of cases before the department opened, nearly eight in ten applications had been unsuccessful. We set out to help applicants spot obstacles earlier by matching their experience and goals to the requirements of a specific course, role and destination.',
   ],
   ['فلسفه فراز', 'فلسفه فراز', 'Our philosophy'],
   [
     'در فراز، مسیر هر فرد با در نظر گرفتن رشته تحصیلی، سوابق علمی و حرفه‌ای، توانمندی‌ها و اهداف شخصی او بررسی و طراحی می‌شود. تلاش ما بر این است که فرصت‌ها، محدودیت‌ها و پیامدهای هر انتخاب به‌روشنی مشخص باشند و مسیر تحصیلی یا حرفه‌ای هر فرد، نه‌تنها با شرایط امروز او، بلکه با آینده‌ای که برای خود ترسیم کرده نیز هم‌راستا باشد. آرمان نهایی فراز، فراتر از ارائه یک خدمت موفق در زمان حال است؛ ما می‌خواهیم ارزش و اثربخشی خدماتمان چنان ماندگار باشد که حتی ده سال پس از دریافت آن، همچنان در زندگی علمی و حرفه‌ای افراد نقش مثبت و مؤثری ایفا کند و از فراز به نیکی یاد کنند.',
     'در فراز، مسیر هر فرد با در نظر گرفتن رشته تحصیلی، سوابق علمی و حرفه‌ای، توانمندی‌ها و اهداف شخصی او بررسی و طراحی می‌شود. تلاش ما بر این است که فرصت‌ها، محدودیت‌ها و پیامدهای هر انتخاب به‌روشنی مشخص باشند و مسیر تحصیلی یا حرفه‌ای هر فرد، نه‌تنها با شرایط امروز او، بلکه با آینده‌ای که برای خود ترسیم کرده نیز هم‌راستا باشد. آرمان نهایی فراز، فراتر از ارائه یک خدمت موفق در زمان حال است؛ ما می‌خواهیم ارزش و اثربخشی خدماتمان چنان ماندگار باشد که حتی ده سال پس از دریافت آن، همچنان در زندگی علمی و حرفه‌ای افراد نقش مثبت و مؤثری ایفا کند و از فراز به نیکی یاد کنند.',
-    'At Faraz, each person’s pathway is assessed and designed around their discipline, academic and professional experience, abilities and personal goals. We aim to make the opportunities, limitations and consequences of each choice clear, aligning a person’s academic or professional pathway with both their circumstances today and the future they envision. Our ambition goes beyond delivering a successful service in the present: we want its value to remain meaningful in people’s academic and professional lives even ten years later, so they continue to remember Faraz positively.',
+    'We start with the work you want to be doing in ten years. Then we compare your options against your qualifications, experience and circumstances today. We explain the opportunities, costs and limitations of each choice so you can decide which steps are worth taking.',
   ],
   [
     'فراز فعالیت خود را با هدف توسعه آموزش، انتقال دانش و دسترسی به راهکارهای نوین در حوزه علوم آزمایشگاهی و زیست‌علوم پایه آغاز کرد و امروز، با تکیه بر تجربه‌ای بیش از سه دهه، از مسیر آموزش تخصصی، همکاری‌های علمی بین‌المللی و ارائه راهکارهای دانش‌محور، در کنار جامعه علمی کشور ادامه می‌دهد.',
     'فراز فعالیت خود را با هدف توسعه آموزش، انتقال دانش و دسترسی به راهکارهای نوین در حوزه علوم آزمایشگاهی و زیست‌علوم پایه آغاز کرد و امروز، با تکیه بر تجربه‌ای بیش از سه دهه، از مسیر آموزش تخصصی، همکاری‌های علمی بین‌المللی و ارائه راهکارهای دانش‌محور، در کنار جامعه علمی کشور ادامه می‌دهد.',
-    'Faraz began by developing education, sharing knowledge and providing access to new approaches in laboratory and basic life sciences. With more than three decades of experience, it continues to support the scientific community through specialist education, international scientific collaboration and knowledge-led solutions.',
+    'Faraz began with specialist teaching in laboratory sciences. Today our work also connects students and professionals with research, further study and international colleagues.',
   ],
   ['Laboratory Methods', 'روش‌های آزمایشگاهی', 'Laboratory Methods'],
   ['Molecular Biology', 'زیست‌شناسی مولکولی', 'Molecular Biology'],
@@ -1396,7 +1395,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'ادامه تحصیل، پژوهش و اپلای متناسب با رشته و سوابق علمی شما.',
     'ادامه تحصیل، پژوهش و اپلای متناسب با رشته و سوابق علمی شما.',
-    'Further study, research and applications matched to your discipline and academic background.',
+    'Compare postgraduate programmes, research groups and funding in your field.',
   ],
   ['رشته و دانشگاه', 'رشته و دانشگاه', 'Discipline and university'],
   ['اپلای تحصیلی', 'اپلای تحصیلی', 'Academic applications'],
@@ -1404,7 +1403,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'دریافت پذیرش تحصیلی و همراهی در مسیر مهاجرت برای ادامه تحصیل در خارج از کشور.',
     'دریافت پذیرش تحصیلی و همراهی در مسیر مهاجرت برای ادامه تحصیل در خارج از کشور.',
-    'University admission and support along your journey to study abroad.',
+    'From choosing a university to accepting an offer and preparing to move.',
   ],
   ['پذیرش دانشگاهی', 'پذیرش دانشگاهی', 'University admission'],
   ['ویزای تحصیلی', 'ویزای تحصیلی', 'Student visa'],
@@ -1413,15 +1412,15 @@ export const phrasePairs: [string, string, string][] = [
   [
     'بررسی فرصت‌های شغلی و الزامات مدرک و فعالیت حرفه‌ای در مقصد.',
     'بررسی فرصت‌های شغلی و الزامات مدرک و فعالیت حرفه‌ای در مقصد.',
-    'Explore job opportunities and the qualification and professional requirements of your destination.',
+    'Match your experience to job titles, recognition requirements and vacancies abroad.',
   ],
   ['پوزیشن‌های کاری', 'پوزیشن‌های کاری', 'Job opportunities'],
-  ['معادل‌سازی', 'معادل‌سازی', 'Qualification equivalency'],
+  ['معادل‌سازی', 'معادل‌سازی', 'Credential recognition'],
   ['ثبت حرفه‌ای', 'ثبت حرفه‌ای', 'Professional registration'],
   [
     'ارزیابی شرایط شغلی، آماده‌سازی مدارک و همراهی در فرآیند دریافت ویزای کاری.',
     'ارزیابی شرایط شغلی، آماده‌سازی مدارک و همراهی در فرآیند دریافت ویزای کاری.',
-    'Assess your professional circumstances, prepare your documents and receive support through the work visa process.',
+    'Review your qualifications, prepare your documents and plan a work visa application.',
   ],
   ['ارزیابی تخصصی', 'ارزیابی تخصصی', 'Specialist assessment'],
   ['پیشنهاد شغلی', 'پیشنهاد شغلی', 'Job offer'],
@@ -1434,7 +1433,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'بررسی مسیر راه‌اندازی آزمایشگاه و الزامات تخصصی آن در پرتغال.',
     'بررسی مسیر راه‌اندازی آزمایشگاه و الزامات تخصصی آن در پرتغال.',
-    'Explore the establishment of a clinical laboratory and its specialist requirements in Portugal.',
+    'Assess the investment, team and approvals needed to open a clinical laboratory in Portugal.',
   ],
   ['ساختار پروژه', 'ساختار پروژه', 'Project structure'],
   ['الزامات حرفه‌ای', 'الزامات حرفه‌ای', 'Professional requirements'],
@@ -1442,7 +1441,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'مشاوره تخصصی، اخذ مجوزهای لازم و همراهی کامل برای راه‌اندازی آزمایشگاه در پرتغال.',
     'مشاوره تخصصی، اخذ مجوزهای لازم و همراهی کامل برای راه‌اندازی آزمایشگاه در پرتغال.',
-    'Specialist advice, licensing assistance and support throughout the establishment of a laboratory in Portugal.',
+    'From feasibility and licensing to planning the opening of your laboratory.',
   ],
   ['مجوزهای قانونی', 'مجوزهای قانونی', 'Legal permits'],
   ['استقرار و تجهیز', 'استقرار و تجهیز', 'Setup and equipment'],
@@ -1477,7 +1476,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'کشور مقصد را انتخاب کنید و مسیرهای تحصیلی و حرفه‌ای مرتبط با آن را بررسی کنید.',
     'کشور مقصد را انتخاب کنید و مسیرهای تحصیلی و حرفه‌ای مرتبط با آن را بررسی کنید.',
-    'Choose a destination and explore its related academic and professional pathways.',
+    'Choose a country to compare study and work options, professional registration and the local requirements for your field.',
   ],
   [
     'کشور موردنظر خود را جست‌وجو کنید',
@@ -1492,7 +1491,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'فرصت‌های تحصیلی و کاری',
     'فرصت‌های تحصیلی و کاری',
-    'Study and work opportunities',
+    'Study and job opportunities',
   ],
   [
     'فرصت‌های منتخب تحصیل، پژوهش و کار در علوم آزمایشگاهی، زیست‌علوم پایه و رشته‌های مرتبط را بررسی کنید.',
@@ -1502,50 +1501,50 @@ export const phrasePairs: [string, string, string][] = [
   [
     'در حال حاضر پوزیشن فعالی در این بخش نمایش داده نمی‌شود. می‌توانید بررسی فرصت‌های متناسب با رزومه خود را درخواست کنید.',
     'در حال حاضر پوزیشن فعالی در این بخش نمایش داده نمی‌شود. می‌توانید بررسی فرصت‌های متناسب با رزومه خود را درخواست کنید.',
-    'There are currently no active opportunities in this category. You can request an assessment of opportunities suited to your background.',
+    'There are no open positions in this category at the moment. Ask us to review your background and suggest other options.',
   ],
   [
     'بررسی پوزیشن‌های متناسب با رزومه من',
     'بررسی پوزیشن‌های متناسب با رزومه من',
-    'Find opportunities suited to my background',
+    'Help me find a suitable opening',
   ],
   ['مشاهده همه فرصت‌ها', 'مشاهده همه فرصت‌ها', 'View all opportunities'],
-  ['اول نقشه، بعد حرکت', 'اول نقشه، بعد حرکت', 'A roadmap before the journey'],
+  ['اول نقشه، بعد حرکت', 'اول نقشه، بعد حرکت', 'Your application roadmap'],
   [
     'روی هر گوی بزنید و ببینید در نقشه راه فراز چه بخش‌هایی از مسیر شما بررسی می‌شود.',
     'روی هر گوی بزنید و ببینید در نقشه راه فراز چه بخش‌هایی از مسیر شما بررسی می‌شود.',
-    'Open each sphere to explore the areas assessed in your Faraz roadmap.',
+    'Explore the four stages, from comparing your options to submitting an application.',
   ],
   [
     'چهار انتخاب تخصصی برای مسیر شما',
     'چهار انتخاب تخصصی برای مسیر شما',
-    'Four specialist choices for your pathway',
+    'Four stages of your plan',
   ],
-  ['شناخت مسیر', 'شناخت مسیر', 'Understand your pathway'],
+  ['شناخت مسیر', 'شناخت مسیر', 'Explore your options'],
   [
     'شرایط، هدف و محدودیت‌هایتان را بررسی کنید تا بدانید کدام مسیر ارزش دنبال‌کردن دارد.',
     'شرایط، هدف و محدودیت‌هایتان را بررسی کنید تا بدانید کدام مسیر ارزش دنبال‌کردن دارد.',
-    'Review your circumstances, goals and constraints to identify the pathways worth pursuing.',
+    'Review your background, priorities and constraints to decide which routes to explore.',
   ],
-  ['طراحی نقشه', 'طراحی نقشه', 'Design your roadmap'],
+  ['طراحی نقشه', 'طراحی نقشه', 'Build your plan'],
   [
     'مقصدها، فرصت‌ها، نیازهای آمادگی و زمان‌بندی را در نقشه‌ای متناسب با پرونده‌تان ببینید.',
     'مقصدها، فرصت‌ها، نیازهای آمادگی و زمان‌بندی را در نقشه‌ای متناسب با پرونده‌تان ببینید.',
-    'Explore destinations, opportunities, preparation and timing in a plan tailored to your circumstances.',
+    'Compare destinations and opportunities, then put the steps on a timetable.',
   ],
-  ['آمادگی هدفمند', 'آمادگی هدفمند', 'Prepare with purpose'],
+  ['آمادگی هدفمند', 'آمادگی هدفمند', 'Get ready'],
   [
     'مهارت‌های علمی، زبان و الزامات حرفه‌ای مسیر انتخابی‌تان را آماده کنید.',
     'مهارت‌های علمی، زبان و الزامات حرفه‌ای مسیر انتخابی‌تان را آماده کنید.',
-    'Develop the scientific skills, language ability and professional qualifications your chosen pathway requires.',
+    'Build your research experience, prepare for language tests and meet professional requirements.',
   ],
   ['اجرای مسیر', 'اجرای مسیر', 'Put the plan into action'],
   [
     'از آماده‌سازی مدارک و اپلای تا پیگیری مراحل اقدام، همراهی تخصصی دریافت کنید.',
     'از آماده‌سازی مدارک و اپلای تا پیگیری مراحل اقدام، همراهی تخصصی دریافت کنید.',
-    'Receive specialist support from preparing documents and applications to following each stage of the process.',
+    'Prepare documents, submit applications and follow up with universities or employers.',
   ],
-  ['بانک دانش', 'بانک دانش', 'Knowledge bank'],
+  ['بانک دانش', 'بانک دانش', 'Knowledge Hub'],
   [
     'راهنماهای تخصصی برای تصمیم‌های تحصیلی و حرفه‌ای در علوم آزمایشگاهی و زیست‌علوم پایه.',
     'راهنماهای تخصصی برای تصمیم‌های تحصیلی و حرفه‌ای در علوم آزمایشگاهی و زیست‌علوم پایه.',
@@ -1555,12 +1554,12 @@ export const phrasePairs: [string, string, string][] = [
   [
     'تماس با دپارتمان بین الملل فراز',
     'تماس با دپارتمان بین الملل فراز',
-    'Contact Faraz International Department',
+    'Contact Faraz International',
   ],
   [
     'ارتباط با دپارتمان بین الملل فراز',
     'ارتباط با دپارتمان بین الملل فراز',
-    'Connect with Faraz International Department',
+    'Stay in touch with Faraz',
   ],
   [
     'برای دریافت اطلاعات درباره خدمات دپارتمان، پیگیری پرونده‌های جاری یا راهنمایی درباره بخش‌های مختلف، از راه‌های ارتباطی زیر با فراز در تماس باشید.',
@@ -1593,7 +1592,7 @@ export const phrasePairs: [string, string, string][] = [
   [
     'فرصت‌های تحصیلی و کاری',
     'فرصت‌های تحصیلی و کاری',
-    'Study and work opportunities',
+    'Study and job opportunities',
   ],
   ['درباره ما', 'درباره ما', 'About us'],
   ['درباره فراز', 'درباره فراز', 'About Faraz'],
@@ -1689,8 +1688,8 @@ export const phrasePairs: [string, string, string][] = [
   ],
   ['بازبینی:', 'بازبینی:', 'Reviewed:'],
   ['تاریخ بازبینی:', 'تاریخ بازبینی:', 'Last reviewed:'],
-  ['پوزیشن‌های تحصیلی', 'پوزیشن‌های تحصیلی', 'Academic positions'],
-  ['پوزیشن‌های کاری', 'پوزیشن‌های کاری', 'Work positions'],
+  ['پوزیشن‌های تحصیلی', 'پوزیشن‌های تحصیلی', 'Academic Positions'],
+  ['پوزیشن‌های کاری', 'پوزیشن‌های کاری', 'Job Positions'],
   ['نوع فرصت', 'نوع فرصت', 'Opportunity type'],
   [
     'جست‌وجوی فرصت، مرکز یا رشته',
@@ -1800,7 +1799,7 @@ export const phrasePairs: [string, string, string][] = [
   ],
   ['سه مورد قبلی', 'سه مورد قبلی', 'Previous three items'],
   ['سه مورد بعدی', 'سه مورد بعدی', 'Next three items'],
-  ['صفحه‌های بانک دانش', 'صفحه‌های بانک دانش', 'Knowledge bank pages'],
+  ['صفحه‌های بانک دانش', 'صفحه‌های بانک دانش', 'Knowledge Hub pages'],
   ['صفحه', 'صفحه', 'Page'],
   ['نمایش از مورد', 'نمایش از مورد', 'Showing from item'],
   ['مقاله‌ها', 'مقاله‌ها', 'Articles'],
@@ -1836,11 +1835,114 @@ export const phrasePairs: [string, string, string][] = [
   ],
 ];
 phrasePairs.push(
+  ['فاند ماهانه', 'فاند ماهانه', 'Monthly funding'],
+  ['حقوق ماهانه', 'حقوق ماهانه', 'Monthly salary'],
+  ['فول‌فاند ارشد', 'فول‌فاند ارشد', 'Fully funded master’s'],
+  ['فول‌فاند دکتری', 'فول‌فاند دکتری', 'Fully funded PhD'],
+  ['فول‌فاند پست‌داک', 'فول‌فاند پست‌داک', 'Fully funded postdoc'],
+  ['بالینی تمام‌وقت', 'بالینی تمام‌وقت', 'Full-time clinical'],
+  ['صنعتی تمام‌وقت', 'صنعتی تمام‌وقت', 'Full-time industry'],
+  ['هدف', 'هدف', 'Goal'],
+  ['مراحل انجام کار', 'مراحل انجام کار', 'Steps taken'],
+  ['نتیجه مستند', 'نتیجه مستند', 'Documented outcome'],
+  [
+    'این مطلب فقط به فارسی در دسترس است.',
+    'این مطلب فقط به فارسی در دسترس است.',
+    'This article is available in Persian only.',
+  ],
+  ['همه فرصت‌ها', 'همه فرصت‌ها', 'All opportunities'],
+  [
+    'رشته یا پیش‌نیاز مدرکی',
+    'رشته یا پیش‌نیاز مدرکی',
+    'Field or required degree',
+  ],
+  [
+    'جست‌وجوی رشته یا مدرک',
+    'جست‌وجوی رشته یا مدرک',
+    'Search degree requirements',
+  ],
+  ['فرصت', 'فرصت', 'openings'],
+  ['اعلام نشده', 'اعلام نشده', 'Not specified'],
+  ['نوع موقعیت', 'نوع موقعیت', 'Position type'],
+  ['پیش‌نیاز مدرکی', 'پیش‌نیاز مدرکی', 'Required degree'],
+  ['مهلت اقدام', 'مهلت اقدام', 'Deadline'],
+  [
+    'بررسی تخصصی شرایط من',
+    'بررسی تخصصی شرایط من',
+    'Request an eligibility review',
+  ],
+  ['حذف فیلترها', 'حذف فیلترها', 'Clear filters'],
+  ['نمایش بیشتر', 'نمایش بیشتر', 'Show more'],
+  ['بازگشت به بانک دانش', 'بازگشت به بانک دانش', 'Back to Knowledge Hub'],
+  [
+    'اخبار، تحلیل‌ها و اطلاعات تخصصی',
+    'اخبار، تحلیل‌ها و اطلاعات تخصصی',
+    'News, analysis and specialist guidance',
+  ],
+  ['کشور موردنظر', 'کشور موردنظر', 'Country'],
+  ['جست‌وجو در مطالب', 'جست‌وجو در مطالب', 'Search articles'],
+  ['موضوع مقاله', 'موضوع', 'Topic'],
+  ['همه موضوعات', 'همه موضوعات', 'All topics'],
+  ['جست‌وجو', 'جست‌وجو', 'Search'],
+  ['پاک کردن فیلترها', 'پاک کردن فیلترها', 'Clear filters'],
+  [
+    'دریافت مطالب موقتاً امکان‌پذیر نیست.',
+    'دریافت مطالب موقتاً امکان‌پذیر نیست.',
+    'Articles are temporarily unavailable.',
+  ],
+  ['مطلب ویژه', 'مطلب ویژه', 'Featured article'],
+  ['آخرین مطالب', 'آخرین مطالب', 'Latest articles'],
+  ['مشاهده مطالب بیشتر', 'مشاهده مطالب بیشتر', 'Show more articles'],
+  [
+    'مطلبی مطابق انتخاب شما یافت نشد.',
+    'مطلبی مطابق انتخاب شما یافت نشد.',
+    'No articles match your selection.',
+  ],
+  ['بازگشت به فهرست مطالب', 'بازگشت به فهرست مطالب', 'Back to articles'],
+  ['انتشار', 'انتشار', 'Published'],
+  ['آخرین به‌روزرسانی', 'آخرین به‌روزرسانی', 'Updated'],
+  ['رویداد', 'رویداد', 'Event'],
+  ['بازبینی', 'بازبینی', 'Reviewed'],
+  ['خلاصه مطلب', 'خلاصه مطلب', 'Summary'],
+  [
+    'اهمیت این موضوع برای مخاطبان فراز',
+    'اهمیت این موضوع برای مخاطبان فراز',
+    'What this means for Faraz readers',
+  ],
+  ['منابع و مستندات', 'منابع و مستندات', 'Sources and references'],
+  ['مطالب مرتبط', 'مطالب مرتبط', 'Related articles'],
+  ['نمونه پرونده‌های منتخب', 'نمونه پرونده‌های منتخب', 'Selected case studies'],
+  ['مطالعه پرونده', 'مطالعه پرونده', 'Read case study'],
+  ['در این صفحه', 'در این صفحه', 'On this page'],
+  ['مشاهده منابع رسمی', 'مشاهده منابع رسمی', 'Official sources'],
+  ['مرحله بعد', 'مرحله بعد', 'Next'],
+  ['مرحله قبل', 'مرحله قبل', 'Previous'],
+  ['ثبت‌نام باز است', 'ثبت‌نام باز است', 'Open for registration'],
+  [
+    'تکمیل ظرفیت · فهرست انتظار',
+    'تکمیل ظرفیت · فهرست انتظار',
+    'Full · Join the waiting list',
+  ],
+  ['انتخاب این نوبت', 'انتخاب این نوبت', 'Request this appointment'],
+  [
+    'اطلاعیه مهم برای متقاضیان ایرانی',
+    'اطلاعیه مهم برای متقاضیان ایرانی',
+    'Important information for Iranian applicants',
+  ],
+  ['متوجه شدم', 'متوجه شدم', 'Close'],
+  [
+    'در حال حاضر فرصتی برای این رشته ثبت نشده است. برای مشاهده سایر فرصت‌ها به بخش موقعیت‌ها مراجعه کنید.',
+    'در حال حاضر فرصتی برای این رشته ثبت نشده است. برای مشاهده سایر فرصت‌ها به بخش موقعیت‌ها مراجعه کنید.',
+    'No listings currently specify this degree. Browse all openings to see other options.',
+  ],
+  ['فهرست انتظار', 'فهرست انتظار', 'Waiting list'],
   ['زبان فارسی', 'زبان فارسی', 'English language'],
   ['تعداد کشورها', 'کشور', 'countries'],
   ['یک نتیجه', 'مورد', 'result'],
   ['همه خدمات', 'همه خدمات', 'All services'],
   ['همه مسیرها', 'همه مسیرها', 'All pathways'],
+  ['فرصت قبلی', 'فرصت قبلی', 'Previous opportunity'],
+  ['فرصت بعدی', 'فرصت بعدی', 'Next opportunity'],
   ['مسیر قبلی', 'مسیر قبلی', 'Previous pathway'],
   ['مسیر بعدی', 'مسیر بعدی', 'Next pathway'],
 );

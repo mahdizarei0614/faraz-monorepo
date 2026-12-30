@@ -24,6 +24,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import {
+  feedQuerySchema,
+  knowledgeBatchSchema,
   BLOG_ADMIN_ROUTE,
   BLOG_IMAGE_MAX_BYTES,
   BLOG_ROUTE,
@@ -75,6 +77,19 @@ export class PublicBlogController {
     );
   }
 
+  @Get('feed')
+  feed(@Query() query: unknown) {
+    return this.store.feed(validate(feedQuerySchema, query));
+  }
+  @Get('cases')
+  cases() {
+    return this.store.listPublished(-1, true);
+  }
+  @Get('posts/:slug/related')
+  related(@Param('slug') slug: string) {
+    return this.store.related(validate(blogSlugSchema, slug));
+  }
+
   @Get('posts/:slug')
   post(@Param('slug') slug: string) {
     return this.store.findPublished(validate(blogSlugSchema, slug));
@@ -107,6 +122,10 @@ export class AdminBlogController {
     return this.store.find(validate(z.uuid(), id));
   }
 
+  @Post('import')
+  batch(@Body() body: unknown) {
+    return this.store.importKnowledge(validate(knowledgeBatchSchema, body));
+  }
   @Post('posts')
   create(@Body() body: unknown) {
     return this.store.create(validate(blogPostInputSchema, body));
